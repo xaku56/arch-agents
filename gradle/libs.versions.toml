@@ -2,6 +2,7 @@
 agp = "9.5.3"
 kotlin = "2.4.21"
 compose-multiplatform = "1.12.2"
+compose-material3 = "1.5.0"
 androidx-activity = "1.13.0"
 androidsvg = "1.4"
 commons-compress = "1.28.0"
@@ -16,6 +17,7 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
+compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "compose-material3" }
 junit = { module = "junit:junit", version.ref = "junit" }
 org-json = { module = "org.json:json", version.ref = "org-json" }
 androidsvg = { module = "com.caverock:androidsvg-aar", version.ref = "androidsvg" }

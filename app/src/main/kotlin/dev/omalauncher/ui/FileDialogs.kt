@@ -16,6 +16,8 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -66,12 +68,13 @@ internal fun DialogFrame(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .frame(2.dp, Palette.accent, Palette.surface, radius = 24.dp)
+                    .clip(MaterialTheme.shapes.extraLarge)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     // A dialog's own window doesn't pass Esc to the activity's.
                     .onKeyEvent { e ->
                         (e.key == Key.Escape).also { if (it && e.type == KeyEventType.KeyUp) onDismiss() }
                     }.holdsKeys(start)
-                    .padding(20.dp),
+                    .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) { content() }
         }
@@ -92,8 +95,8 @@ internal fun TextDialog(
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     DialogFrame(onDismiss) {
-        BasicText(title, style = Mono.copy(fontSize = TextSize.Title))
-        hint?.let { BasicText(it, style = Mono.copy(color = Palette.muted)) }
+        Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall)
+        hint?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
         BasicTextField(
             value = field,
             onValueChange = { field = it },
@@ -127,8 +130,8 @@ internal fun ConfirmDialog(
     onConfirm: () -> Unit,
 ) {
     DialogFrame(onDismiss) {
-        BasicText(title, style = Mono.copy(fontSize = TextSize.Title))
-        BasicText(message, style = Mono.copy(color = Palette.muted))
+        Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall)
+        Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             BracketAction(stringResource(R.string.files_cancel), Palette.muted, onClick = onDismiss)
             BracketAction(confirm, confirmColor, onClick = onConfirm)

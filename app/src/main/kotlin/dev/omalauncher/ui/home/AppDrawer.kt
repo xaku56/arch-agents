@@ -34,6 +34,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -68,7 +70,6 @@ import dev.omalauncher.ui.Icons
 import dev.omalauncher.ui.LauncherStyle
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.Palette
-import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.leavesUpDown
 
 internal sealed interface AppHit {
@@ -364,25 +365,26 @@ internal fun SearchField(
     onGo: () -> Unit,
     placeholder: String,
 ) {
-    val style = Mono.copy(fontSize = TextSize.Item)
+    val colors = MaterialTheme.colorScheme
+    val style = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface, textDirection = Mono.textDirection, textAlign = Mono.textAlign)
     BasicTextField(
         value = query,
         onValueChange = onChange,
         singleLine = true,
         textStyle = style,
-        cursorBrush = SolidColor(Palette.accent),
+        cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
         keyboardActions = KeyboardActions(onGo = { onGo() }),
         modifier =
             Modifier
                 .leavesUpDown()
                 .fillMaxWidth()
-                .clip(LauncherStyle.shape(24.dp))
-                .background(Palette.surface)
-                .padding(horizontal = 18.dp, vertical = 12.dp),
+                .clip(CircleShape)
+                .background(colors.surfaceContainerHigh)
+                .padding(horizontal = 18.dp, vertical = 14.dp),
         decorationBox = { inner ->
             Box {
-                if (query.isEmpty()) BasicText(placeholder, style = style.copy(color = Palette.muted))
+                if (query.isEmpty()) Text(placeholder, color = colors.onSurfaceVariant, style = style, maxLines = 1)
                 inner()
             }
         },

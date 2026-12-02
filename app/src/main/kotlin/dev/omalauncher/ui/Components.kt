@@ -35,6 +35,8 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.ImeAction
@@ -72,6 +74,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import dev.omalauncher.R
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
@@ -132,7 +135,8 @@ fun PanelFrame(
     Column(
         modifier
             .fillMaxSize()
-            .frame(LauncherStyle.panelBorderWidth, Palette.accent, Palette.background, radius = 20.dp)
+            .clip(MaterialTheme.shapes.extraLarge)
+            .frame(LauncherStyle.panelBorderWidth, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.surfaceContainer, radius = 28.dp)
             .padding(PanelPadding),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -153,7 +157,13 @@ fun PanelFrame(
 }
 
 @Composable
-fun PanelTitle(text: String) = BasicText(text, style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title), maxLines = 1, overflow = TextOverflow.Ellipsis)
+fun PanelTitle(text: String) = Text(
+    text,
+    color = MaterialTheme.colorScheme.onSurface,
+    style = MaterialTheme.typography.headlineSmall,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+)
 
 @Composable
 fun PanelSearchField(
@@ -165,18 +175,26 @@ fun PanelSearchField(
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
+    val colors = MaterialTheme.colorScheme
+    val style = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface, textDirection = Mono.textDirection, textAlign = Mono.textAlign)
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
-        textStyle = Mono.copy(fontSize = TextSize.Title),
-        cursorBrush = SolidColor(Palette.accent),
+        textStyle = style,
+        cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = autoCorrect),
         keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-        modifier = Modifier.fillMaxWidth().focusRequester(focus).leavesUpDown(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .focusRequester(focus)
+            .leavesUpDown()
+            .clip(CircleShape)
+            .background(colors.surfaceContainerHigh)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         decorationBox = { inner ->
             Box {
-                if (value.isEmpty()) BasicText(hint, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Title))
+                if (value.isEmpty()) Text(hint, color = colors.onSurfaceVariant, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 inner()
             }
         },
@@ -228,7 +246,7 @@ fun RefreshButton(
     }
 }
 
-val PanelPadding = 12.dp
+val PanelPadding = 16.dp
 
 fun Modifier.bleed(gutter: Dp) =
     layout { measurable, constraints ->
@@ -335,7 +353,7 @@ fun <T> ChoicePopup(
 fun SectionLabel(
     text: String,
     modifier: Modifier = Modifier,
-) = BasicText(text, modifier.padding(top = 12.dp, bottom = 4.dp), style = Mono.copy(color = Palette.muted))
+) = Text(text, modifier.padding(top = 12.dp, bottom = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
 
 @Composable
 fun Symbol(
@@ -355,8 +373,8 @@ fun BracketAction(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    Box(modifier.clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 6.dp)) {
-        BasicText("[ $label ]", style = Mono.copy(color = color))
+    Box(modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Text(label, color = color, style = MaterialTheme.typography.labelLarge)
     }
 }
 

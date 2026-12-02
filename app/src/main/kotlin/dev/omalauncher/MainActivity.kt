@@ -27,6 +27,7 @@ import dev.omalauncher.ui.WidgetAsks
 import dev.omalauncher.ui.Palette
 import dev.omalauncher.theme.Style
 import dev.omalauncher.ui.KeyIndicated
+import dev.omalauncher.ui.LauncherMaterialTheme
 import dev.omalauncher.ui.LauncherDirection
 import dev.omalauncher.ui.keyPressed
 import dev.omalauncher.ui.keysFocused
@@ -66,7 +67,7 @@ class MainActivity : ComponentActivity() {
         runtime.start()
         state.onSettings = { page, homePage -> runtime.openSettings(page, homePage) }
         setContent {
-            KeyIndicated { LauncherDirection { LauncherRoot(runtime, state) } }
+            LauncherMaterialTheme { KeyIndicated { LauncherDirection { LauncherRoot(runtime, state) } } }
             SystemBarsEffect(this@MainActivity)
             val fullScreen by remember { derivedStateOf { state.fullScreen && runtime.widgets.openScreen == null } }
             val statusBar = LauncherStyle.style[Style.STATUS_BAR_SHOWN] && !fullScreen

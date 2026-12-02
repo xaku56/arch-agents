@@ -5,12 +5,17 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import dev.omalauncher.widgets.render.frost
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -106,6 +111,35 @@ object Palette {
     val green get() = current.green
 
     val glass get() = background.copy(alpha = LauncherStyle.style[Style.TILE_OPACITY].toFloat())
+}
+
+@Composable
+fun LauncherMaterialTheme(content: @Composable () -> Unit) {
+    val palette = Palette.current
+    val colors = remember(palette) {
+        val base = if (palette.isLight) lightColorScheme() else darkColorScheme()
+        val onPrimary = when {
+            contrast(palette.accent, palette.background) >= 4.5f -> palette.background
+            contrast(palette.accent, Color.Black) >= 4.5f -> Color.Black
+            else -> Color.White
+        }
+        base.copy(
+            primary = palette.accent,
+            onPrimary = onPrimary,
+            background = palette.background,
+            onBackground = palette.foreground,
+            surface = palette.surface,
+            onSurface = palette.foreground,
+            onSurfaceVariant = if (contrast(palette.muted, palette.surface) >= 4.5f) palette.muted else palette.foreground,
+            surfaceContainer = lerp(palette.background, palette.surface, 0.65f),
+            surfaceContainerHigh = palette.surface,
+            outlineVariant = palette.border,
+            error = palette.red,
+        )
+    }
+    val font = LauncherStyle.font.takeIf { LauncherStyle.style[Style.FONT] != Style.SYSTEM_FONT }
+    val typography = remember(font) { if (font == null) Typography() else Typography(fontFamily = font) }
+    MaterialTheme(colorScheme = colors, typography = typography, content = content)
 }
 
 object LauncherStyle {
