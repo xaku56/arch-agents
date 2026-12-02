@@ -15,7 +15,12 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -94,15 +99,16 @@ internal fun PagesScreen(
         follow = null
     }
     OverlayPanel(stringResource(R.string.pages_title), onDismiss, contentWidth = ReadingWidth) {
-        BasicText(
+        Text(
             stringResource(R.string.pages_intro),
-            style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
         )
         Spacer(Modifier.height(12.dp))
     // Android can reopen settings on its own after the process died, without home, which starts the engine.
         if (!engine.loaded) {
             LaunchedEffect(Unit) { runtime.start() }
-            BasicText(stringResource(R.string.pages_loading), style = Mono.copy(color = Palette.muted))
+            Text(stringResource(R.string.pages_loading), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             return@OverlayPanel
         }
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(RowGap)) {
@@ -236,37 +242,48 @@ private fun PageRow(
     modifier: Modifier,
     handle: Modifier,
 ) {
+    val rowShape = RoundedCornerShape(20.dp)
     Row(
         modifier
             .height(IntrinsicSize.Min)
-            .frame(if (lifted) 2.dp else 1.dp, if (lifted) Palette.accent else Palette.border, Palette.background, radius = 12.dp)
+            .clip(rowShape)
+            .background(if (lifted) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLow, rowShape)
+            .then(if (lifted) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, rowShape) else Modifier)
             .padding(end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(handle.width(56.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
-            BasicText("≡", style = Mono.copy(color = if (lifted) Palette.accent else Palette.muted, fontSize = 34.sp))
+            Text("≡", color = if (lifted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 28.sp)
         }
         Spacer(Modifier.width(4.dp))
         Column(Modifier.weight(1f).padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             val spec = owner?.spec
             Row(verticalAlignment = Alignment.Top) {
-                BasicText(spec?.name ?: pageContents(items), Modifier.weight(1f), style = Mono.copy(fontSize = TextSize.Item), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                BasicText(
+                Text(
+                    spec?.name ?: pageContents(items),
+                    Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
                     when {
                         spec?.error != null -> stringResource(R.string.pages_doesnt_compile)
                         spec != null -> stringResource(R.string.pages_face)
                         page == 1 -> stringResource(R.string.pages_home)
                         else -> ""
                     },
-                    style = Mono.copy(color = if (spec?.error != null) Palette.red else Palette.muted, fontSize = TextSize.Small),
+                    color = if (spec?.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
                 )
             }
-            FlowRow(Modifier.offset(x = (-8).dp)) {
+            FlowRow(Modifier.offset(x = (-10).dp)) {
                 if (spec != null) {
-                    BracketAction(stringResource(R.string.pages_edit), Palette.accent) { onAgent("Edit ${spec.name}") { editWidgetCommand(it, spec) } }
-                    BracketAction(stringResource(R.string.pages_share), Palette.accent) { onShare(spec) }
+                    BracketAction(stringResource(R.string.pages_edit), MaterialTheme.colorScheme.primary) { onAgent("Edit ${spec.name}") { editWidgetCommand(it, spec) } }
+                    BracketAction(stringResource(R.string.pages_share), MaterialTheme.colorScheme.primary) { onShare(spec) }
                 }
-                BracketAction(stringResource(R.string.pages_remove), Palette.red, onClick = onRemove)
+                BracketAction(stringResource(R.string.pages_remove), MaterialTheme.colorScheme.error, onClick = onRemove)
             }
         }
     }

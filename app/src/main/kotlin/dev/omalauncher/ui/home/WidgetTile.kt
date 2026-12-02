@@ -47,7 +47,9 @@ import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
 import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.PanelPadding
-import dev.omalauncher.ui.TextSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import dev.omalauncher.ui.TonalAction
 import dev.omalauncher.ui.frame
 import dev.omalauncher.ui.tile
 
@@ -84,26 +86,26 @@ internal fun WidgetTile(
             }
         } else if (instance != null && needs.isNotEmpty()) {
             LauncherDirection {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                BasicText(spec.name, style = Mono.copy(color = Palette.muted))
-                BasicText(stringResource(R.string.home_widget_needs, needs.joinToString(", ")), style = Mono)
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(spec.name, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.home_widget_needs, needs.joinToString(", ")), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
                 when (install) {
-                    WidgetEngine.Install.Running -> BasicText(stringResource(R.string.home_installing), style = Mono.copy(color = Palette.accent))
+                    WidgetEngine.Install.Running -> Text(stringResource(R.string.home_installing), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                     is WidgetEngine.Install.Failed -> {
-                        BasicText(install.log.lines().lastOrNull { it.isNotBlank() }.orEmpty(), style = Mono.copy(color = Palette.red, fontSize = TextSize.Small), maxLines = 2)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            TileButton(stringResource(R.string.home_retry), Palette.accent, onInstall)
-                            TileButton(stringResource(R.string.home_fix_with_agent), Palette.muted) { onFix(install.log) }
+                        Text(install.log.lines().lastOrNull { it.isNotBlank() }.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TileButton(stringResource(R.string.home_retry), MaterialTheme.colorScheme.primary, onInstall)
+                            TileButton(stringResource(R.string.home_fix_with_agent), MaterialTheme.colorScheme.onSurfaceVariant) { onFix(install.log) }
                         }
                     }
-                    null -> TileButton(stringResource(R.string.home_install), Palette.accent, onInstall)
+                    null -> TileButton(stringResource(R.string.home_install), MaterialTheme.colorScheme.primary, onInstall)
                 }
             }
             }
         } else if (instance == null) {
-            Column(Modifier.padding(12.dp)) {
-                BasicText(spec.file.name, style = Mono.copy(color = Palette.red))
-                BasicText(spec.error.orEmpty(), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(spec.file.name, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall)
+                Text(spec.error.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         } else if (bare) {
             val top = if (instance.showsStatusBar()) WindowInsets.statusBars.union(WindowInsets.displayCutout) else WindowInsets.displayCutout
@@ -125,13 +127,18 @@ private fun LinuxPlaceholder(
 ) {
     val stopped = phase == LinuxPhase.Stopped
     LauncherDirection {
-    Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        BasicText(name, style = Mono.copy(color = Palette.muted), maxLines = 1)
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(name, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         Spacer(Modifier.weight(1f))
-        BasicText(stringResource(if (stopped) R.string.home_widget_linux_stopped else R.string.home_widget_needs_linux), style = Mono.copy(color = Palette.accent))
-        BasicText(
+        Text(
+            stringResource(if (stopped) R.string.home_widget_linux_stopped else R.string.home_widget_needs_linux),
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
             stringResource(R.string.home_widget_needs_linux_text),
-            style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -141,7 +148,7 @@ private fun LinuxPlaceholder(
                 LinuxPhase.Installing -> R.string.home_installing
                 else -> R.string.home_install
             }
-        TileButton(stringResource(button), Palette.accent, onInstall)
+        TileButton(stringResource(button), MaterialTheme.colorScheme.primary, onInstall)
     }
     }
 }
@@ -152,13 +159,12 @@ private fun TileButton(
     color: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit,
 ) {
-    BasicText(
-        label,
-        Modifier
-            .frame(1.dp, color, radius = 8.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        style = Mono.copy(color = color),
+    val primary = color == Palette.accent || color == MaterialTheme.colorScheme.primary
+    TonalAction(
+        label = label,
+        containerColor = if (primary) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = if (primary) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+        onClick = onClick,
     )
 }
 

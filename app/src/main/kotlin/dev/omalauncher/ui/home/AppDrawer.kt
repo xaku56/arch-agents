@@ -399,19 +399,19 @@ internal fun SettingsButton(
     Box(
         Modifier
             .size(44.dp)
-            .clip(LauncherStyle.shape(22.dp))
-            .background(Palette.surface)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.secondaryContainer)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Image(Icons.Gear, stringResource(R.string.home_settings), Modifier.size(22.dp), colorFilter = ColorFilter.tint(Palette.accent))
+        Image(Icons.Gear, stringResource(R.string.home_settings), Modifier.size(22.dp), colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer))
         if ((runtime.updates.pending?.count ?: 0) > 0) {
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
                     .padding(8.dp)
                     .size(8.dp)
-                    .background(Palette.red, CircleShape),
+                    .background(MaterialTheme.colorScheme.error, CircleShape),
             )
         }
     }

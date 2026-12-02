@@ -89,7 +89,16 @@ import dev.omalauncher.ui.HomeGap
 import dev.omalauncher.ui.LauncherStyle
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.Palette
-import dev.omalauncher.ui.Symbol
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
+import dev.omalauncher.theme.Style
+import dev.omalauncher.ui.Icons
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.keyActivated
 import dev.omalauncher.ui.settings.SettingsPage
@@ -98,7 +107,7 @@ import dev.omalauncher.voice.Speech
 
 enum class PromptRequest { Type, Send, Listen, Release }
 
-val PromptBarHeight = 48.dp
+val PromptBarHeight = 56.dp
 
 @Composable
 internal fun PromptBar(
@@ -241,25 +250,34 @@ internal fun PromptBar(
             }.padding(start = EdgeGap, top = HomeGap, end = EdgeGap, bottom = EdgeGap),
     ) {
         speech.error?.takeIf { !listening }?.let {
-            BasicText(
-                it,
+            Surface(
                 Modifier
                     .layout { measurable, constraints ->
                         val p = measurable.measure(constraints)
-                        layout(p.width, 0) { p.placeRelative(0, -p.height) }
-                    }.background(Palette.background)
-                    .clickable { speech.error = null }
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-                style = Mono.copy(color = Palette.red, fontSize = TextSize.Small),
-            )
+                        layout(p.width, 0) { p.placeRelative(0, -p.height - 6.dp.roundToPx()) }
+                    }.clickable { speech.error = null },
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.errorContainer,
+            ) {
+                Text(
+                    it,
+                    Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
+        val barColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = LauncherStyle.style[Style.TILE_OPACITY].toFloat())
+        val activeBorder = if (listening) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
         Box(Modifier.onSizeChanged { frame = it.height }) {
             Row(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = PromptBarHeight)
-                    .tile(listening || focused)
-                    .padding(start = 2.dp),
+                    .clip(CircleShape)
+                    .background(barColor, CircleShape)
+                    .then(if (listening || focused) Modifier.border(1.5.dp, activeBorder, CircleShape) else Modifier)
+                    .padding(horizontal = 6.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AgentName(runtime, agentsOpen, onToggle = { agentsOpen = !agentsOpen }, onManage = ::manageAgents)
@@ -272,13 +290,18 @@ internal fun PromptBar(
                     },
                     readOnly = listening,
                     maxLines = 5,
-                    textStyle = Mono.copy(fontSize = TextSize.Item, color = if (listening) Palette.accent else Palette.foreground),
-                    cursorBrush = SolidColor(Palette.accent),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        color = if (listening) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                        textDirection = Mono.textDirection,
+                        textAlign = Mono.textAlign,
+                    ),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { submit() }),
                     modifier =
                         Modifier
                             .weight(1f)
+                            .padding(horizontal = 8.dp)
                             .focusRequester(focus)
                             .onFocusChanged {
                                 focused = it.isFocused
@@ -309,7 +332,7 @@ internal fun PromptBar(
                                 true
                             },
                     decorationBox = { inner ->
-                        Box(Modifier.padding(vertical = 12.dp)) {
+                        Box(Modifier.padding(vertical = 10.dp)) {
                         if (shown.isEmpty()) {
                             val hint =
                                 when {
@@ -317,7 +340,13 @@ internal fun PromptBar(
                                     !linux || agent == null -> stringResource(R.string.prompt_hint_apps)
                                     else -> stringResource(R.string.prompt_hint_ask, agent.bin)
                                 }
-                            BasicText(hint, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Item), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                hint,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                         inner()
                         }
@@ -326,8 +355,15 @@ internal fun PromptBar(
                 val enter = drawer()?.enterHint() ?: stringResource(R.string.prompt_enter_ask)
                 if (text.isNotBlank() && !listening && enter.isNotEmpty()) {
                     Box(
-                        Modifier.clickable(onClick = ::submit).padding(horizontal = 10.dp, vertical = 12.dp),
-                    ) { BasicText(enter, style = Mono.copy(color = Palette.accent)) }
+                        Modifier
+                            .padding(end = 4.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .clickable(onClick = ::submit)
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                    ) {
+                        Text(enter, color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelLarge)
+                    }
                 }
                 MicButton(
                     listening = listening,
@@ -343,9 +379,9 @@ internal fun PromptBar(
             }
             if (agentsOpen) AgentsMenu(runtime, onDismiss = { agentsOpen = false }, onManage = ::manageAgents)
             if (listening) {
-                val accent = Palette.accent
+                val accent = MaterialTheme.colorScheme.primary
                 Box(
-                    Modifier.matchParentSize().drawBehind {
+                    Modifier.matchParentSize().clip(CircleShape).drawBehind {
                         val h = 3.dp.toPx()
                         drawRect(accent, Offset(0f, size.height - h), Size(size.width * (0.05f + 0.95f * level.value), h))
                     },
@@ -372,8 +408,9 @@ private fun MicButton(
     val cancel by rememberUpdatedState(onCancel)
     Box(
         Modifier
-            .size(PromptBarHeight)
-            .background(if (listening) Palette.red else Color.Transparent)
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(if (listening) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer)
             .keyActivated({ tap() }, null, ring = true)
             .pointerInput(Unit) {
                 val slop = 64.dp.toPx()
@@ -415,7 +452,10 @@ private fun MicButton(
                 }
             },
         contentAlignment = Alignment.Center,
-    ) { if (voice && !listening) VoiceIcon(Palette.foreground) else MicIcon(if (listening) Palette.background else Palette.foreground) }
+    ) {
+        val tint = if (listening) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
+        if (voice && !listening) VoiceIcon(tint) else MicIcon(tint)
+    }
 }
 
 @Composable
@@ -471,14 +511,23 @@ private fun AgentName(
     onManage: () -> Unit,
 ) {
     val agent = runtime.agents.default
+    val chipBg = if (agent == null) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.secondaryContainer
+    val chipFg = if (agent == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSecondaryContainer
     Row(
         Modifier
+            .clip(CircleShape)
+            .background(chipBg)
             .clickable { if (agent == null) onManage() else onToggle() }
-            .padding(start = 10.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+            .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BasicText(agent?.bin ?: stringResource(R.string.prompt_agent), style = Mono.copy(color = if (agent == null) Palette.muted else Palette.accent))
-        Symbol(if (open) Glyph.ChevronUp else Glyph.ChevronDown, Palette.muted, Modifier.padding(start = 4.dp))
+        Text(agent?.bin ?: stringResource(R.string.prompt_agent), color = chipFg, style = MaterialTheme.typography.labelLarge)
+        Icon(
+            if (open) Icons.Chevron else Icons.ChevronDown,
+            contentDescription = null,
+            modifier = Modifier.padding(start = 2.dp).size(16.dp),
+            tint = chipFg,
+        )
     }
 }
 
@@ -500,15 +549,16 @@ private fun AgentsMenu(
         minWidth = 200.dp,
         sublabel = { it.bin },
     ) {
-        Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).height(1.dp).background(Palette.border))
+        Box(Modifier.fillMaxWidth().padding(vertical = 4.dp, horizontal = 8.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
         Box(
             Modifier
                 .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
                 .clickable {
                     onDismiss()
                     onManage()
-                }.padding(horizontal = 10.dp, vertical = 10.dp),
-        ) { BasicText(stringResource(R.string.prompt_manage_agents), style = Mono.copy(color = Palette.muted)) }
+                }.padding(horizontal = 12.dp, vertical = 10.dp),
+        ) { Text(stringResource(R.string.prompt_manage_agents), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge) }
     }
 }
 

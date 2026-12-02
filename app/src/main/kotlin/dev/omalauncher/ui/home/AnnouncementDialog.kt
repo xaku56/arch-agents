@@ -4,7 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
+import dev.omalauncher.ui.TonalAction
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -51,13 +57,13 @@ fun AnnouncementDialog(runtime: Runtime) {
     DialogFrame(::close) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                BasicText(message.title, style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title))
+                Text(message.title, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineSmall)
                 message.countdown?.let { CountdownBlock(it) }
-                if (message.body.isNotEmpty()) BasicText(message.body, style = Mono.copy(fontSize = TextSize.Large))
+                if (message.body.isNotEmpty()) Text(message.body, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
                 if (message.buttons.isNotEmpty()) {
-                    FlowRow {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         for (b in message.buttons) {
-                            BracketAction(b.label, Palette.accent) {
+                            TonalAction(b.label) {
                                 close()
                                 context.openUrl(b.url)
                             }
@@ -67,15 +73,20 @@ fun AnnouncementDialog(runtime: Runtime) {
             }
             Row(
                 Modifier
+                    .clip(RoundedCornerShape(12.dp))
                     .toggleable(off, role = Role.Checkbox) { off = it }
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                    .padding(end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BasicText(if (off) "[x] " else "[ ] ", style = Mono.copy(color = if (off) Palette.accent else Palette.muted))
-                BasicText(stringResource(R.string.home_news_off), style = Mono.copy(color = if (off) Palette.foreground else Palette.muted))
+                Checkbox(checked = off, onCheckedChange = null)
+                Text(
+                    stringResource(R.string.home_news_off),
+                    color = if (off) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                BracketAction(stringResource(R.string.home_news_close), Palette.foreground, onClick = ::close)
+                TonalAction(stringResource(R.string.home_news_close), onClick = ::close)
             }
         }
     }
@@ -93,11 +104,15 @@ private fun CountdownBlock(countdown: Announcements.Countdown) {
     val fontScale = LocalDensity.current.fontScale
     val digits = 32.sp * (minOf(fontScale, 1.3f) / fontScale)
     Column(
-        Modifier.fillMaxWidth().frame(1.dp, Palette.accent).padding(vertical = 12.dp),
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .padding(vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (countdown.label.isNotEmpty()) BasicText(countdown.label, style = Mono.copy(color = Palette.muted))
+        if (countdown.label.isNotEmpty()) Text(countdown.label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             for ((n, unit) in listOf(
                 s / 86400 to R.string.home_news_days,
@@ -106,8 +121,8 @@ private fun CountdownBlock(countdown: Announcements.Countdown) {
                 s % 60 to R.string.home_news_seconds,
             )) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    BasicText(String.format(Locale.ROOT, "%02d", n), style = Mono.copy(color = Palette.accent, fontSize = digits))
-                    BasicText(stringResource(unit), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                    Text(String.format(Locale.ROOT, "%02d", n), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium.copy(fontSize = digits))
+                    Text(stringResource(unit), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                 }
             }
         }

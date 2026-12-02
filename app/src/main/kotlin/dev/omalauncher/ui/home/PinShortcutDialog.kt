@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import dev.omalauncher.ui.TonalAction
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -37,20 +39,20 @@ internal fun PinShortcutDialog(
 ) {
     val icon by produceState<ImageBitmap?>(null) { value = withContext(Dispatchers.IO) { loadIcon() } }
     DialogFrame(onDismiss) {
-        BasicText(stringResource(R.string.store_pin_title), style = Mono.copy(fontSize = TextSize.Title))
+        Text(stringResource(R.string.store_pin_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             icon?.let { Image(it, label, Modifier.size(52.dp)) }
-                ?: IconBadge(52.dp, Palette.background) {
-                    BasicText(initials(label), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title))
+                ?: IconBadge(52.dp, MaterialTheme.colorScheme.surfaceContainerHighest) {
+                    Text(initials(label), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
                 }
             Column {
-                BasicText(label, style = Mono.copy(fontSize = TextSize.Large), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                from?.let { BasicText(stringResource(R.string.store_pin_from, it), style = Mono.copy(color = Palette.muted), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                from?.let { Text(stringResource(R.string.store_pin_from, it), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            BracketAction(stringResource(R.string.store_cancel), Palette.muted, onClick = onDismiss)
-            BracketAction(stringResource(R.string.store_add), Palette.accent, onClick = onAdd)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+            BracketAction(stringResource(R.string.store_cancel), MaterialTheme.colorScheme.onSurfaceVariant, onClick = onDismiss)
+            TonalAction(stringResource(R.string.store_add), containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, onClick = onAdd)
         }
     }
 }

@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -93,23 +96,24 @@ internal fun ShortcutRows(
                     Modifier
                         .weight(1f)
                         .fillMaxHeight()
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable {
                             onDismiss()
                             menu.open(s)
-                        }.padding(start = 14.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+                        }.padding(start = 14.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     ShortcutIcon(s)
-                    BasicText(s.label, Modifier.weight(1f), style = Mono.copy(fontSize = fontSize), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(s.label, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium.copy(fontSize = fontSize), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                BracketAction("+", Palette.accent) {
+                BracketAction("+", MaterialTheme.colorScheme.primary) {
                     onDismiss()
                     menu.pin(s)
                 }
             }
         }
-        if (rule) Box(Modifier.padding(horizontal = 14.dp, vertical = 4.dp).fillMaxWidth().height(1.dp).background(Palette.border))
+        if (rule) Box(Modifier.padding(horizontal = 14.dp, vertical = 4.dp).fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
     }
 }
 
@@ -119,10 +123,10 @@ private fun ShortcutIcon(s: OfferedShortcut) {
     val mono = LauncherStyle.monochromeIcons
     val bmp = if (mono) s.mask else s.icon
     when {
-        bmp != null -> Image(bmp, null, Modifier.size(size), colorFilter = if (mono) ColorFilter.tint(Palette.accent) else null)
+        bmp != null -> Image(bmp, null, Modifier.size(size), colorFilter = if (mono) ColorFilter.tint(MaterialTheme.colorScheme.primary) else null)
         else ->
-            IconBadge(size, Palette.background) {
-                BasicText(initials(s.label), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Small))
+            IconBadge(size, MaterialTheme.colorScheme.surfaceContainerHighest) {
+                Text(initials(s.label), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
             }
     }
 }

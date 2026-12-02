@@ -32,19 +32,32 @@ import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.TextSize
-import dev.omalauncher.ui.frame
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
+import dev.omalauncher.theme.Style
+import dev.omalauncher.ui.TonalAction
 import dev.omalauncher.ui.holdsKeys
 import dev.omalauncher.ui.settings.SettingsPage
 import dev.omalauncher.ui.settings.ThemeStrip
 
 @Composable
 internal fun EditBar(content: @Composable () -> Unit) {
-    Row(
-        Modifier
-            .frame(2.dp, Palette.accent, Palette.background)
-            .padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) { content() }
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = 6.dp,
+        tonalElevation = 3.dp,
+    ) {
+        Row(
+            Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) { content() }
+    }
 }
 
 @Composable
@@ -53,8 +66,8 @@ internal fun EditAction(
     color: androidx.compose.ui.graphics.Color = Palette.foreground,
     onClick: () -> Unit,
 ) {
-    Box(Modifier.clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp)) {
-        BasicText(label, style = Mono.copy(color = color, fontSize = TextSize.Body))
+    Box(Modifier.clip(CircleShape).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Text(label, color = color, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -82,14 +95,15 @@ fun HomeMenu(
     val scope = rememberCoroutineScope()
 
     fun pickTheme(theme: dev.omalauncher.theme.BundledTheme) {
+        runtime.style.update { it.with(Style.DYNAMIC_COLOR, false) }
         runtime.themes.pick(theme)
         scope.launch { if (runtime.themes.complete) runtime.themes.applyPicked() else runtime.themes.fetchPicked() }
     }
     Menu(onDismiss = { state.homeMenuOpen = false }) {
-        Row(Modifier.fillMaxWidth()) {
-            Column(Modifier.weight(1f).padding(start = 12.dp, end = 4.dp, top = 10.dp)) {
-                BasicText(createWithLabel(agent?.name), style = Mono.copy(fontSize = TextSize.Item))
-                FlowRow(Modifier.offset(x = (-8).dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(createWithLabel(agent?.name), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val kinds: List<Triple<Int, String, (String) -> String>> =
                         listOf(
                             Triple(R.string.home_create_widget, "widget") { newOwlCommand(it, OwlKind.Widget) },
@@ -97,7 +111,7 @@ fun HomeMenu(
                             Triple(R.string.home_create_panel, "panel") { newOwlCommand(it, OwlKind.Panel) },
                         )
                     for ((title, label, command) in kinds) {
-                        BracketAction(stringResource(title), Palette.accent) {
+                        TonalAction(stringResource(title)) {
                             state.homeMenuOpen = false
                             if (linux) state.withAgent(runtime, "New $label", command) else state.show(SettingsPage.Linux)
                         }
@@ -113,7 +127,7 @@ fun HomeMenu(
             state.homeMenuOpen = false
             state.show(SettingsPage.Store)
         }
-        Box(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Box(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
             ThemeStrip(
                 runtime.themes,
                 gutter = 20.dp,
@@ -140,14 +154,18 @@ private fun Menu(
             .clickable(onClick = onDismiss),
         contentAlignment = Alignment.Center,
     ) {
-        Column(
+        Surface(
             Modifier
-                .widthIn(min = 240.dp, max = 360.dp)
-                .frame(2.dp, Palette.accent, Palette.background, radius = 20.dp)
+                .widthIn(min = 260.dp, max = 380.dp)
                 .clickable(enabled = false) {}
-                .holdsKeys()
-                .padding(8.dp),
-        ) { content() }
+                .holdsKeys(),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = 8.dp,
+            tonalElevation = 4.dp,
+        ) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { content() }
+        }
     }
 }
 
@@ -159,7 +177,8 @@ private fun MenuItem(
     Box(
         Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-    ) { BasicText(label, style = Mono.copy(fontSize = TextSize.Item)) }
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+    ) { Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge) }
 }

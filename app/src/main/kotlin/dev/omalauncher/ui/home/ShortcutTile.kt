@@ -11,7 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,14 +81,14 @@ fun ShortcutTile(
                             if (bmp != null) {
                                 Image(bmp, spoken, Modifier.size(iconSize * 0.75f), colorFilter = ColorFilter.tint(Palette.accent))
                             } else {
-                                BasicText(initials(label), style = Mono.copy(color = Palette.accent, fontSize = (iconSize.value * 0.35f).sp))
+                                Text(initials(label), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium.copy(fontSize = (iconSize.value * 0.35f).sp))
                             }
                         }
                     bmp != null ->
                         Image(bmp, spoken, Modifier.size(iconSize), colorFilter = if (mono) ColorFilter.tint(Palette.accent) else null)
                     else ->
                         Box(Modifier.size(iconSize), contentAlignment = Alignment.Center) {
-                            BasicText(initials(label), style = Mono.copy(color = Palette.accent, fontSize = (iconSize.value * 0.45f).sp))
+                            Text(initials(label), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium.copy(fontSize = (iconSize.value * 0.45f).sp))
                         }
                 }
             }
@@ -129,13 +130,13 @@ internal fun Modifier.tileFrame(focused: Boolean) =
 
 @Composable
 internal fun TileLabel(text: String) {
-    BasicText(
+    Text(
         text,
         style =
             if (LauncherStyle.bareAppIcons) {
-                Mono.copy(fontSize = TextSize.Small, textAlign = TextAlign.Center, color = Color.White, shadow = Shadow(Color.Black.copy(alpha = 0.7f), blurRadius = 6f))
+                MaterialTheme.typography.labelSmall.copy(textAlign = TextAlign.Center, color = Color.White, shadow = Shadow(Color.Black.copy(alpha = 0.7f), blurRadius = 6f))
             } else {
-                Mono.copy(fontSize = TextSize.Small, textAlign = TextAlign.Center)
+                MaterialTheme.typography.labelSmall.copy(textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
             },
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -145,7 +146,7 @@ internal fun TileLabel(text: String) {
 @Composable
 internal fun IconBadge(
     size: Dp,
-    fill: Color = Palette.surface,
+    fill: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     content: @Composable BoxScope.() -> Unit,
 ) = Box(Modifier.size(size).clip(LauncherStyle.shape(size / 2)).background(fill), contentAlignment = Alignment.Center, content = content)
 
