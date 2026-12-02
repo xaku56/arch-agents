@@ -78,6 +78,11 @@ android {
     buildTypes {
         // en-XA and ar-XB: text that stays plain English or left-to-right there isn't in res/ yet.
         debug { isPseudoLocalesEnabled = true }
+        create("preview") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".preview"
+            matchingFallbacks += "debug"
+        }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-sherpa.pro", "proguard-reproducible.pro")
@@ -103,7 +108,7 @@ tasks.matching { it.name.matches(Regex("pre\\w*ReleaseBuild")) }.configureEach {
 }
 
 // Gitignored libraries don't follow a pull. CI lints a debug build without any.
-tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Release)Build")) }.configureEach {
+tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Preview|Release)Build")) }.configureEach {
     val libs = file("src/main/jniLibs/arm64-v8a")
     val root = rootProject.projectDir
     val sources = listOf(rootProject.file("scripts/fetch-proot.sh")) +
@@ -122,7 +127,7 @@ tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Release)Build")) }.configu
     }
 }
 
-tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Release)Build")) }.configureEach {
+tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Preview|Release)Build")) }.configureEach {
     val vt = file("src/main/cpp/ghostty-vt")
     val script = rootProject.file("scripts/fetch-ghostty-vt.sh")
     inputs.file(script)
@@ -133,7 +138,7 @@ tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Release)Build")) }.configu
     }
 }
 
-tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Release)Build")) }.configureEach {
+tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Preview|Release)Build")) }.configureEach {
     val script = rootProject.file("scripts/fetch-sherpa.sh")
     val aar = sherpaAar
     val source = File(aar.path + ".source")
@@ -176,6 +181,9 @@ abstract class CheckPlayPermissions : DefaultTask() {
 }
 
 androidComponents {
+    beforeVariants(selector().withBuildType("preview").withFlavor("store" to "play")) { variant ->
+        variant.enable = false
+    }
     onVariants(selector().withFlavor("store" to "play")) { variant ->
         val name = variant.name.replaceFirstChar(Char::uppercase)
         val checkPermissions =

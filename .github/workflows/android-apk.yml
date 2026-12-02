@@ -2,9 +2,13 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [material3]
-    paths: ['.github/workflows/android-apk.yml']
+    inputs:
+      variant:
+        description: APK variant
+        type: choice
+        options: [foss, preview]
+        default: foss
+        required: true
 
 permissions:
   contents: read
@@ -41,19 +45,44 @@ jobs:
           JAVA_HOME="$JAVA_HOME_17_X64" scripts/fetch-sherpa.sh
           test -s app/src/main/cpp/ghostty-vt/arm64-v8a/libghostty-vt.a
 
-      - name: Build FOSS debug APK
-        run: ./gradlew :app:assembleFossDebug
+      - name: Build Android APK
+        id: build
+        env:
+          APK_VARIANT: ${{ inputs.variant }}
+        run: |
+          case "$APK_VARIANT" in
+            foss) task=assembleFossDebug; build=debug ;;
+            preview) task=assembleFossPreview; build=preview ;;
+            *) exit 1 ;;
+          esac
+          ./gradlew ":app:$task"
+          echo "apk=app/build/outputs/apk/foss/$build/app-foss-$build.apk" >> "$GITHUB_OUTPUT"
+          echo "artifact=omalauncher-foss-$build" >> "$GITHUB_OUTPUT"
+
+      - name: Verify Preview manifest
+        if: inputs.variant == 'preview'
+        env:
+          APK_PATH: ${{ steps.build.outputs.apk }}
+        run: |
+          analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          test "$("$analyzer" manifest application-id "$APK_PATH")" = dev.omalauncher.preview
+          "$analyzer" manifest print "$APK_PATH" > "$RUNNER_TEMP/preview-manifest.xml"
+          if grep -Eq 'android\.permission\.(READ_SMS|SEND_SMS|READ_CALL_LOG|WRITE_CALL_LOG|BIND_NOTIFICATION_LISTENER_SERVICE)|widgets\.runtime\.MediaListener' "$RUNNER_TEMP/preview-manifest.xml"; then
+            echo 'Preview contains SMS, call-log, or notification access' >&2
+            exit 1
+          fi
 
       - name: Verify native libraries in APK
+        env:
+          APK_PATH: ${{ steps.build.outputs.apk }}
         run: |
-          apk=app/build/outputs/apk/foss/debug/app-foss-debug.apk
-          unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-entries.txt"
+          unzip -Z1 "$APK_PATH" > "$RUNNER_TEMP/apk-entries.txt"
           for lib in libproot.so libproot-loader.so libfastpath.so libtalloc.so libandroid-shmem.so libterminal.so libsherpa-onnx-jni.so; do
             grep -Fx "lib/arm64-v8a/$lib" "$RUNNER_TEMP/apk-entries.txt"
           done
 
       - uses: actions/upload-artifact@v7
         with:
-          name: omalauncher-foss-debug
-          path: app/build/outputs/apk/foss/debug/app-foss-debug.apk
+          name: ${{ steps.build.outputs.artifact }}
+          path: ${{ steps.build.outputs.apk }}
           if-no-files-found: error
