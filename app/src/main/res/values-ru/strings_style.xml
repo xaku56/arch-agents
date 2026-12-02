@@ -40,6 +40,10 @@
     <string name="style_corners_edge">прямые</string>
     <string name="style_corners_soft">мягкие</string>
     <string name="style_corners_round">скруглённые</string>
+    <string name="style_corners_expressive">максимум</string>
+    <string name="style_dynamic_color">Цвета Material You</string>
+    <string name="style_dynamic_color_hint">Подстраиваются под обои Android и светлую/тёмную тему; выбор темы Omarchy ниже переключит палитру</string>
+    <string name="style_dynamic_wallpaper_note">При включённом Material You используются системные обои Android</string>
     <string name="style_gaps_in">отступы внутри</string>
     <string name="style_gaps_out">отступы снаружи</string>
     <string name="style_border_width">толщина рамки</string>

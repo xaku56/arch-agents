@@ -97,8 +97,9 @@ fun LauncherRoot(
 ) {
     state.bindScope()
     val ready = runtime.launcherReady
+    val systemWallpaper = LauncherStyle.usesSystemWallpaper
     // With our live wallpaper active the window is transparent and Android draws the wallpaper behind it.
-    val showOwnBackground = !ready || !runtime.themes.liveWallpaperActive && runtime.themes.wallpaper == null
+    val showOwnBackground = !ready || (!systemWallpaper && !runtime.themes.liveWallpaperActive && runtime.themes.wallpaper == null)
     Box(
         Modifier
             .fillMaxSize()
@@ -125,7 +126,8 @@ private fun DesktopScreen(
         }
     }
 
-    if (!runtime.themes.liveWallpaperActive) {
+    val systemWallpaper = LauncherStyle.usesSystemWallpaper
+    if (!systemWallpaper && !runtime.themes.liveWallpaperActive) {
         runtime.themes.wallpaper?.let { bmp ->
             Canvas(Modifier.fillMaxSize().graphicsLayer()) {
                 val src = wallpaperCrop(bmp.width, bmp.height, size.width.toInt(), size.height.toInt(), state.wallpaperOffset)
@@ -141,7 +143,7 @@ private fun DesktopScreen(
     }
     if (!state.faceShowing) SystemBarFrames()
     val covered = remember(state) { { state.homeCovered || runtime.widgets.openScreen != null } }
-    val backdrop = remember(runtime, state) { Backdrop({ runtime.themes.background }, { state.wallpaperOffset }) }
+    val backdrop = remember(runtime, state) { Backdrop({ if (LauncherStyle.usesSystemWallpaper) null else runtime.themes.background }, { state.wallpaperOffset }) }
     CompositionLocalProvider(LocalHomeCovered provides covered, LocalBackdrop provides backdrop) {
         HomeScreen(runtime, state, Modifier.fillMaxSize())
     }

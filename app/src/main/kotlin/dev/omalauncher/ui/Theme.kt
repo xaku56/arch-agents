@@ -1,13 +1,18 @@
 package dev.omalauncher.ui
 
+import android.os.Build
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import dev.omalauncher.widgets.render.frost
@@ -24,10 +29,13 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import dev.omalauncher.system.AppLanguage
@@ -86,14 +94,39 @@ class ThemePalette(
 
 /** The defaults above match Tokyo Night. */
 object Palette {
-    var current by mutableStateOf(ThemePalette(emptyMap()))
+    private var omarchy = ThemePalette(emptyMap())
+    private var dynamicActive = false
+    private var lastDynamicScheme: ColorScheme? = null
+
+    var current by mutableStateOf(omarchy)
         private set
 
     fun apply(theme: Map<String, String>) {
-        current = ThemePalette(theme)
+        omarchy = ThemePalette(theme)
+        if (!dynamicActive) current = omarchy
+    }
+
+    fun applyColorScheme(
+        scheme: ColorScheme,
+        isLight: Boolean,
+    ) {
+        if (dynamicActive && lastDynamicScheme == scheme && current.isLight == isLight) return
+        dynamicActive = true
+        lastDynamicScheme = scheme
+        current = themePaletteFromColorScheme(scheme, isLight)
+    }
+
+    fun clearDynamic() {
+        if (!dynamicActive) return
+        dynamicActive = false
+        lastDynamicScheme = null
+        current = omarchy
     }
 
     fun restore(palette: ThemePalette) {
+        dynamicActive = false
+        lastDynamicScheme = null
+        omarchy = palette
         current = palette
     }
 
@@ -113,32 +146,178 @@ object Palette {
     val glass get() = background.copy(alpha = LauncherStyle.style[Style.TILE_OPACITY].toFloat())
 }
 
+private fun Color.toHex6(): String = "#%06x".format(toArgb() and 0xFFFFFF)
+
+internal fun themePaletteFromColorScheme(
+    scheme: ColorScheme,
+    isLight: Boolean,
+): ThemePalette {
+    val bg = scheme.surfaceContainerLowest
+    val surf = scheme.surfaceContainerHigh
+    val fg = scheme.onSurface
+    val muted = scheme.onSurfaceVariant
+    val accent = scheme.primary
+    val secondary = scheme.secondary
+    val tertiary = scheme.tertiary
+    val err = scheme.error
+    val outline = scheme.outlineVariant
+    val yellow = if (isLight) Color(0xFFB36B00) else Color(0xFFE5C07B)
+    val cyan = lerp(accent, tertiary, 0.5f)
+    val magenta = lerp(accent, err, 0.45f)
+    val orange = lerp(err, yellow, 0.5f)
+    val map =
+        mapOf(
+            "mode" to if (isLight) "light" else "dark",
+            "background" to bg.toHex6(),
+            "lighter_background" to surf.toHex6(),
+            "dark_background" to scheme.background.toHex6(),
+            "darker_background" to scheme.surfaceDim.toHex6(),
+            "foreground" to fg.toHex6(),
+            "light_foreground" to fg.toHex6(),
+            "bright_foreground" to fg.toHex6(),
+            "dark_foreground" to muted.toHex6(),
+            "accent" to accent.toHex6(),
+            "cursor" to accent.toHex6(),
+            "muted" to outline.toHex6(),
+            "selection" to scheme.primaryContainer.toHex6(),
+            "selection_background" to scheme.primaryContainer.toHex6(),
+            "selection_foreground" to scheme.onPrimaryContainer.toHex6(),
+            "red" to err.toHex6(),
+            "bright_red" to err.toHex6(),
+            "green" to tertiary.toHex6(),
+            "bright_green" to tertiary.toHex6(),
+            "yellow" to yellow.toHex6(),
+            "bright_yellow" to yellow.toHex6(),
+            "blue" to accent.toHex6(),
+            "bright_blue" to accent.toHex6(),
+            "magenta" to magenta.toHex6(),
+            "bright_magenta" to magenta.toHex6(),
+            "purple" to secondary.toHex6(),
+            "bright_purple" to secondary.toHex6(),
+            "cyan" to cyan.toHex6(),
+            "bright_cyan" to cyan.toHex6(),
+            "orange" to orange.toHex6(),
+            "brown" to yellow.toHex6(),
+            "color0" to bg.toHex6(),
+            "color1" to err.toHex6(),
+            "color2" to tertiary.toHex6(),
+            "color3" to yellow.toHex6(),
+            "color4" to accent.toHex6(),
+            "color5" to magenta.toHex6(),
+            "color6" to cyan.toHex6(),
+            "color7" to fg.toHex6(),
+            "color8" to muted.toHex6(),
+            "color9" to err.toHex6(),
+            "color10" to tertiary.toHex6(),
+            "color11" to yellow.toHex6(),
+            "color12" to accent.toHex6(),
+            "color13" to magenta.toHex6(),
+            "color14" to cyan.toHex6(),
+            "color15" to fg.toHex6(),
+        )
+    return ThemePalette(map)
+}
+
+private fun contrastingOn(
+    container: Color,
+    preferred: Color,
+): Color =
+    when {
+        contrast(container, preferred) >= 4.5f -> preferred
+        contrast(container, Color.Black) >= 4.5f -> Color.Black
+        else -> Color.White
+    }
+
+internal fun omarchyColorScheme(palette: ThemePalette): ColorScheme {
+    val base = if (palette.isLight) lightColorScheme() else darkColorScheme()
+    val onPrimary = contrastingOn(palette.accent, palette.background)
+    val primaryContainer = lerp(palette.surface, palette.accent, if (palette.isLight) 0.22f else 0.28f)
+    val secondary = palette.named["cyan"] ?: palette.named["magenta"] ?: lerp(palette.accent, palette.green, 0.4f)
+    val secondaryContainer = lerp(palette.surface, secondary, if (palette.isLight) 0.20f else 0.24f)
+    val tertiaryContainer = lerp(palette.surface, palette.green, if (palette.isLight) 0.20f else 0.24f)
+    val errorContainer = lerp(palette.surface, palette.red, if (palette.isLight) 0.20f else 0.28f)
+    val containerLowest = palette.background
+    val containerLow = lerp(palette.background, palette.surface, 0.45f)
+    val container = lerp(palette.background, palette.surface, 0.72f)
+    val containerHigh = palette.surface
+    val containerHighest = lerp(palette.surface, palette.foreground, if (palette.isLight) 0.08f else 0.10f)
+    return base.copy(
+        primary = palette.accent,
+        onPrimary = onPrimary,
+        primaryContainer = primaryContainer,
+        onPrimaryContainer = contrastingOn(primaryContainer, palette.foreground),
+        secondary = secondary,
+        onSecondary = contrastingOn(secondary, palette.background),
+        secondaryContainer = secondaryContainer,
+        onSecondaryContainer = contrastingOn(secondaryContainer, palette.foreground),
+        tertiary = palette.green,
+        onTertiary = contrastingOn(palette.green, palette.background),
+        tertiaryContainer = tertiaryContainer,
+        onTertiaryContainer = contrastingOn(tertiaryContainer, palette.foreground),
+        background = palette.background,
+        onBackground = palette.foreground,
+        surface = palette.background,
+        onSurface = palette.foreground,
+        surfaceVariant = containerHigh,
+        onSurfaceVariant = if (contrast(palette.muted, containerHigh) >= 3.5f) palette.muted else lerp(palette.foreground, palette.surface, 0.28f),
+        surfaceContainerLowest = containerLowest,
+        surfaceContainerLow = containerLow,
+        surfaceContainer = container,
+        surfaceContainerHigh = containerHigh,
+        surfaceContainerHighest = containerHighest,
+        outline = lerp(palette.border, palette.foreground, 0.25f),
+        outlineVariant = palette.border,
+        error = palette.red,
+        onError = contrastingOn(palette.red, palette.background),
+        errorContainer = errorContainer,
+        onErrorContainer = contrastingOn(errorContainer, palette.foreground),
+    )
+}
+
+internal fun expressiveTypography(font: FontFamily?): Typography {
+    val base = Typography()
+    val family = font ?: FontFamily.Default
+    return base.copy(
+        displayLarge = base.displayLarge.copy(fontFamily = family, fontWeight = FontWeight.SemiBold),
+        displayMedium = base.displayMedium.copy(fontFamily = family, fontWeight = FontWeight.SemiBold),
+        displaySmall = base.displaySmall.copy(fontFamily = family, fontWeight = FontWeight.SemiBold),
+        headlineLarge = base.headlineLarge.copy(fontFamily = family, fontWeight = FontWeight.SemiBold),
+        headlineMedium = base.headlineMedium.copy(fontFamily = family, fontWeight = FontWeight.SemiBold),
+        headlineSmall = base.headlineSmall.copy(fontFamily = family, fontWeight = FontWeight.SemiBold),
+        titleLarge = base.titleLarge.copy(fontFamily = family, fontWeight = FontWeight.Medium),
+        titleMedium = base.titleMedium.copy(fontFamily = family, fontWeight = FontWeight.Medium),
+        titleSmall = base.titleSmall.copy(fontFamily = family, fontWeight = FontWeight.Medium),
+        bodyLarge = base.bodyLarge.copy(fontFamily = family),
+        bodyMedium = base.bodyMedium.copy(fontFamily = family),
+        bodySmall = base.bodySmall.copy(fontFamily = family),
+        labelLarge = base.labelLarge.copy(fontFamily = family, fontWeight = FontWeight.Medium),
+        labelMedium = base.labelMedium.copy(fontFamily = family, fontWeight = FontWeight.Medium),
+        labelSmall = base.labelSmall.copy(fontFamily = family, fontWeight = FontWeight.Medium),
+    )
+}
+
+internal fun usesSystemWallpaper(
+    sdkInt: Int,
+    dynamicColor: Boolean,
+): Boolean = sdkInt >= Build.VERSION_CODES.S && dynamicColor
+
 @Composable
 fun LauncherMaterialTheme(content: @Composable () -> Unit) {
-    val palette = Palette.current
-    val colors = remember(palette) {
-        val base = if (palette.isLight) lightColorScheme() else darkColorScheme()
-        val onPrimary = when {
-            contrast(palette.accent, palette.background) >= 4.5f -> palette.background
-            contrast(palette.accent, Color.Black) >= 4.5f -> Color.Black
-            else -> Color.White
+    val dynamic = LauncherStyle.usesSystemWallpaper
+    val dark = isSystemInDarkTheme()
+    val context = LocalContext.current
+    val colors =
+        if (dynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val scheme = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            Palette.applyColorScheme(scheme, isLight = !dark)
+            scheme
+        } else {
+            Palette.clearDynamic()
+            val palette = Palette.current
+            remember(palette) { omarchyColorScheme(palette) }
         }
-        base.copy(
-            primary = palette.accent,
-            onPrimary = onPrimary,
-            background = palette.background,
-            onBackground = palette.foreground,
-            surface = palette.surface,
-            onSurface = palette.foreground,
-            onSurfaceVariant = if (contrast(palette.muted, palette.surface) >= 4.5f) palette.muted else palette.foreground,
-            surfaceContainer = lerp(palette.background, palette.surface, 0.65f),
-            surfaceContainerHigh = palette.surface,
-            outlineVariant = palette.border,
-            error = palette.red,
-        )
-    }
-    val font = LauncherStyle.font.takeIf { LauncherStyle.style[Style.FONT] != Style.SYSTEM_FONT }
-    val typography = remember(font) { if (font == null) Typography() else Typography(fontFamily = font) }
+    val customFont = LauncherStyle.uiFont.takeIf { LauncherStyle.style[Style.FONT] != Style.SYSTEM_FONT }
+    val typography = remember(customFont) { expressiveTypography(customFont) }
     MaterialTheme(colorScheme = colors, typography = typography, content = content)
 }
 
@@ -146,6 +325,14 @@ object LauncherStyle {
     var style by mutableStateOf(Style())
 
     var font by mutableStateOf<FontFamily>(FontFamily.Monospace)
+
+    var monoFont by mutableStateOf<FontFamily>(FontFamily.Monospace)
+
+    var uiFont by mutableStateOf<FontFamily>(FontFamily.Default)
+
+    val dynamicColor get() = style[Style.DYNAMIC_COLOR]
+
+    val usesSystemWallpaper get() = usesSystemWallpaper(Build.VERSION.SDK_INT, dynamicColor)
 
     val monochromeIcons get() = style[Style.MONOCHROME_ICONS]
 
@@ -214,11 +401,12 @@ enum class Corners(
     Edge("edge", R.string.style_corners_edge, 0f),
     Soft("soft", R.string.style_corners_soft, 0.5f),
     Round("round", R.string.style_corners_round, 1f),
+    Expressive("expressive", R.string.style_corners_expressive, 1.5f),
     ;
 
     companion object {
         /** Also takes the enum names ("Round") launchers before versioning saved. */
-        fun of(id: String?) = entries.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: Edge
+        fun of(id: String?) = entries.firstOrNull { it.id.equals(id, ignoreCase = true) } ?: Expressive
     }
 }
 

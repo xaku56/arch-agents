@@ -74,7 +74,7 @@ class StyleTest {
         val t = linkedMapOf<String, Any>("widgets.gaps-in" to 99.0, "corners.scale" to "round", "status-bar.background" to "acent", "home.tiles" to true)
         val decoded = StyleFile.decode(t, previous)
         assertEquals(10.0, decoded.style[Style.GAPS_IN], 0.0)
-        assertEquals(0.0, decoded.style[Style.CORNER_SCALE], 0.0)
+        assertEquals(1.5, decoded.style[Style.CORNER_SCALE], 0.0)
         assertEquals(ColorSpec.THEME, decoded.style[Style.STATUS_BAR.background])
         assertEquals(4, decoded.problems.size)
         assertTrue(decoded.problems[0], decoded.problems[0].startsWith("widgets.gaps-in: takes a number from 0 to 24; keeping 10"))
@@ -155,19 +155,19 @@ class StyleTest {
     }
 
     @Test fun absentKeysAreDefaultsNotThePreviousValues() {
-        val previous = Style().with(Style.GAPS_IN, 10.0)
-        assertEquals(6.0, StyleFile.decode(emptyMap(), previous).style[Style.GAPS_IN], 0.0)
+        val previous = Style().with(Style.GAPS_IN, 4.0)
+        assertEquals(10.0, StyleFile.decode(emptyMap(), previous).style[Style.GAPS_IN], 0.0)
     }
 
     @Test fun encodesOnlyWhatDiffersAndKeepsUnknownKeys() {
         val table = linkedMapOf<String, Any>("version" to 1.0, "future.thing" to "x", "widgets.gaps-in" to 8.0)
-        val style = Style().with(Style.GAPS_IN, 6.0).with(Style.TILE_BORDER_WIDTH, 0.0).with(Style.THEME, "nord")
+        val style = Style().with(Style.GAPS_IN, 10.0).with(Style.TILE_BORDER_WIDTH, 2.0).with(Style.THEME, "nord")
         val out = StyleFile.encode(table, style)
-        assertEquals(linkedMapOf<String, Any>("version" to 1.0, "future.thing" to "x", "theme" to "nord", "widgets.border-width" to 0.0), out)
+        assertEquals(linkedMapOf<String, Any>("version" to 1.0, "future.thing" to "x", "theme" to "nord", "widgets.border-width" to 2.0), out)
     }
 
     @Test fun noChangeNoDifference() {
-        val a = Style().with(Style.GAPS_IN, 6.0)
+        val a = Style().with(Style.GAPS_IN, 10.0)
         assertEquals(Style(), a)
         assertEquals(setOf("widgets.gaps-in"), Style().with(Style.GAPS_IN, 7.0).changed(Style()))
         assertFalse(Style().with(Style.THEME, "nord") == Style())

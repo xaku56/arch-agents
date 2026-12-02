@@ -1145,17 +1145,23 @@ internal fun spans(
 
 private fun Value.spanText() = if (this is Str) v else text()
 
-internal fun fontFamily(
-    v: Value?,
-    inst: WidgetInstance,
-): FontFamily =
-    when (val name = v.textOrNull()) {
-        null, "mono" -> LauncherStyle.font
+internal fun resolveBaseWidgetFont(name: String?): FontFamily? =
+    when (name) {
+        null -> LauncherStyle.uiFont
+        "mono" -> LauncherStyle.monoFont
         "sans" -> FontFamily.SansSerif
         "serif" -> FontFamily.Serif
         "icon" -> NerdSymbols
-        else -> if (inst.program.level >= 10) inst.font(name) ?: LauncherStyle.font else LauncherStyle.font
+        else -> null
     }
+
+internal fun fontFamily(
+    v: Value?,
+    inst: WidgetInstance,
+): FontFamily {
+    val name = v.textOrNull()
+    return resolveBaseWidgetFont(name) ?: if (name != null && inst.program.level >= 10) inst.font(name) ?: LauncherStyle.uiFont else LauncherStyle.uiFont
+}
 
 internal fun weight(v: Value?) = v?.num()?.takeIf { it.isFinite() }?.let { FontWeight(it.toInt().coerceIn(1, 1000)) }
 

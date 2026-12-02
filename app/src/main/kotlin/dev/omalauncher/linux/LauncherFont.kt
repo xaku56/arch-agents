@@ -51,7 +51,10 @@ class LauncherFont(
         font: FontFamily?,
     ) {
         val built = font ?: faces?.let(::load)
-        LauncherStyle.font = built ?: system
+        val mono = built ?: system
+        LauncherStyle.font = mono
+        LauncherStyle.monoFont = mono
+        LauncherStyle.uiFont = built ?: FontFamily.Default
         shown = faces.takeIf { built != null }
     }
 

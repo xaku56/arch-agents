@@ -116,7 +116,7 @@ class StyleStore(
                 val framed = themes.getBoolean("framed_system_bars", false)
                 s = s.with(Style.STATUS_BAR.framed, framed).with(Style.NAVIGATION_BAR.framed, framed)
             }
-            s = s.with(Style.CORNER_SCALE, Corners.of(themes.getString("corners", null)).scale.toDouble())
+            themes.getString("corners", null)?.let { s = s.with(Style.CORNER_SCALE, Corners.of(it).scale.toDouble()) }
             launcher.getString("terminal_font", null)?.let { s = s.with(Style.TERMINAL_FONT, it) }
             s = s.with(Style.TERMINAL_TEXT, TerminalText.of(launcher.getString("terminal_text", null)).em.toDouble())
             return s
