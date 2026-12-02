@@ -38,12 +38,74 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -yq libarchive-tools
 
+      - name: Cache proot
+        id: cache-proot
+        uses: actions/cache@v6
+        with:
+          path: app/src/main/jniLibs/arm64-v8a
+          key: proot-${{ runner.os }}-${{ hashFiles('scripts/fetch-proot.sh', 'patches/proot/**') }}
+
+      - name: Cache ghostty-vt
+        id: cache-ghostty
+        uses: actions/cache@v6
+        with:
+          path: |
+            app/src/main/cpp/ghostty-vt
+            build/zig
+            ~/.cache/zig
+          key: ghostty-vt-apk-${{ runner.os }}-${{ hashFiles('scripts/fetch-ghostty-vt.sh') }}
+
+      - name: Cache sherpa-onnx
+        id: cache-sherpa
+        uses: actions/cache@v6
+        with:
+          path: app/libs
+          key: sherpa-onnx-${{ runner.os }}-${{ hashFiles('scripts/fetch-sherpa.sh') }}
+
       - name: Build native dependencies
+        env:
+          PROOT_HIT: ${{ steps.cache-proot.outputs.cache-hit }}
+          GHOSTTY_HIT: ${{ steps.cache-ghostty.outputs.cache-hit }}
+          SHERPA_HIT: ${{ steps.cache-sherpa.outputs.cache-hit }}
         run: |
-          scripts/fetch-proot.sh
-          scripts/fetch-ghostty-vt.sh
-          JAVA_HOME="$JAVA_HOME_17_X64" scripts/fetch-sherpa.sh
+          if [ "$PROOT_HIT" != "true" ]; then
+            scripts/fetch-proot.sh
+          fi
+          if [ "$GHOSTTY_HIT" != "true" ] || [ ! -s app/src/main/cpp/ghostty-vt/arm64-v8a/libghostty-vt.a ]; then
+            scripts/fetch-ghostty-vt.sh
+          fi
+          if [ "$SHERPA_HIT" != "true" ] || [ ! -f app/libs/sherpa-onnx.aar ]; then
+            JAVA_HOME="$JAVA_HOME_17_X64" scripts/fetch-sherpa.sh
+          fi
           test -s app/src/main/cpp/ghostty-vt/arm64-v8a/libghostty-vt.a
+
+      - name: Configure persistent signing
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
+            printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 -d > ci-upload.keystore
+            cat > keystore.properties <<EOF
+          storeFile=ci-upload.keystore
+          storePassword=$SIGNING_KEYSTORE_PASSWORD
+          keyAlias=$SIGNING_KEY_ALIAS
+          keyPassword=$SIGNING_KEY_PASSWORD
+          EOF
+          fi
+
+      - name: Run unit tests
+        run: ./gradlew :app:testFossDebugUnitTest
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: '*/build/reports/tests/'
+          if-no-files-found: ignore
 
       - name: Build Android APK
         id: build

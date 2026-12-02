@@ -77,11 +77,15 @@ android {
 
     buildTypes {
         // en-XA and ar-XB: text that stays plain English or left-to-right there isn't in res/ yet.
-        debug { isPseudoLocalesEnabled = true }
+        debug {
+            isPseudoLocalesEnabled = true
+            if (uploadKey != null) signingConfig = signingConfigs.getByName("release")
+        }
         create("preview") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".preview"
             matchingFallbacks += "debug"
+            if (uploadKey != null) signingConfig = signingConfigs.getByName("release")
         }
         release {
             isMinifyEnabled = true
