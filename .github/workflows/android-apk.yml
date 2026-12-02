@@ -1,0 +1,57 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Install Android toolchain
+        run: |
+          sdk=$(sed -n 's/^ *compileSdk = \([0-9]*\)$/\1/p' app/build.gradle.kts)
+          ndk=$(sed -n 's/^NDK_VERSION=//p' scripts/fetch-proot.sh)
+          cmake=$(sed -n 's/^CMAKE_VERSION=//p' scripts/fetch-sherpa.sh)
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platforms;android-$sdk" "ndk;$ndk" "cmake;$cmake" < <(yes)
+          sudo apt-get update -q
+          sudo apt-get install -yq libarchive-tools
+
+      - name: Build native dependencies
+        run: |
+          scripts/fetch-proot.sh
+          scripts/fetch-ghostty-vt.sh
+          JAVA_HOME="$JAVA_HOME_17_X64" scripts/fetch-sherpa.sh
+          test -s app/src/main/cpp/ghostty-vt/arm64-v8a/libghostty-vt.a
+
+      - name: Build FOSS debug APK
+        run: ./gradlew :app:assembleFossDebug
+
+      - name: Verify native libraries in APK
+        run: |
+          apk=app/build/outputs/apk/foss/debug/app-foss-debug.apk
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-entries.txt"
+          for lib in libproot.so libproot-loader.so libfastpath.so libtalloc.so libandroid-shmem.so libterminal.so libsherpa-onnx-jni.so; do
+            grep -Fx "lib/arm64-v8a/$lib" "$RUNNER_TEMP/apk-entries.txt"
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: omalauncher-foss-debug
+          path: app/build/outputs/apk/foss/debug/app-foss-debug.apk
+          if-no-files-found: error
