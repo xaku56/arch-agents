@@ -80,7 +80,7 @@
 9 app/src/main/kotlin/dev/omalauncher/theme/Toml.kt
 10 app/src/main/kotlin/dev/omalauncher/ui/AskPermission.kt
 26 app/src/main/kotlin/dev/omalauncher/ui/BrowserView.kt
-2 app/src/main/kotlin/dev/omalauncher/ui/Components.kt
+1 app/src/main/kotlin/dev/omalauncher/ui/Components.kt
 3 app/src/main/kotlin/dev/omalauncher/ui/ExtraKeys.kt
 2 app/src/main/kotlin/dev/omalauncher/ui/FileDialogs.kt
 3 app/src/main/kotlin/dev/omalauncher/ui/IconMask.kt

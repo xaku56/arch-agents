@@ -31,12 +31,19 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.ImeAction
@@ -91,12 +98,13 @@ fun OverlayPanel(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val close = remember { FocusRequester() }
+    val fullBleed = PanelGap == 0.dp && LauncherStyle.panelBorderWidth == 0.dp
     Box(
         Modifier
             .fillMaxSize()
-            .background(Palette.overlay)
+            .background(if (fullBleed) MaterialTheme.colorScheme.background else Palette.overlay)
             .focusProperties { canFocus = false }
-            .clickable(onClick = onDismiss)
+            .then(if (fullBleed) Modifier else Modifier.clickable(onClick = onDismiss))
             .safeDrawingPadding()
             .padding(PanelGap),
     ) {
@@ -107,14 +115,6 @@ fun OverlayPanel(
             title = { BackTitle(title, onBack) },
             actions = {
                 actions()
-                if (onBack != null) {
-                    Symbol(
-                        Glyph.Close,
-                        Color.Transparent,
-                        Modifier.layout { m, c -> m.measure(c).let { p -> layout(0, p.height) {} } }.padding(8.dp),
-                        TextSize.Title,
-                    )
-                }
             },
             contentWidth = contentWidth,
             content = content,
@@ -132,22 +132,34 @@ fun PanelFrame(
     contentWidth: Dp = Dp.Unspecified,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val fullBleed = PanelGap == 0.dp && LauncherStyle.panelBorderWidth == 0.dp
+    val surfaceModifier =
+        if (fullBleed) {
+            Modifier.background(MaterialTheme.colorScheme.background)
+        } else {
+            Modifier
+                .clip(MaterialTheme.shapes.extraLarge)
+                .frame(LauncherStyle.panelBorderWidth, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.surfaceContainer, radius = 28.dp)
+        }
     Column(
         modifier
             .fillMaxSize()
-            .clip(MaterialTheme.shapes.extraLarge)
-            .frame(LauncherStyle.panelBorderWidth, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.colorScheme.surfaceContainer, radius = 28.dp)
-            .padding(PanelPadding),
+            .then(surfaceModifier)
+            .padding(horizontal = PanelPadding, vertical = 12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Box(Modifier.weight(1f)) { title() }
             actions()
             if (onClose != null) {
                 val focus = closeFocus?.let { Modifier.focusRequester(it) } ?: Modifier
-                Symbol(Glyph.Close, Palette.red, focus.clickable(onClick = onClose).padding(8.dp), TextSize.Title)
+                IconButton(onClick = onClose, modifier = focus) {
+                    Icon(Icons.Close, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
-        Spacer(Modifier.height(8.dp))
         if (contentWidth == Dp.Unspecified) {
             content()
         } else {
@@ -209,9 +221,16 @@ fun BackTitle(
     onBack: (() -> Unit)?,
 ) {
     if (onBack == null) return PanelTitle(text)
-    Row(Modifier.clickable(onClick = onBack).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        // The font subset has no left chevron; the right one turned around is the same shape.
-        Symbol(Glyph.ChevronRight, Palette.accent, Modifier.padding(end = 6.dp).rotate(180f), TextSize.Title)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) {
+            Icon(
+                Icons.Back,
+                contentDescription = null,
+                modifier = if (LocalLayoutDirection.current == LayoutDirection.Rtl) Modifier.scale(scaleX = -1f, scaleY = 1f) else Modifier,
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        Spacer(Modifier.width(4.dp))
         PanelTitle(text)
     }
 }
@@ -255,15 +274,18 @@ fun Modifier.bleed(gutter: Dp) =
         layout(placeable.width - extra, placeable.height) { placeable.place(-extra / 2, 0) }
     }
 
+@Composable
 fun Modifier.card(
-    padding: Dp = 14.dp,
+    padding: Dp = 16.dp,
     onClick: (() -> Unit)? = null,
-): Modifier =
-    fillMaxWidth()
-        .clip(LauncherStyle.shape(12.dp))
-        .background(Palette.surface)
+): Modifier {
+    val shape = if (LauncherStyle.cornerScale > 0f) RoundedCornerShape(20.dp) else LauncherStyle.shape(12.dp)
+    return fillMaxWidth()
+        .clip(shape)
+        .background(MaterialTheme.colorScheme.surfaceContainerLow, shape)
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
         .padding(padding)
+}
 
 /**
  * Compose can't lay out a line wider than about 16M px, which a 1 MB widget's one-line data string can be: lines are
@@ -272,7 +294,17 @@ fun Modifier.card(
 @Composable
 fun CodeBlock(text: String) =
     LeftToRight {
-        BasicText(remember(text) { text.cutLongLines() }, Modifier.fillMaxWidth().background(Palette.surface).horizontalScroll(rememberScrollState()).keyScrolled().padding(6.dp), style = MonoLtr.copy(fontSize = TextSize.Small))
+        BasicText(
+            remember(text) { text.cutLongLines() },
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .horizontalScroll(rememberScrollState())
+                .keyScrolled()
+                .padding(10.dp),
+            style = MonoLtr.copy(fontSize = TextSize.Small, color = MaterialTheme.colorScheme.onSurface),
+        )
     }
 
 private const val MAX_CODE_LINE = 10_000
@@ -315,35 +347,56 @@ fun <T> ChoicePopup(
         // A popup or dialog is a window of its own, and without supportsRtl Android lays every window out left to right.
         LauncherDirection {
             val selectedFocus = remember { FocusRequester() }
-            Column(
-                Modifier
-                    .width(IntrinsicSize.Max)
-                    .widthIn(min = minWidth)
-                    .frame(2.dp, Palette.accent, Palette.background)
-                    .holdsKeys(start = selectedFocus.takeIf { selected in options })
-                    .verticalScroll(rememberScrollState())
-                    .padding(4.dp),
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shadowElevation = 6.dp,
+                tonalElevation = 3.dp,
             ) {
-                for (option in options) {
-                    val current = option == selected
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .then(if (current) Modifier.focusRequester(selectedFocus) else Modifier)
-                            .clickable {
-                                onDismiss()
-                                onPick(option)
-                            }.padding(horizontal = 10.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        BasicText(if (current) "● " else "  ", style = Mono.copy(color = Palette.accent))
-                        Column(Modifier.weight(1f)) {
-                            BasicText(label(option), style = Mono.copy(color = if (current) Palette.accent else Palette.foreground))
-                            sublabel?.invoke(option)?.let { BasicText(it, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small)) }
+                Column(
+                    Modifier
+                        .width(IntrinsicSize.Max)
+                        .widthIn(min = minWidth)
+                        .holdsKeys(start = selectedFocus.takeIf { selected in options })
+                        .verticalScroll(rememberScrollState())
+                        .padding(6.dp),
+                ) {
+                    for (option in options) {
+                        val current = option == selected
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(if (current) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                                .then(if (current) Modifier.focusRequester(selectedFocus) else Modifier)
+                                .clickable {
+                                    onDismiss()
+                                    onPick(option)
+                                }.padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    label(option),
+                                    color = if (current) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                                sublabel?.invoke(option)?.let {
+                                    Text(
+                                        it,
+                                        color = if (current) MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                            }
+                            if (current) {
+                                Spacer(Modifier.width(10.dp))
+                                Icon(Icons.Check, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                            }
                         }
                     }
+                    footer()
                 }
-                footer()
             }
         }
     }
@@ -373,8 +426,27 @@ fun BracketAction(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    Box(modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Box(modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp)) {
         Text(label, color = color, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+fun TonalAction(
+    label: String,
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    onClick: () -> Unit,
+) {
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = modifier,
+        shape = CircleShape,
+        colors = ButtonDefaults.filledTonalButtonColors(containerColor = containerColor, contentColor = contentColor),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -457,25 +529,32 @@ fun MenuItems(
     itemPadding: Dp,
     top: @Composable ColumnScope.() -> Unit = {},
 ) {
-    Column(
-        Modifier
-            .width(IntrinsicSize.Max)
-            .widthIn(min = minWidth)
-            .frame(2.dp, Palette.accent, Palette.background)
-            .padding(vertical = 6.dp),
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = 6.dp,
+        tonalElevation = 3.dp,
     ) {
-        top()
-        for ((label, action) in items) {
-            BasicText(
-                label,
-                Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        onDismiss()
-                        action()
-                    }.padding(horizontal = 18.dp, vertical = itemPadding),
-                style = Mono.copy(fontSize = TextSize.Item),
-            )
+        Column(
+            Modifier
+                .width(IntrinsicSize.Max)
+                .widthIn(min = minWidth)
+                .padding(6.dp),
+        ) {
+            top()
+            for ((label, action) in items) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable {
+                            onDismiss()
+                            action()
+                        }.padding(horizontal = 14.dp, vertical = itemPadding),
+                ) {
+                    Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
         }
     }
 }

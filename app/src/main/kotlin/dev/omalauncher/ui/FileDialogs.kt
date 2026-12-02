@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -101,21 +102,23 @@ internal fun TextDialog(
             value = field,
             onValueChange = { field = it },
             singleLine = true,
-            textStyle = Mono.copy(fontSize = TextSize.Large),
-            cursorBrush = SolidColor(Palette.accent),
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { if (text.isNotBlank()) onConfirm(text.trim()) }),
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .focusRequester(focus)
-                    .clip(LauncherStyle.shape(12.dp))
-                    .background(Palette.background)
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            BracketAction(stringResource(R.string.files_cancel), Palette.muted, onClick = onDismiss)
-            BracketAction(confirm, Palette.accent) { if (text.isNotBlank()) onConfirm(text.trim()) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+            BracketAction(stringResource(R.string.files_cancel), MaterialTheme.colorScheme.onSurfaceVariant, onClick = onDismiss)
+            TonalAction(confirm, containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) {
+                if (text.isNotBlank()) onConfirm(text.trim())
+            }
         }
     }
 }
@@ -132,9 +135,15 @@ internal fun ConfirmDialog(
     DialogFrame(onDismiss) {
         Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall)
         Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            BracketAction(stringResource(R.string.files_cancel), Palette.muted, onClick = onDismiss)
-            BracketAction(confirm, confirmColor, onClick = onConfirm)
+        val destructive = confirmColor == Palette.red || confirmColor == MaterialTheme.colorScheme.error
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+            BracketAction(stringResource(R.string.files_cancel), MaterialTheme.colorScheme.onSurfaceVariant, onClick = onDismiss)
+            TonalAction(
+                confirm,
+                containerColor = if (destructive) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
+                contentColor = if (destructive) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                onClick = onConfirm,
+            )
         }
     }
 }
