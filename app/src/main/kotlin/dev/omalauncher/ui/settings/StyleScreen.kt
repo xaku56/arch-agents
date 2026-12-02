@@ -1,11 +1,13 @@
 package dev.omalauncher.ui.settings
 
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.StringRes
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -15,14 +17,20 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.PaddingValues
@@ -110,6 +118,7 @@ import dev.omalauncher.ui.Corners
 import dev.omalauncher.ui.EdgeGap
 import dev.omalauncher.ui.Glyph
 import dev.omalauncher.ui.HomeGap
+import dev.omalauncher.ui.Icons
 import dev.omalauncher.ui.LauncherStyle
 import dev.omalauncher.ui.LeftToRight
 import dev.omalauncher.ui.TextAlignEnd
@@ -117,10 +126,11 @@ import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
 import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.PanelPadding
-import dev.omalauncher.ui.Symbol
 import dev.omalauncher.ui.TextDialog
 import dev.omalauncher.ui.TextSize
+import dev.omalauncher.ui.TonalAction
 import dev.omalauncher.ui.bleed
+import dev.omalauncher.ui.card
 import dev.omalauncher.ui.decodeSampled
 import dev.omalauncher.ui.frame
 import dev.omalauncher.ui.hexColor
@@ -152,8 +162,13 @@ fun StyleScreen(
     val linux by runtime.bootstrap.state.collectAsState()
     OverlayPanel(stringResource(R.string.style_title), onDismiss) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
+            val style = runtime.style
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                DynamicColorCard(style)
+            }
             ThemeSection(
                 store,
+                style,
                 onBrowse = onBrowse,
                 onInstall = {
                     store.clearInstallError()
@@ -161,9 +176,12 @@ fun StyleScreen(
                 },
                 onRemove = { removing = it },
             )
-            store.current?.let { BackgroundSection(store, it) }
+            if (LauncherStyle.usesSystemWallpaper) {
+                DynamicWallpaperNote()
+            } else {
+                store.current?.let { BackgroundSection(store, it) }
+            }
             Heading(R.string.style_home_screen)
-            val style = runtime.style
             Flag(R.string.style_icons, R.string.style_monochrome, R.string.style_colored, style, Style.MONOCHROME_ICONS)
             IconPackOption(style)
             Flag(R.string.style_home_apps, R.string.style_boxed, R.string.style_icon_only, style, Style.APP_TILES)
@@ -206,10 +224,11 @@ fun StyleScreen(
                     style.update { it.with(Style.FONT, family) }
                 }
                 TerminalSection(runtime.terminalFont, runtime.launcherFont, style)
-                BasicText(
+                Text(
                     stringResource(R.string.style_more_settings, "~/${StyleStore.GUEST_DIR}/defaults.toml"),
                     Modifier.padding(top = 20.dp),
-                    style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
@@ -301,7 +320,7 @@ private fun BarFileOption(
     DropdownOption(
         stringResource(texts.label),
         value = {
-            BasicText(
+            Text(
                 stringResource(
                     when {
                         spec == null -> texts.removed
@@ -310,7 +329,8 @@ private fun BarFileOption(
                         else -> texts.edited
                     },
                 ),
-                style = Mono.copy(color = if (spec != null && spec.program == null) Palette.red else Palette.foreground),
+                color = if (spec != null && spec.program == null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.bodyMedium,
             )
         },
     ) { close ->
@@ -342,17 +362,47 @@ private enum class BarAction {
 }
 
 @Composable
+private fun DynamicColorCard(style: StyleStore) {
+    val enabled = style.style[Style.DYNAMIC_COLOR]
+    Row(
+        Modifier
+            .padding(bottom = 8.dp)
+            .card(onClick = { style.update { it.with(Style.DYNAMIC_COLOR, !enabled) } }),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.style_dynamic_color), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.style_dynamic_color_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        }
+        Switch(checked = enabled, onCheckedChange = { on -> style.update { it.with(Style.DYNAMIC_COLOR, on) } })
+    }
+}
+
+@Composable
+private fun DynamicWallpaperNote() {
+    Box(Modifier.padding(top = 12.dp).card(12.dp)) {
+        Text(
+            stringResource(R.string.style_dynamic_wallpaper_note),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+}
+
+@Composable
 private fun ThemeSection(
     store: ThemeStore,
+    style: StyleStore,
     onBrowse: () -> Unit,
     onInstall: () -> Unit,
     onRemove: (OmarchyTheme) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val current = store.current
+    val dynamicOn = LauncherStyle.usesSystemWallpaper
     Heading(R.string.style_theme) {
-        BracketAction(stringResource(R.string.style_browse), Palette.accent, onClick = onBrowse)
-        BracketAction(stringResource(R.string.style_install), Palette.accent, onClick = onInstall)
+        BracketAction(stringResource(R.string.style_browse), MaterialTheme.colorScheme.primary, onClick = onBrowse)
+        BracketAction(stringResource(R.string.style_install), MaterialTheme.colorScheme.primary, onClick = onInstall)
     }
     InstallStatus(store)
     if (!store.complete) {
@@ -365,25 +415,29 @@ private fun ThemeSection(
             Modifier.bleed(PanelPadding),
             state = rememberLazyListState(start),
             contentPadding = PaddingValues(horizontal = PanelPadding),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(store.themes, key = { it.name }) { theme ->
-                ThemeCard(theme, selected = theme.name == current?.name, Modifier.width(160.dp)) { scope.launch { store.apply(theme) } }
+                ThemeCard(theme, selected = !dynamicOn && theme.name == current?.name, Modifier.width(164.dp)) {
+                    style.update { it.with(Style.DYNAMIC_COLOR, false) }
+                    scope.launch { store.apply(theme) }
+                }
             }
         }
     }
     if (current?.own != null) {
         val source = remember(current) { ThemeDirs.sourceOf(current) }
-        Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            BasicText(
+        Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
                 source?.label ?: stringResource(R.string.style_own_theme),
                 Modifier.weight(1f),
-                style = Mono.copy(color = Palette.muted),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (source != null) BracketAction(stringResource(R.string.style_update), Palette.accent) { scope.launch { store.update(current) } }
-            BracketAction(stringResource(R.string.style_remove), Palette.red) { onRemove(current) }
+            if (source != null) BracketAction(stringResource(R.string.style_update), MaterialTheme.colorScheme.primary) { scope.launch { store.update(current) } }
+            BracketAction(stringResource(R.string.style_remove), MaterialTheme.colorScheme.error) { onRemove(current) }
         }
     }
 }
@@ -402,12 +456,12 @@ private fun BackgroundSection(
         if (uri != null) scope.launch { store.addBackground(uri) }
     }
     Heading(R.string.style_background)
-    LazyRow(Modifier.bleed(PanelPadding), contentPadding = PaddingValues(horizontal = PanelPadding), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(Modifier.bleed(PanelPadding), contentPadding = PaddingValues(horizontal = PanelPadding), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items(backgrounds, key = { it.path }) { file ->
             Thumbnail(
                 file,
                 selected = file == store.background,
-                modifier = Modifier.width(120.dp).aspectRatio(16f / 10f),
+                modifier = Modifier.width(124.dp).aspectRatio(16f / 10f),
                 onClick = { scope.launch { store.setBackground(file) } },
                 onLongClick = if (theme.isExtraBackground(file)) ({ removing = file }) else null,
             )
@@ -415,13 +469,14 @@ private fun BackgroundSection(
         item(key = "add") {
             Box(
                 Modifier
-                    .width(120.dp)
+                    .width(124.dp)
                     .aspectRatio(16f / 10f)
-                    .frame(2.dp, Palette.border, Palette.surface, radius = 12.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .clickable { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 contentAlignment = Alignment.Center,
             ) {
-                BasicText("[ ${stringResource(R.string.style_add_image)} ]", style = Mono.copy(color = Palette.accent))
+                Text(stringResource(R.string.style_add_image), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -429,18 +484,20 @@ private fun BackgroundSection(
         Modifier
             .fillMaxWidth()
             // Some phones (Android Go) have no live wallpaper picker.
-            .clickable(enabled = !store.liveWallpaperActive) { runCatching { context.startActivity(store.liveWallpaperIntent()) } }
-            .padding(vertical = 8.dp),
+            .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (store.liveWallpaperActive) {
             // SystemUI defers live-wallpaper color changes until the screen turns off.
-            BasicText(
+            Text(
                 stringResource(R.string.style_wallpaper_active),
-                style = Mono.copy(color = Palette.green),
+                color = MaterialTheme.colorScheme.tertiary,
+                style = MaterialTheme.typography.bodySmall,
             )
         } else {
-            BasicText("[ ${stringResource(R.string.style_wallpaper_use)} ]", style = Mono.copy(color = Palette.accent))
+            TonalAction(stringResource(R.string.style_wallpaper_use)) {
+                runCatching { context.startActivity(store.liveWallpaperIntent()) }
+            }
         }
     }
     removing?.let { file ->
@@ -473,7 +530,7 @@ private fun TerminalSection(
         val selected = if (style.style[Style.TERMINAL_BUILT_IN]) own else foot
         DropdownOption(
             stringResource(R.string.style_terminal_opens_in),
-            value = { BasicText(selected, Modifier.weight(1f, fill = false), style = Mono.copy(color = Palette.foreground), maxLines = 1) },
+            value = { Text(selected, Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, maxLines = 1) },
         ) { close ->
             ChoicePopup(listOf(foot, own), selected, BelowAnchorStart, onDismiss = close, onPick = { pick ->
                 style.update { it.with(Style.TERMINAL_BUILT_IN, pick == own) }
@@ -514,7 +571,8 @@ private fun TerminalPreview(
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
-            .frame(2.dp, Palette.border, Palette.background, radius = 12.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .padding(with(density) { font.padPx.toDp() }),
     ) {
         val cell = remember(style) { measurer.measure("0".repeat(100), style).size.width / 100f }
@@ -627,7 +685,7 @@ private fun PreviewScreen(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun PreviewLabel() = BasicText(stringResource(R.string.style_preview), Modifier.padding(top = 12.dp, bottom = 4.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+private fun PreviewLabel() = Text(stringResource(R.string.style_preview), Modifier.padding(top = 12.dp, bottom = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
 
 private class Run(
     val text: String,
@@ -684,8 +742,8 @@ private fun Heading(
     @StringRes text: Int,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    ActionsRow(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 6.dp), actions) {
-        BasicText(stringResource(text), style = Mono.copy(color = Palette.accent), softWrap = false)
+    ActionsRow(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 8.dp), actions) {
+        Text(stringResource(text), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall, softWrap = false)
     }
 }
 
@@ -700,7 +758,7 @@ private fun IconPackOption(style: StyleStore) {
     val label = { pkg: String? -> if (pkg == null) none else names[pkg] ?: pkg }
     DropdownOption(
         stringResource(R.string.style_icon_pack),
-        value = { BasicText(label(selected), Modifier.weight(1f, fill = false), style = Mono.copy(color = Palette.foreground), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        value = { Text(label(selected), Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
     ) { close ->
         ChoicePopup(options, selected, BelowAnchorStart, onDismiss = close, onPick = { pkg -> style.update { it.with(Style.ICON_PACK, pkg) } }, label = label)
     }
@@ -715,7 +773,7 @@ private fun FontOption(
 ) {
     DropdownOption(
         stringResource(R.string.style_font),
-        value = { BasicText(label(selected), Modifier.weight(1f, fill = false), style = Mono.copy(color = Palette.foreground), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        value = { Text(label(selected), Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
     ) { close ->
         ChoicePopup(families, selected, BelowAnchorStart, onDismiss = close, onPick = onSelect, label = label)
     }
@@ -728,37 +786,43 @@ private fun DropdownOption(
     popup: @Composable (close: () -> Unit) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         OptionLabel(label)
         Box(Modifier.weight(1f, fill = false)) {
             Row(
                 Modifier
-                    .frame(1.dp, Palette.border, radius = 12.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .clickable { open = !open }
-                    .padding(start = 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
+                    .padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 value()
-                Symbol(if (open) Glyph.ChevronUp else Glyph.ChevronDown, Palette.muted, Modifier.padding(start = 6.dp))
+                Icon(
+                    if (open) Icons.Chevron else Icons.ChevronDown,
+                    contentDescription = null,
+                    modifier = Modifier.padding(start = 6.dp).size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             if (open) popup { open = false }
         }
     }
 }
 
-private val LabelWidth = 104.dp
+private val LabelWidth = 112.dp
 
 @Composable
 private fun OptionLabel(
     text: String,
     modifier: Modifier = Modifier,
-) = BasicText(text, modifier.width(LabelWidth).padding(end = 8.dp), style = Mono.copy(color = Palette.muted))
+) = Text(text, modifier.width(LabelWidth).padding(end = 10.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 
 @Composable
 private fun OptionHint(
     text: String,
     modifier: Modifier = Modifier,
-) = BasicText(text, modifier.padding(start = LabelWidth), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+) = Text(text, modifier.padding(start = LabelWidth, bottom = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 
 @Composable
 private fun Stepper(
@@ -770,37 +834,42 @@ private fun Stepper(
     val setting = all.first()
     val value = style.style[setting]
     fun set(v: Double) = style.update { it.with(all) { s -> v.coerceIn(s.range) } }
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         OptionLabel(stringResource(label))
         val minus = remember { FocusRequester() }
         val plus = remember { FocusRequester() }
         LeftToRight {
-            Row(Modifier.frame(1.dp, Palette.border, radius = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 4.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 val down = value > setting.range.start
                 val up = value < setting.range.endInclusive
-                BasicText(
-                    "−",
-                    Modifier
-                        .focusRequester(minus)
-                        .passesKeys(plus)
-                        .clickable(enabled = down) { set(ceil(value - 1)) }
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    style = Mono.copy(color = if (down) Palette.foreground else Palette.muted),
+                IconButton(
+                    onClick = { set(ceil(value - 1)) },
+                    enabled = down,
+                    modifier = Modifier.size(36.dp).focusRequester(minus).passesKeys(plus),
+                ) {
+                    Icon(Icons.Minus, contentDescription = null, modifier = Modifier.size(18.dp), tint = if (down) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
+                }
+                Text(
+                    Toml.format(value) + " dp",
+                    Modifier.widthIn(min = 58.dp),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.Center),
+                    softWrap = false,
                 )
-                BasicText(Toml.format(value) + " dp", Modifier.widthIn(min = 64.dp), style = Mono.copy(textAlign = TextAlign.Center), softWrap = false)
-                BasicText(
-                    "+",
-                    Modifier
-                        .focusRequester(plus)
-                        .passesKeys(minus)
-                        .clickable(enabled = up) { set(floor(value + 1)) }
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    style = Mono.copy(color = if (up) Palette.foreground else Palette.muted),
-                )
+                IconButton(
+                    onClick = { set(floor(value + 1)) },
+                    enabled = up,
+                    modifier = Modifier.size(36.dp).focusRequester(plus).passesKeys(minus),
+                ) {
+                    Icon(Icons.Plus, contentDescription = null, modifier = Modifier.size(18.dp), tint = if (up) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
+                }
             }
         }
         if (all.any { style.style[it] != it.default }) {
-            BracketAction(stringResource(R.string.style_reset), Palette.muted, Modifier.passesKeys(minus, plus)) { style.update { it.with(all) { s -> s.default } } }
+            BracketAction(stringResource(R.string.style_reset), MaterialTheme.colorScheme.onSurfaceVariant, Modifier.passesKeys(minus, plus)) { style.update { it.with(all) { s -> s.default } } }
         }
     }
     if (style.style.common(all) == null) OptionHint(stringResource(R.string.style_differ_step), Modifier.padding(bottom = 4.dp))
@@ -814,47 +883,36 @@ private fun NumberSlider(
 ) {
     val value = style.style[setting]
     val range = setting.range
-    fun set(
-        x: Float,
-        width: Int,
-    ) {
-        val f = (x / width.coerceAtLeast(1)).coerceIn(0f, 1f)
-        val v = Math.round((range.start + f * (range.endInclusive - range.start)) * 100) / 100.0
-        style.update { it.with(setting, v) }
-    }
-    val accent = Palette.accent
-    val track = Palette.surface
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         OptionLabel(stringResource(label))
-        Spacer(
-            Modifier
-                .weight(1f)
-                .height(40.dp)
-                .keyStepped(vertical = false) { by, fine ->
-                    val span = range.endInclusive - range.start
-                    val v = Math.round((value + by * span / (if (fine) 100 else 20)).coerceIn(range.start, range.endInclusive) * 100) / 100.0
-                    if (v == value) return@keyStepped false
-                    style.update { it.with(setting, v) }
-                    true
-                }.pointerInput(setting) { detectTapGestures { set(it.x, size.width) } }
-                .pointerInput(setting) {
-                    detectHorizontalDragGestures { change, _ ->
-                        change.consume()
-                        set(change.position.x, size.width)
-                    }
-                }.drawBehind {
-                    val f = ((value - range.start) / (range.endInclusive - range.start)).toFloat().coerceIn(0f, 1f)
-                    val line = 4.dp.toPx()
-                    val thumbW = 10.dp.toPx()
-                    val thumbH = 20.dp.toPx()
-                    val cy = size.height / 2
-                    drawRect(track, Offset(0f, cy - line / 2), Size(size.width, line))
-                    drawRect(accent, Offset(0f, cy - line / 2), Size(size.width * f, line))
-                    drawRoundRect(accent, Offset((size.width - thumbW) * f, cy - thumbH / 2), Size(thumbW, thumbH), CornerRadius(3.dp.toPx() * LauncherStyle.cornerScale))
-                },
+        Slider(
+            value = value.toFloat().coerceIn(range.start.toFloat(), range.endInclusive.toFloat()),
+            onValueChange = { raw ->
+                val v = Math.round(raw * 100.0) / 100.0
+                style.update { it.with(setting, v.coerceIn(range)) }
+            },
+            valueRange = range.start.toFloat()..range.endInclusive.toFloat(),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .keyStepped(vertical = false) { by, fine ->
+                        val span = range.endInclusive - range.start
+                        val v = Math.round((value + by * span / (if (fine) 100 else 20)).coerceIn(range.start, range.endInclusive) * 100) / 100.0
+                        if (v == value) return@keyStepped false
+                        style.update { it.with(setting, v) }
+                        true
+                    },
         )
-        BasicText(Toml.format(value), Modifier.widthIn(min = 56.dp).padding(start = 12.dp), style = Mono.copy(textAlign = TextAlignEnd), softWrap = false)
-        BracketAction(stringResource(R.string.style_reset), Palette.muted) { style.update { it.with(setting, setting.default) } }
+        Text(
+            Toml.format(value),
+            Modifier.widthIn(min = 44.dp).padding(start = 8.dp),
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.labelLarge.copy(textAlign = TextAlignEnd),
+            softWrap = false,
+        )
+        if (value != setting.default) {
+            BracketAction(stringResource(R.string.style_reset), MaterialTheme.colorScheme.onSurfaceVariant) { style.update { it.with(setting, setting.default) } }
+        }
     }
 }
 
@@ -867,8 +925,29 @@ private fun Flag(
     vararg settings: Setting.Flag,
 ) {
     val all = settings.toList()
+    val common = style.style.common(all)
+    val isToggle = (on == R.string.style_on && off == R.string.style_off) || (on == R.string.style_shown && off == R.string.style_hidden)
+    if (isToggle && common != null) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .clickable { style.update { it.with(all) { !common } } }
+                .padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(label),
+                Modifier.weight(1f).padding(end = 12.dp),
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Switch(checked = common, onCheckedChange = { checked -> style.update { it.with(all) { checked } } })
+        }
+        return
+    }
     val selected =
-        when (style.style.common(all)) {
+        when (common) {
             true -> 0
             false -> 1
             null -> -1
@@ -908,20 +987,28 @@ private fun StyleOption(
     custom: String? = null,
     onSelect: (Int) -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        OptionLabel(stringResource(label))
-        Box(Modifier.horizontalScroll(rememberScrollState())) {
-            Row(Modifier.frame(1.dp, Palette.border, radius = 12.dp)) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(label), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+        if (options.size <= 4) {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 options.forEachIndexed { i, option ->
-                    val active = i == selected
-                    BasicText(
-                        option,
-                        Modifier
-                            .background(if (active) Palette.accent else Color.Transparent)
-                            .clickable { onSelect(i) }
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                        style = Mono.copy(color = if (active) Palette.background else Palette.foreground),
-                        softWrap = false,
+                    SegmentedButton(
+                        selected = i == selected,
+                        onClick = { onSelect(i) },
+                        shape = SegmentedButtonDefaults.itemShape(index = i, count = options.size),
+                        icon = {},
+                    ) {
+                        Text(option, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        } else {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                options.forEachIndexed { i, option ->
+                    FilterChip(
+                        selected = i == selected,
+                        onClick = { onSelect(i) },
+                        label = { Text(option) },
                     )
                 }
             }
@@ -936,18 +1023,19 @@ private fun DownloadPrompt(
     partial: Boolean,
     onDownload: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        BasicText(
+    Column(Modifier.card(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
             stringResource(if (partial) R.string.style_themes_downloading else R.string.style_themes_not_installed),
-            style = Mono,
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyMedium,
         )
         when (state) {
-            is ThemeDownload.Running -> BasicText(stringResource(R.string.style_downloading, state.megabytes), style = Mono.copy(color = Palette.accent))
+            is ThemeDownload.Running -> Text(stringResource(R.string.style_downloading, state.megabytes), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
             is ThemeDownload.Failed -> {
-                BasicText(stringResource(R.string.style_failed, state.message), style = Mono.copy(color = Palette.red))
-                BracketAction(stringResource(R.string.style_retry), Palette.accent, onClick = onDownload)
+                Text(stringResource(R.string.style_failed, state.message), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                TonalAction(stringResource(R.string.style_retry), onClick = onDownload)
             }
-            ThemeDownload.Idle -> BracketAction(stringResource(R.string.style_download_themes), Palette.accent, onClick = onDownload)
+            ThemeDownload.Idle -> TonalAction(stringResource(R.string.style_download_themes), onClick = onDownload)
         }
     }
 }
@@ -960,16 +1048,26 @@ private fun ThemeCard(
     onClick: () -> Unit,
 ) {
     val bg = theme.colors["background"].toColor()
+    val cardShape = RoundedCornerShape(16.dp)
     Column(
         modifier
-            .frame(2.dp, if (selected) Palette.accent else Palette.border, bg, radius = 12.dp)
+            .clip(cardShape)
+            .background(bg, cardShape)
+            .border(if (selected) 2.5.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, cardShape)
             .clickable(onClick = onClick),
     ) {
         Thumbnail(theme.preview, selected = false, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 10f), onClick = null)
-        Row(Modifier.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            BasicText(theme.title, Modifier.weight(1f), style = Mono.copy(color = theme.colors["foreground"].toColor(), fontSize = TextSize.Small), maxLines = 1)
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                theme.title,
+                Modifier.weight(1f),
+                color = theme.colors["foreground"].toColor(),
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             for (key in listOf("accent", "red", "green", "yellow")) {
-                Box(Modifier.padding(start = 2.dp).size(8.dp).background(theme.colors[key].toColor()))
+                Box(Modifier.padding(start = 3.dp).size(8.dp).clip(CircleShape).background(theme.colors[key].toColor()))
             }
         }
     }
@@ -987,9 +1085,12 @@ private fun Thumbnail(
     val image by produceState<ImageBitmap?>(null, file) {
         value = withContext(Dispatchers.IO) { decodeSampled(file, 480, 0)?.asImageBitmap() }
     }
+    val thumbShape = RoundedCornerShape(16.dp)
     Box(
         modifier
-            .frame(2.dp, if (selected) Palette.accent else Color.Transparent, Palette.surface, radius = 12.dp)
+            .clip(thumbShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, thumbShape)
+            .then(if (selected) Modifier.border(2.5.dp, MaterialTheme.colorScheme.primary, thumbShape) else Modifier)
             .then(
                 if (onClick == null) {
                     Modifier

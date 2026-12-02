@@ -136,6 +136,9 @@ fun HomeMenu(
                     state.homeMenuOpen = false
                     state.show(SettingsPage.Themes)
                 },
+                onPickDynamic = {
+                    runtime.style.update { it.with(Style.DYNAMIC_COLOR, true) }
+                },
             )
         }
     }
