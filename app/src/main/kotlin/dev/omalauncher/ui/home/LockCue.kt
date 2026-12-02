@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,19 +56,25 @@ fun LockCue(
                 .fillMaxSize()
                 .frame(CueBorder, Palette.accent.copy(alpha = if (face) OnFaceBorder else 1f), radius = 20.dp),
         )
-        Row(
+        Surface(
             Modifier
                 .align(Alignment.TopCenter)
                 .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout))
-                .padding(top = EdgeGap)
-                .tile()
-                .padding(start = 10.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(top = EdgeGap),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = 4.dp,
+            tonalElevation = 3.dp,
         ) {
-            LockIcon(Palette.accent)
-            BasicText(stringResource(R.string.home_lock_locked), style = Mono.copy(fontSize = TextSize.Small))
-            BracketAction(stringResource(R.string.home_lock_unlock), Palette.accent, onClick = onUnlock)
+            Row(
+                Modifier.padding(start = 14.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                LockIcon(MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.home_lock_locked), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelMedium)
+                BracketAction(stringResource(R.string.home_lock_unlock), MaterialTheme.colorScheme.primary, onClick = onUnlock)
+            }
         }
     }
 }

@@ -546,7 +546,7 @@ private class Painter(
                         if (styled && first is Lst) spans(first, inst) else AnnotatedString(first.text()),
                         TextStyle(
                             color = color,
-                            fontFamily = if (styled) fontFamily(named["font"], inst) else LauncherStyle.font,
+                            fontFamily = if (styled) fontFamily(named["font"], inst) else LauncherStyle.uiFont,
                             fontSize = (named["size"]?.num() ?: 13.0).sp,
                             fontWeight = (if (styled) weight(named["fontWeight"]) else null) ?: if (named["bold"]?.truthy == true) FontWeight.Bold else null,
                             fontStyle = if (styled && named["italic"]?.truthy == true) FontStyle.Italic else null,

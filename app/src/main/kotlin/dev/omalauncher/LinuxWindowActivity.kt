@@ -89,7 +89,7 @@ class LinuxWindowActivity : InstantActivity() {
             }
             val label = runtime.displayName(window.appId, window.title)
             val appIcon = runtime.iconNamed(runtime.agentOf(window.appId, label)?.name ?: label)
-            LaunchedEffect(label, appIcon, Palette.accent) { describeTask(label, appIcon?.asAndroidBitmap()) }
+            LaunchedEffect(label, appIcon, Palette.omarchy.accent) { describeTask(label, appIcon?.asAndroidBitmap()) }
         }
     }
 
@@ -122,7 +122,7 @@ class LinuxWindowActivity : InstantActivity() {
                 }
             }
             val appIcon = runtime.iconNamed(terminal.agent?.name ?: terminal.name)
-            LaunchedEffect(appIcon, Palette.accent) { describeTask(terminal.name, appIcon?.asAndroidBitmap()) }
+            LaunchedEffect(appIcon, Palette.omarchy.accent) { describeTask(terminal.name, appIcon?.asAndroidBitmap()) }
         }
     }
 
@@ -132,7 +132,8 @@ class LinuxWindowActivity : InstantActivity() {
         var sink by remember { mutableStateOf<KeyboardSink?>(null) }
         val density = LocalDensity.current
         val keyboard = (WindowInsets.imeAnimationTarget.getBottom(density) - WindowInsets.navigationBars.getBottom(density)).coerceAtLeast(0)
-        Box(Modifier.fillMaxSize().background(Palette.background).systemBarsPadding()) {
+        val guestBg = Palette.omarchy.background
+        Box(Modifier.fillMaxSize().background(guestBg).systemBarsPadding()) {
             AndroidView(factory = { KeyboardSink(it, runtime.keyboard).also { v -> sink = v } }, modifier = Modifier.size(1.dp))
             Column(Modifier.fillMaxSize().padding(bottom = with(density) { keyboard.toDp() })) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -154,7 +155,7 @@ class LinuxWindowActivity : InstantActivity() {
                     )
                     if (LauncherStyle.style[Style.KEYBOARD_BUTTON]) KeyboardButton(Modifier.align(Alignment.BottomEnd)) { sink?.toggle() }
                 }
-                if (keyboard > 0) ExtraKeys(runtime, Modifier.background(Palette.background))
+                if (keyboard > 0) ExtraKeys(runtime, Modifier.background(guestBg))
             }
         }
     }
@@ -287,13 +288,14 @@ private fun AppWindow(
 ) {
     var sink by remember { mutableStateOf<KeyboardSink?>(null) }
     var surfaceView by remember { mutableStateOf<WindowSurfaceView?>(null) }
-    val background = Palette.background.toArgb()
+    val guestBg = Palette.omarchy.background
+    val background = guestBg.toArgb()
     val density = LocalDensity.current
     val keyboard = (WindowInsets.imeAnimationTarget.getBottom(density) - WindowInsets.navigationBars.getBottom(density)).coerceAtLeast(0)
     Box(
         Modifier
             .fillMaxSize()
-            .background(Palette.background)
+            .background(guestBg)
             .systemBarsPadding(),
     ) {
         AndroidView(
@@ -307,7 +309,7 @@ private fun AppWindow(
             modifier = Modifier.fillMaxSize(),
         )
         val keyboardHeight = with(density) { keyboard.toDp() }
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(keyboardHeight).background(Palette.background))
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(keyboardHeight).background(guestBg))
         Column(Modifier.fillMaxSize().padding(bottom = keyboardHeight)) {
             Box(
                 Modifier
@@ -320,7 +322,7 @@ private fun AppWindow(
                 if (LauncherStyle.style[Style.KEYBOARD_BUTTON]) KeyboardButton(Modifier.align(Alignment.BottomEnd)) { sink?.toggle() }
             }
             // Only over a docked keyboard: a hardware keyboard's toolbar takes no height.
-            if (keyboard > 0) ExtraKeys(runtime, Modifier.background(Palette.background))
+            if (keyboard > 0) ExtraKeys(runtime, Modifier.background(guestBg))
         }
     }
 }

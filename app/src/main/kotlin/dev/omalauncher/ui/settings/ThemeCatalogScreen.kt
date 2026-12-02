@@ -206,7 +206,7 @@ private fun catalogStatus(
 ): Pair<String, Color> =
     when {
         (store.installing as? ThemeInstall.Running)?.name == theme.repo.themeName -> stringResource(R.string.store_installing) to Palette.accent
-        installedAs != null && installedAs == store.current?.name -> stringResource(R.string.store_theme_in_use) to Palette.green
+        !LauncherStyle.usesSystemWallpaper && installedAs != null && installedAs == store.current?.name -> stringResource(R.string.store_theme_in_use) to Palette.green
         installedAs != null -> stringResource(R.string.store_installed) to Palette.green
         else -> theme.repo.label.removePrefix("github.com/") to Palette.muted
     }
@@ -256,7 +256,7 @@ private fun ColumnScope.ThemePreview(
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
         BracketAction(stringResource(R.string.store_theme_github), MaterialTheme.colorScheme.onSurfaceVariant) { context.openUrl("https://${theme.repo.label}") }
         when {
-            store.installing is ThemeInstall.Running || (installed != null && installed.name == store.current?.name) -> {}
+            store.installing is ThemeInstall.Running || (!LauncherStyle.usesSystemWallpaper && installed != null && installed.name == store.current?.name) -> {}
             installed != null -> TonalAction(stringResource(R.string.store_theme_use)) { scope.launch { store.apply(installed) } }
             else -> TonalAction(stringResource(R.string.store_install), onClick = onInstall)
         }

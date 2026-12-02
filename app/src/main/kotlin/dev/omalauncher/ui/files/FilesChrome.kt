@@ -51,6 +51,9 @@ import dev.omalauncher.ui.LeftToRight
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.PanelPadding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -83,11 +86,14 @@ internal fun Breadcrumbs(
         items(crumbs.size) { i ->
             val (label, target) = crumbs[i]
             val last = i == crumbs.lastIndex
-            if (i > 1 || (phone && i == 1)) Symbol(Glyph.ChevronRight, Palette.muted, Modifier.padding(horizontal = 2.dp))
-            BasicText(
+            if (i > 1 || (phone && i == 1)) {
+                Icon(Icons.ChevronRight, contentDescription = null, modifier = Modifier.padding(horizontal = 2.dp).size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(
                 label,
-                Modifier.clip(LauncherStyle.shape(8.dp)).clickable(enabled = !last) { onNavigate(target) }.padding(horizontal = 6.dp, vertical = 6.dp),
-                style = Mono.copy(color = if (last) Palette.accent else Palette.muted),
+                Modifier.clip(RoundedCornerShape(10.dp)).clickable(enabled = !last) { onNavigate(target) }.padding(horizontal = 8.dp, vertical = 6.dp),
+                color = if (last) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge,
             )
         }
     }
@@ -118,7 +124,7 @@ internal fun Places(
             phoneFolders.map { it to FilesFs.PHONE + "/" + it }
     LazyRow(Modifier.bleed(PanelPadding), contentPadding = PaddingValues(horizontal = PanelPadding - 8.dp)) {
         items(places) { (label, target) ->
-            BracketAction(label, if (path == target) Palette.accent else Palette.muted) { onNavigate(target) }
+            BracketAction(label, if (path == target) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) { onNavigate(target) }
         }
     }
 }
@@ -132,13 +138,16 @@ internal fun FileRow(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val rowShape = RoundedCornerShape(16.dp)
     Row(
         modifier
             .fillMaxWidth()
-            .frame(if (selected) 2.dp else 0.dp, Palette.accent, if (selected) Palette.accent.copy(alpha = 0.18f) else Palette.surface, radius = 12.dp)
+            .clip(rowShape)
+            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow, rowShape)
+            .then(if (selected) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, rowShape) else Modifier)
             .menuLongPresses(onLongClick)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {

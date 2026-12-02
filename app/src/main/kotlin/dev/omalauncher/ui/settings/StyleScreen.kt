@@ -559,11 +559,12 @@ private fun TerminalPreview(
 ) {
     val family by produceState<FontFamily?>(null, font.family) { value = launcherFont.family(font.family) }
     val density = LocalDensity.current
+    val guestPalette = Palette.omarchy
     val style =
         TextStyle(
             fontFamily = family ?: FontFamily.Monospace,
             fontSize = with(density) { font.emPx.toSp() },
-            color = Palette.foreground,
+            color = guestPalette.foreground,
             fontFeatureSettings = "liga 0, calt 0",
         )
     val measurer = rememberTextMeasurer()
@@ -572,13 +573,12 @@ private fun TerminalPreview(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .background(guestPalette.background)
             .padding(with(density) { font.padPx.toDp() }),
     ) {
         val cell = remember(style) { measurer.measure("0".repeat(100), style).size.width / 100f }
         val columns = (constraints.maxWidth / cell).toInt().coerceAtLeast(1)
-        val palette = Palette.current
-        BasicText(remember(columns, palette) { previewText(columns) }, style = style, softWrap = false)
+        BasicText(remember(columns, guestPalette) { previewText(columns, guestPalette) }, style = style, softWrap = false)
     }
 }
 
@@ -647,13 +647,13 @@ private fun PreviewIcon(
         LauncherStyle.bareAppIcons && (mono || icon == null) ->
             IconBadge(size) {
                 if (icon != null) {
-                    Image(icon, null, Modifier.size(size * 0.75f), colorFilter = ColorFilter.tint(Palette.accent))
+                    Image(icon, null, Modifier.size(size * 0.75f), colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary))
                 } else {
-                    BasicText(initials(label), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Body))
+                    Text(initials(label), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                 }
             }
-        icon != null -> Image(icon, null, Modifier.size(size * if (mono && strip) 0.85f else 1f), colorFilter = if (mono) ColorFilter.tint(Palette.accent) else null)
-        else -> BasicText(initials(label), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Large))
+        icon != null -> Image(icon, null, Modifier.size(size * if (mono && strip) 0.85f else 1f), colorFilter = if (mono) ColorFilter.tint(MaterialTheme.colorScheme.primary) else null)
+        else -> Text(initials(label), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -710,7 +710,10 @@ private val PREVIEW =
         PROMPT + Run(" ", "background", background = "cursor"),
     )
 
-private fun previewText(columns: Int) =
+private fun previewText(
+    columns: Int,
+    palette: dev.omalauncher.ui.ThemePalette,
+) =
     buildAnnotatedString {
         PREVIEW.forEachIndexed { i, line ->
             if (i > 0) append('\n')
@@ -718,10 +721,10 @@ private fun previewText(columns: Int) =
             for (run in line) {
                 val style =
                     SpanStyle(
-                        color = run.color?.let(Palette::named) ?: Color.Unspecified,
+                        color = run.color?.let { palette.named[it] } ?: Color.Unspecified,
                         fontWeight = if (run.bold) FontWeight.Bold else null,
                         fontStyle = if (run.italic) FontStyle.Italic else null,
-                        background = run.background?.let(Palette::named) ?: Color.Unspecified,
+                        background = run.background?.let { palette.named[it] } ?: Color.Unspecified,
                     )
                 withStyle(style) {
                     for (c in run.text) {

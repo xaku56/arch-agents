@@ -65,8 +65,10 @@ abstract class InstantActivity : ComponentActivity() {
     protected fun setInstantContent(content: @Composable () -> Unit) {
         applySystemBars(this, Palette.isLight)
         setContent {
-            SystemBarsEffect(this)
-            if (!hidden) LauncherMaterialTheme { KeyIndicated { LauncherDirection { Box(Modifier.keysRoot()) { content() } } } }
+            LauncherMaterialTheme {
+                SystemBarsEffect(this)
+                if (!hidden) KeyIndicated { LauncherDirection { Box(Modifier.keysRoot()) { content() } } }
+            }
         }
     }
 

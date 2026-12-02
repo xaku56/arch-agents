@@ -127,7 +127,7 @@ class ThemeStore(
 
     fun pick(theme: BundledTheme) {
         Palette.apply(theme.colors)
-        style.update { it.with(Style.THEME, theme.name).with(Style.BACKGROUND, null) }
+        style.update { it.with(Style.THEME, theme.name).with(Style.BACKGROUND, null).with(Style.DYNAMIC_COLOR, false) }
     }
 
     suspend fun applyPicked(): Boolean {

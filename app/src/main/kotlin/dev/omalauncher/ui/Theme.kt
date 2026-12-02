@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import dev.omalauncher.widgets.render.frost
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -94,9 +95,11 @@ class ThemePalette(
 
 /** The defaults above match Tokyo Night. */
 object Palette {
-    private var omarchy = ThemePalette(emptyMap())
     private var dynamicActive = false
     private var lastDynamicScheme: ColorScheme? = null
+
+    var omarchy by mutableStateOf(ThemePalette(emptyMap()))
+        private set
 
     var current by mutableStateOf(omarchy)
         private set
@@ -306,16 +309,23 @@ fun LauncherMaterialTheme(content: @Composable () -> Unit) {
     val dynamic = LauncherStyle.usesSystemWallpaper
     val dark = isSystemInDarkTheme()
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val omarchy = Palette.omarchy
     val colors =
+        remember(dynamic, dark, configuration, omarchy) {
+            if (dynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            } else {
+                omarchyColorScheme(omarchy)
+            }
+        }
+    SideEffect {
         if (dynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val scheme = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            Palette.applyColorScheme(scheme, isLight = !dark)
-            scheme
+            Palette.applyColorScheme(colors, isLight = !dark)
         } else {
             Palette.clearDynamic()
-            val palette = Palette.current
-            remember(palette) { omarchyColorScheme(palette) }
         }
+    }
     val customFont = LauncherStyle.uiFont.takeIf { LauncherStyle.style[Style.FONT] != Style.SYSTEM_FONT }
     val typography = remember(customFont) { expressiveTypography(customFont) }
     MaterialTheme(colorScheme = colors, typography = typography, content = content)
