@@ -2,6 +2,9 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [material3]
+    paths: ['.github/workflows/android-apk.yml']
 
 permissions:
   contents: read
