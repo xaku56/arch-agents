@@ -38,16 +38,16 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -yq libarchive-tools
 
-      - name: Cache proot
+      - name: Restore proot cache
         id: cache-proot
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: app/src/main/jniLibs/arm64-v8a
           key: proot-${{ runner.os }}-${{ hashFiles('scripts/fetch-proot.sh', 'patches/proot/**') }}
 
-      - name: Cache ghostty-vt
+      - name: Restore ghostty-vt cache
         id: cache-ghostty
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: |
             app/src/main/cpp/ghostty-vt
@@ -55,9 +55,9 @@ jobs:
             ~/.cache/zig
           key: ghostty-vt-apk-${{ runner.os }}-${{ hashFiles('scripts/fetch-ghostty-vt.sh') }}
 
-      - name: Cache sherpa-onnx
+      - name: Restore sherpa-onnx cache
         id: cache-sherpa
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: app/libs
           key: sherpa-onnx-${{ runner.os }}-${{ hashFiles('scripts/fetch-sherpa.sh') }}
@@ -78,6 +78,30 @@ jobs:
             JAVA_HOME="$JAVA_HOME_17_X64" scripts/fetch-sherpa.sh
           fi
           test -s app/src/main/cpp/ghostty-vt/arm64-v8a/libghostty-vt.a
+
+      - name: Save proot cache
+        if: steps.cache-proot.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: app/src/main/jniLibs/arm64-v8a
+          key: proot-${{ runner.os }}-${{ hashFiles('scripts/fetch-proot.sh', 'patches/proot/**') }}
+
+      - name: Save ghostty-vt cache
+        if: steps.cache-ghostty.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            app/src/main/cpp/ghostty-vt
+            build/zig
+            ~/.cache/zig
+          key: ghostty-vt-apk-${{ runner.os }}-${{ hashFiles('scripts/fetch-ghostty-vt.sh') }}
+
+      - name: Save sherpa-onnx cache
+        if: steps.cache-sherpa.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: app/libs
+          key: sherpa-onnx-${{ runner.os }}-${{ hashFiles('scripts/fetch-sherpa.sh') }}
 
       - name: Configure persistent signing
         env:

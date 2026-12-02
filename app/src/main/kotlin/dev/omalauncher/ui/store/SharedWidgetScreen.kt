@@ -130,24 +130,18 @@ fun SharedWidgetScreen(
 
             if (p != null) {
                 Spacer(Modifier.height(4.dp))
-                for (risk in shared.risks) BasicText("⚠ $risk", style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
+                for (risk in shared.risks) Text("⚠ $risk", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 InstallDisclosure(shared.requires, shared.commands)
             }
 
             Spacer(Modifier.height(4.dp))
-            BasicText(
-                stringResource(if (showSource) R.string.store_hide_file else R.string.store_show_file),
-                Modifier.clickable { showSource = !showSource }.padding(vertical = 6.dp),
-                style = Mono.copy(color = Palette.accent, fontSize = TextSize.Small),
-            )
+            BracketAction(stringResource(if (showSource) R.string.store_hide_file else R.string.store_show_file), MaterialTheme.colorScheme.primary) { showSource = !showSource }
             if (showSource) {
                 CodeBlock(shared.text)
             }
-            BasicText(
-                stringResource(R.string.store_review_with_agent),
-                Modifier.clickable { scope.launch { onReview(engine.saveForReview(shared)) } }.padding(vertical = 6.dp),
-                style = Mono.copy(color = Palette.accent, fontSize = TextSize.Small),
-            )
+            BracketAction(stringResource(R.string.store_review_with_agent), MaterialTheme.colorScheme.primary) {
+                scope.launch { onReview(engine.saveForReview(shared)) }
+            }
         }
     }
 }
