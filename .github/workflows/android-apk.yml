@@ -27,11 +27,10 @@ jobs:
 
       - name: Install Android toolchain
         run: |
-          sdk=$(sed -n 's/^ *compileSdk = \([0-9]*\)$/\1/p' app/build.gradle.kts)
           ndk=$(sed -n 's/^NDK_VERSION=//p' scripts/fetch-proot.sh)
           cmake=$(sed -n 's/^CMAKE_VERSION=//p' scripts/fetch-sherpa.sh)
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
-            "platforms;android-$sdk" "ndk;$ndk" "cmake;$cmake" < <(yes)
+            "platforms;android-37.0" "ndk;$ndk" "cmake;$cmake" < <(yes 2>/dev/null)
           sudo apt-get update -q
           sudo apt-get install -yq libarchive-tools
 
