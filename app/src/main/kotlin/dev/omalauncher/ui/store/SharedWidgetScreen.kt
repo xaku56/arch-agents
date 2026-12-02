@@ -10,7 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
+import dev.omalauncher.ui.TonalAction
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -63,48 +67,49 @@ fun SharedWidgetScreen(
     OverlayPanel(stringResource(R.string.store_shared_title, stringResource(kindName(kind))), onDismiss, contentWidth = ReadingWidth) {
         val result = result
         if (result == null) {
-            if (Share.pasteId(link) != null) BasicText(stringResource(R.string.store_shared_fetching, Paste.HOST), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Body))
+            if (Share.pasteId(link) != null) Text(stringResource(R.string.store_shared_fetching, Paste.HOST), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             return@OverlayPanel
         }
         val shared = result.getOrNull()
         if (shared == null) {
             val why = (result.exceptionOrNull() as? ShareError)?.message ?: stringResource(R.string.store_shared_unreadable)
-            BasicText(stringResource(R.string.store_shared_not_widget, why), style = Mono.copy(color = Palette.red, fontSize = TextSize.Body))
+            Text(stringResource(R.string.store_shared_not_widget, why), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             return@OverlayPanel
         }
         val p = shared.program
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            BasicText(shared.name.ifEmpty { stringResource(if (app) R.string.store_shared_unnamed_app else R.string.store_shared_unnamed_widget) }, style = Mono.copy(fontSize = TextSize.Title))
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(shared.name.ifEmpty { stringResource(if (app) R.string.store_shared_unnamed_app else R.string.store_shared_unnamed_widget) }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
             if (p != null) {
                 val size = p.size?.let { " · ${it.first}x${it.second}" } ?: ""
                 val version = shared.version.takeIf { it.isNotEmpty() }?.let { " · v$it" } ?: ""
-                BasicText(stringResource(R.string.store_shared_info, version + size, shared.text.toByteArray(Charsets.UTF_8).size / 1024.0), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-                if (shared.description.isNotEmpty()) BasicText(shared.description, style = Mono.copy(fontSize = TextSize.Body))
+                Text(stringResource(R.string.store_shared_info, version + size, shared.text.toByteArray(Charsets.UTF_8).size / 1024.0), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                if (shared.description.isNotEmpty()) Text(shared.description, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
             }
             Spacer(Modifier.height(4.dp))
-            BasicText(
+            Text(
                 stringResource(R.string.store_shared_warning),
-                Modifier.fillMaxWidth().background(Palette.red.copy(alpha = 0.12f)).padding(8.dp),
-                style = Mono.copy(color = Palette.red, fontSize = TextSize.Small),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.errorContainer).padding(12.dp),
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                style = MaterialTheme.typography.bodySmall,
             )
 
             when {
-                shared.error != null -> BasicText(shared.error.orEmpty(), style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
+                shared.error != null -> Text(shared.error.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 p != null && p.level > Compiler.LEVEL ->
-                    BasicText(stringResource(R.string.store_shared_needs_newer, p.level), style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
+                    Text(stringResource(R.string.store_shared_needs_newer, p.level), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 else -> {
                     val same = engine.sharedWidgetIsSame(shared)
                     when (same) {
                         true -> AddedMark(kind)
                         false ->
-                            BracketAction(stringResource(R.string.store_shared_replace, shared.name), Palette.accent) {
+                            TonalAction(stringResource(R.string.store_shared_replace, shared.name)) {
                                 scope.launch {
                                     engine.addSharedWidget(shared, page)
                                     onDismiss()
                                 }
                             }
                         null ->
-                            BracketAction(
+                            TonalAction(
                                 when (kind) {
                                     OwlKind.App -> stringResource(R.string.store_add_to_drawer)
                                     OwlKind.Face -> stringResource(R.string.store_add_as_face)
@@ -112,7 +117,6 @@ fun SharedWidgetScreen(
                                     OwlKind.Panel -> stringResource(R.string.store_add_to_panels)
                                     OwlKind.Keybar, OwlKind.Strip -> stringResource(R.string.store_add_to_widgets_folder)
                                 },
-                                Palette.accent,
                             ) {
                                 scope.launch {
                                     engine.addSharedWidget(shared, page)

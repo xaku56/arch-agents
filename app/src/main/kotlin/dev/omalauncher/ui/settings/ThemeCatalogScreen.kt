@@ -25,7 +25,12 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import dev.omalauncher.ui.TonalAction
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -137,23 +142,24 @@ fun ThemeCatalogScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
-                Column {
-                    BasicText(
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
                         stringResource(R.string.store_theme_header),
                         Modifier.clickable { context.openUrl(ThemeCatalog.PAGE) },
-                        style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
                     )
-                    BasicText(stringResource(R.string.store_theme_sort), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-                    LazyRow(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(R.string.store_theme_sort), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                    LazyRow(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(ThemeSort.entries.toList(), key = { it.name }) { option ->
                             SortChip(option.label(), option == sort) { sort = option }
                         }
                     }
                     InstallStatus(store)
                     when {
-                        catalog.loading && catalog.entries.isEmpty() -> BasicText(stringResource(R.string.store_loading), style = Mono.copy(color = Palette.muted))
-                        catalog.error != null && catalog.entries.isEmpty() -> BasicText(catalog.error?.let { stringResource(R.string.store_theme_catalog_failed, it.text()) }.orEmpty(), style = Mono.copy(color = Palette.red))
-                        catalog.entries.isNotEmpty() && shown.isEmpty() -> BasicText(stringResource(R.string.store_no_match, query.trim()), style = Mono.copy(color = Palette.muted))
+                        catalog.loading && catalog.entries.isEmpty() -> Text(stringResource(R.string.store_loading), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                        catalog.error != null && catalog.entries.isEmpty() -> Text(catalog.error?.let { stringResource(R.string.store_theme_catalog_failed, it.text()) }.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                        catalog.entries.isNotEmpty() && shown.isEmpty() -> Text(stringResource(R.string.store_no_match, query.trim()), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
@@ -185,13 +191,10 @@ private fun SortChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    BasicText(
-        label,
-        Modifier
-            .frame(1.dp, if (selected) Palette.accent else Palette.border, if (selected) Palette.accent.copy(alpha = 0.15f) else Color.Transparent, radius = 14.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-        style = Mono.copy(color = if (selected) Palette.accent else Palette.muted, fontSize = TextSize.Small),
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
     )
 }
 
@@ -225,15 +228,15 @@ private fun ColumnScope.ThemePreview(
         val file = (picked?.let { store.catalog.wallpaper(theme, it) } ?: if (picked == null) store.catalog.image(theme) else null) ?: return@produceState
         value = withContext(Dispatchers.IO) { runCatching { decodeForScreen(file, context)?.asImageBitmap() }.getOrNull() }
     }
-    BasicText(theme.title, style = Mono.copy(fontSize = TextSize.Title), maxLines = 1, overflow = TextOverflow.Ellipsis)
-    BasicText(status.first, style = Mono.copy(color = status.second, fontSize = TextSize.Small), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(theme.title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(status.first, color = status.second, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
     InstallStatus(store)
     Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
         Box(
             Modifier
                 .aspectRatio(image?.let { it.width.toFloat() / it.height } ?: (16f / 9f))
-                .clip(LauncherStyle.shape(12.dp))
-                .background(Palette.surface),
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         ) {
             image?.let { ZoomableImage(it, theme.title, Modifier.fillMaxSize()) }
         }
@@ -248,14 +251,14 @@ private fun ColumnScope.ThemePreview(
                 existing.own != null -> stringResource(R.string.store_theme_install_message_replaces, theme.repo.label, existing.title)
                 else -> stringResource(R.string.store_theme_install_message_over, theme.repo.label, existing.title)
             }
-        BasicText(note, Modifier.padding(bottom = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        Text(note, Modifier.padding(bottom = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-        BracketAction(stringResource(R.string.store_theme_github), Palette.muted) { context.openUrl("https://${theme.repo.label}") }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+        BracketAction(stringResource(R.string.store_theme_github), MaterialTheme.colorScheme.onSurfaceVariant) { context.openUrl("https://${theme.repo.label}") }
         when {
             store.installing is ThemeInstall.Running || (installed != null && installed.name == store.current?.name) -> {}
-            installed != null -> BracketAction(stringResource(R.string.store_theme_use), Palette.accent) { scope.launch { store.apply(installed) } }
-            else -> BracketAction(stringResource(R.string.store_install), Palette.accent, onClick = onInstall)
+            installed != null -> TonalAction(stringResource(R.string.store_theme_use)) { scope.launch { store.apply(installed) } }
+            else -> TonalAction(stringResource(R.string.store_install), onClick = onInstall)
         }
     }
 }
@@ -323,7 +326,7 @@ private fun ThemeDetails(details: CatalogDetails?) {
             details?.wallpapers?.size?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.store_theme_wallpapers, it, it) },
             details?.bytes?.takeIf { it > 0 }?.let { Formatter.formatShortFileSize(context, it) },
         )
-    BasicText(words.joinToString(" · ").ifEmpty { " " }, Modifier.padding(top = 4.dp, bottom = 8.dp), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(words.joinToString(" · ").ifEmpty { " " }, Modifier.padding(top = 4.dp, bottom = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 @Composable
@@ -337,34 +340,36 @@ private fun CatalogCard(
         val file = store.catalog.image(theme) ?: return@produceState
         value = withContext(Dispatchers.IO) { decodeSampled(file, 400, 0)?.asImageBitmap() }
     }
+    val cardShape = RoundedCornerShape(16.dp)
     Column(
         Modifier
             .fillMaxWidth()
-            .frame(1.dp, Palette.border, radius = 12.dp)
+            .clip(cardShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, cardShape)
             .clickable(onClick = onClick)
-            .padding(6.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .clip(LauncherStyle.shape(8.dp))
-                .background(Palette.surface),
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center,
         ) {
             image?.let { Image(it, theme.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
         }
-        BasicText(theme.title, style = Mono.copy(fontSize = TextSize.Body), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        BasicText(status.first, style = Mono.copy(color = status.second, fontSize = TextSize.Small), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(theme.title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(status.first, color = status.second, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
 internal fun InstallStatus(store: ThemeStore) {
     when (val state = store.installing) {
-        is ThemeInstall.Running -> BasicText(stringResource(R.string.store_theme_installing, state.name, state.megabytes), style = Mono.copy(color = Palette.accent))
-        is ThemeInstall.Failed -> BasicText(stringResource(R.string.store_install_failed, state.error.text()), Modifier.clickable { store.clearInstallError() }, style = Mono.copy(color = Palette.red))
+        is ThemeInstall.Running -> Text(stringResource(R.string.store_theme_installing, state.name, state.megabytes), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+        is ThemeInstall.Failed -> Text(stringResource(R.string.store_install_failed, state.error.text()), Modifier.clickable { store.clearInstallError() }, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         ThemeInstall.Idle -> {}
     }
 }

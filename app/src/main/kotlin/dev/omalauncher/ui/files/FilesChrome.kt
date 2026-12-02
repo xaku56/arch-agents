@@ -51,7 +51,10 @@ import dev.omalauncher.ui.LeftToRight
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.PanelPadding
-import dev.omalauncher.ui.Symbol
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import dev.omalauncher.ui.TonalAction
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.bleed
 import dev.omalauncher.ui.card
@@ -140,7 +143,7 @@ internal fun FileRow(
     ) {
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
             if (selected) {
-                Symbol(Glyph.Check, Palette.accent, fontSize = TextSize.Title)
+                Icon(Icons.Check, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
             } else {
                 val icon =
                     when {
@@ -149,14 +152,15 @@ internal fun FileRow(
                         extension(entry.name) in TEXT_EXTENSIONS -> Icons.TextFile
                         else -> Icons.File
                     }
-                Image(icon, null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(if (entry.isDir) Palette.accent else Palette.muted))
+                Image(icon, null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(if (entry.isDir) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant))
             }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            BasicText(
+            Text(
                 entry.name + if (entry.isLink) " ↗" else "",
-                style = Mono.copy(fontSize = TextSize.Item),
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.MiddleEllipsis,
             )
@@ -166,9 +170,9 @@ internal fun FileRow(
                 } else {
                     Formatter.formatShortFileSize(context, entry.size) + " · " + formatDate(context, entry.modified)
                 }
-            BasicText(detail, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small), maxLines = 1)
+            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1)
         }
-        if (entry.isDir) Symbol(Glyph.ChevronRight, Palette.accent, fontSize = TextSize.Title)
+        if (entry.isDir) Icon(Icons.ChevronRight, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -186,12 +190,12 @@ internal fun SelectionBar(
 ) {
     var menu by remember { mutableStateOf(false) }
     BottomBar(modifier) {
-        BracketAction(stringResource(R.string.files_copy), Palette.accent, onClick = onCopy)
-        BracketAction(stringResource(R.string.files_cut), Palette.accent, onClick = onCut)
-        BracketAction(stringResource(R.string.files_delete), Palette.red, onClick = onDelete)
+        BracketAction(stringResource(R.string.files_copy), MaterialTheme.colorScheme.primary, onClick = onCopy)
+        BracketAction(stringResource(R.string.files_cut), MaterialTheme.colorScheme.primary, onClick = onCut)
+        BracketAction(stringResource(R.string.files_delete), MaterialTheme.colorScheme.error, onClick = onDelete)
         Spacer(Modifier.weight(1f))
         Box {
-            BracketAction(stringResource(R.string.files_more), Palette.muted) { menu = true }
+            BracketAction(stringResource(R.string.files_more), MaterialTheme.colorScheme.onSurfaceVariant) { menu = true }
             if (menu) {
                 MenuPopup(
                     listOfNotNull(
@@ -219,15 +223,16 @@ internal fun PasteBar(
     onPaste: () -> Unit,
 ) {
     BottomBar(modifier) {
-        BasicText(
+        Text(
             pluralStringResource(R.plurals.files_items, count, count),
-            Modifier.weight(1f).padding(start = 6.dp),
-            style = Mono.copy(color = Palette.muted),
+            Modifier.weight(1f).padding(start = 8.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        BracketAction(stringResource(R.string.files_cancel), Palette.muted, onClick = onCancel)
-        BracketAction(stringResource(if (cut) R.string.files_move_here else R.string.files_paste_here), Palette.accent, Modifier.focusRequester(paste), onPaste)
+        BracketAction(stringResource(R.string.files_cancel), MaterialTheme.colorScheme.onSurfaceVariant, onClick = onCancel)
+        TonalAction(stringResource(if (cut) R.string.files_move_here else R.string.files_paste_here), Modifier.focusRequester(paste), onClick = onPaste)
     }
 }
 

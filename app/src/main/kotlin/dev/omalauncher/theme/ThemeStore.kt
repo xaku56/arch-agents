@@ -354,7 +354,7 @@ class ThemeStore(
     }
 
     suspend fun apply(theme: OmarchyTheme) {
-        style.update { it.with(Style.THEME, theme.name).with(Style.BACKGROUND, null) }
+        style.update { it.with(Style.THEME, theme.name).with(Style.BACKGROUND, null).with(Style.DYNAMIC_COLOR, false) }
         show(theme, theme.backgrounds().firstOrNull())
     }
 

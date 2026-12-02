@@ -28,13 +28,13 @@ import dev.omalauncher.linux.JobState
 import dev.omalauncher.linux.Package
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.JobLog
-import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
-import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.ReadingWidth
-import dev.omalauncher.ui.TextSize
+import dev.omalauncher.ui.TonalAction
 import dev.omalauncher.ui.card
 import dev.omalauncher.ui.home.SearchField
 import dev.omalauncher.ui.passesKeys
@@ -62,10 +62,11 @@ fun PackagesScreen(
 
     OverlayPanel(stringResource(R.string.packages_title), onDismiss, contentWidth = ReadingWidth) {
         SearchField(query, onChange = { query = it }, onGo = {}, placeholder = stringResource(R.string.packages_search))
-        BasicText(
+        Text(
             stringResource(R.string.packages_intro),
             Modifier.padding(vertical = 8.dp),
-            style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
         )
         val list = loaded?.second.orEmpty()
         val status =
@@ -75,8 +76,8 @@ fun PackagesScreen(
                 list.isEmpty() -> stringResource(R.string.packages_none)
                 else -> pluralStringResource(R.plurals.packages_results, list.size, list.size)
             }
-        BasicText(status, Modifier.padding(bottom = 6.dp), style = Mono.copy(color = Palette.muted))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(status, Modifier.padding(bottom = 8.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             // pacman lists a package in two repos (one the user added) twice.
             items(list, key = { "${it.repo}/${it.name}" }) { pkg ->
                 PackageRow(
@@ -101,30 +102,37 @@ private fun PackageRow(
 ) {
     var confirming by remember(pkg.name, pkg.installed) { mutableStateOf(false) }
     Column(
-        Modifier.card(10.dp),
+        Modifier.card(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    BasicText(pkg.name, style = Mono.copy(fontSize = TextSize.Item))
+            Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(pkg.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.padding(start = 8.dp))
-                    BasicText(
+                    Text(
                         listOfNotNull(pkg.repo, pkg.version).joinToString(" "),
-                        style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                     )
                 }
                 if (pkg.description.isNotEmpty()) {
-                    BasicText(pkg.description, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small), maxLines = 2)
+                    Text(pkg.description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                 }
             }
             val confirm = remember { FocusRequester() }
             when {
-                state is JobState.Working -> BasicText(stringResource(R.string.linux_job_working, stringResource(state.action)), style = Mono.copy(color = Palette.accent))
-                pkg.installed && core -> BasicText(stringResource(R.string.packages_required), Modifier.padding(horizontal = 8.dp), style = Mono.copy(color = Palette.muted))
-                pkg.installed && confirming -> BracketAction(stringResource(R.string.packages_confirm), Palette.red, Modifier.focusRequester(confirm).passesKeys(), onRemove)
-                pkg.installed -> BracketAction(stringResource(R.string.packages_remove), Palette.red, Modifier.takesPassedKeys().passesKeys(confirm)) { confirming = true }
-                else -> BracketAction(stringResource(R.string.packages_install), Palette.accent, Modifier.takesPassedKeys().passesKeys(), onInstall)
+                state is JobState.Working -> Text(stringResource(R.string.linux_job_working, stringResource(state.action)), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                pkg.installed && core -> Text(stringResource(R.string.packages_required), Modifier.padding(horizontal = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                pkg.installed && confirming -> TonalAction(
+                    stringResource(R.string.packages_confirm),
+                    Modifier.focusRequester(confirm).passesKeys(),
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    onClick = onRemove,
+                )
+                pkg.installed -> BracketAction(stringResource(R.string.packages_remove), MaterialTheme.colorScheme.error, Modifier.takesPassedKeys().passesKeys(confirm)) { confirming = true }
+                else -> TonalAction(stringResource(R.string.packages_install), Modifier.takesPassedKeys().passesKeys(), onClick = onInstall)
             }
         }
         JobLog(state)

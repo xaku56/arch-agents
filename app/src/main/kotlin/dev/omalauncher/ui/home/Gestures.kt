@@ -46,7 +46,12 @@ import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
 import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.ReadingWidth
-import dev.omalauncher.ui.Symbol
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import dev.omalauncher.ui.BracketAction
+import dev.omalauncher.ui.Icons
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.card
 
@@ -229,10 +234,11 @@ fun GesturesScreen(
         Spacer(Modifier.height(8.dp))
         GestureRow(stringResource(R.string.gestures_swipe_down), listOf(nothing) + panels, gestures.swipeDown) { gestures.swipeDown = it }
         EditPanel(runtime, gestures.swipeDown, onAgent)
-        BasicText(
+        Text(
             stringResource(R.string.gestures_hint),
             Modifier.padding(top = 12.dp, start = 14.dp, end = 14.dp),
-            style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
         )
     }
 }
@@ -255,12 +261,13 @@ private fun EditFile(
         Modifier
             .padding(start = 6.dp, top = 2.dp)
             .fillMaxWidth()
-            .clickable { onAgent("Edit ${spec.name}") { editWidgetCommand(it, spec) } }
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = 4.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BasicText("[ ${stringResource(R.string.gestures_edit)} ]", Modifier.padding(end = 8.dp), style = Mono.copy(color = Palette.accent))
-        BasicText(spec.file.name, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        BracketAction(stringResource(R.string.gestures_edit), MaterialTheme.colorScheme.primary) {
+            onAgent("Edit ${spec.name}") { editWidgetCommand(it, spec) }
+        }
+        Text(spec.file.name, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -277,11 +284,16 @@ private fun GestureRow(
         Modifier.card(onClick = { open = !open }),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BasicText(label, Modifier.weight(1f), style = Mono.copy(fontSize = TextSize.Item))
+        Text(label, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
         Box {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                BasicText(picked.second, style = Mono.copy(color = Palette.accent, fontSize = TextSize.Item))
-                Symbol(if (open) Glyph.ChevronUp else Glyph.ChevronDown, Palette.muted, Modifier.padding(start = 4.dp))
+                Text(picked.second, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                Icon(
+                    if (open) Icons.Chevron else Icons.ChevronDown,
+                    contentDescription = null,
+                    modifier = Modifier.padding(start = 4.dp).size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             if (open) {
                 ChoicePopup(choices, picked, BelowAnchorEnd, onDismiss = { open = false }, onPick = { onPick(it.first) }, label = { it.second })

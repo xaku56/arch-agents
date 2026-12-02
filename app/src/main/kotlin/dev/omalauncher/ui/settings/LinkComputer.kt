@@ -13,7 +13,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
+import dev.omalauncher.ui.Icons
+import dev.omalauncher.ui.TonalAction
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,22 +80,22 @@ fun LinkComputerScreen(
     OverlayPanel(stringResource(R.string.link_title), onDismiss, contentWidth = ReadingWidth) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
-                invite == null -> BasicText(stringResource(R.string.link_unreadable), style = Mono.copy(color = Palette.red, fontSize = TextSize.Body))
+                invite == null -> Text(stringResource(R.string.link_unreadable), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 done -> {
-                    BasicText(stringResource(R.string.link_done, invite.name), style = Mono.copy(color = Palette.green, fontSize = TextSize.Body))
-                    BracketAction(stringResource(R.string.link_close), Palette.accent, onClick = onDismiss)
+                    Text(stringResource(R.string.link_done, invite.name), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodyMedium)
+                    TonalAction(stringResource(R.string.link_close), onClick = onDismiss)
                 }
-                noLinux -> BasicText(stringResource(R.string.link_needs_linux), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Body))
+                noLinux -> Text(stringResource(R.string.link_needs_linux), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 else -> {
-                    BasicText(stringResource(R.string.link_ask, invite.name), style = Mono.copy(fontSize = TextSize.Title))
-                    BasicText(stringResource(R.string.link_what), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Body))
-                    BasicText(stringResource(R.string.link_compare, invite.name), style = Mono.copy(color = Palette.red, fontSize = TextSize.Body))
-                    BasicText(invite.code, style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title))
-                    Row {
-                        BracketAction(stringResource(R.string.link_confirm), Palette.accent) {
+                    Text(stringResource(R.string.link_ask, invite.name), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.link_what), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.link_compare, invite.name), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                    Text(invite.code, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        TonalAction(stringResource(R.string.link_confirm)) {
                             if (LocalNetwork.missing(context)) askLocalNetwork() else linkIt()
                         }
-                        BracketAction(stringResource(R.string.linux_cancel), Palette.muted, onClick = onDismiss)
+                        BracketAction(stringResource(R.string.linux_cancel), MaterialTheme.colorScheme.onSurfaceVariant, onClick = onDismiss)
                     }
                 }
             }
@@ -104,43 +113,44 @@ fun LinkedComputersScreen(
     val computers = link.computers
     val phase = linuxPhase(runtime)
     OverlayPanel(stringResource(R.string.link_computers_title), onDismiss, contentWidth = ReadingWidth) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            BasicText(stringResource(R.string.link_computers_about), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Body))
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.link_computers_about), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             if (phase == LinuxPhase.Absent) {
-                BasicText(stringResource(R.string.link_needs_linux), style = Mono.copy(color = Palette.red, fontSize = TextSize.Body))
-                BracketAction(stringResource(R.string.settings_linux), Palette.accent, onClick = onLinux)
+                Text(stringResource(R.string.link_needs_linux), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                TonalAction(stringResource(R.string.settings_linux), onClick = onLinux)
                 return@Column
             }
             if (link.paused) {
-                Column(Modifier.card(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    BasicText(stringResource(R.string.link_paused), style = Mono.copy(color = Palette.red, fontSize = TextSize.Body))
-                    BracketAction(stringResource(R.string.link_resume), Palette.accent) { link.pause(false) }
+                Column(Modifier.card(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.link_paused), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                    TonalAction(stringResource(R.string.link_resume)) { link.pause(false) }
                 }
             } else {
-                Column(Modifier.card(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    BasicText(stringResource(R.string.link_computers_how), style = Mono.copy(fontSize = TextSize.Item))
-                    BasicText(stringResource(R.string.link_computers_how_body), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Body))
+                Column(Modifier.card(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.link_computers_how), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.link_computers_how_body), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     ShowCode(runtime)
                 }
             }
             val following = runtime.deviceSync.devices
             if (computers.isNotEmpty() || following.isNotEmpty()) {
-                Column(Modifier.card(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.card(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (!link.paused) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            BasicText(
+                            Text(
                                 if (computers.isEmpty()) "" else stringResource(if (link.listening) R.string.link_computers_listening else R.string.link_computers_waiting, ComputerLink.PORT),
                                 Modifier.weight(1f),
-                                style = Mono.copy(color = if (link.listening) Palette.green else Palette.muted, fontSize = TextSize.Small),
+                                color = if (link.listening) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall,
                             )
-                            BracketAction(stringResource(R.string.link_pause), Palette.muted) { link.pause(true) }
+                            BracketAction(stringResource(R.string.link_pause), MaterialTheme.colorScheme.onSurfaceVariant) { link.pause(true) }
                         }
                     }
                     for (c in computers) {
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                BasicText(c.name, Modifier.weight(1f), style = Mono.copy(fontSize = TextSize.Item))
-                                BracketAction(stringResource(R.string.link_unlink), Palette.red) { link.unlink(c.id) }
+                                Text(c.name, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                                BracketAction(stringResource(R.string.link_unlink), MaterialTheme.colorScheme.error) { link.unlink(c.id) }
                             }
                             SyncRow(R.string.link_sync_theme, c.syncTheme) { link.setSyncTheme(c.id, it) }
                             SyncRow(R.string.link_sync_background, c.syncBackground) { link.setSyncBackground(c.id, it) }
@@ -151,12 +161,12 @@ fun LinkedComputersScreen(
                         val sync = runtime.deviceSync
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                BasicText(d.name, Modifier.weight(1f), style = Mono.copy(fontSize = TextSize.Item))
-                                BracketAction(stringResource(R.string.link_unlink), Palette.red) { sync.disconnect(d.id) }
+                                Text(d.name, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                                BracketAction(stringResource(R.string.link_unlink), MaterialTheme.colorScheme.error) { sync.disconnect(d.id) }
                             }
                             val s = d.sync
                             if (s == null) {
-                                if (!link.paused) BasicText(stringResource(R.string.link_device_asking), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                                if (!link.paused) Text(stringResource(R.string.link_device_asking), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                             } else {
                                 SyncRow(R.string.link_sync_theme, s.optBoolean("theme")) { sync.setSync(d.id, "theme", it) }
                                 SyncRow(R.string.link_sync_background, s.optBoolean("background")) { sync.setSync(d.id, "background", it) }
@@ -176,17 +186,17 @@ private fun ActivityList(activity: List<ComputerLink.Activity>) {
     var open by remember { mutableStateOf(false) }
     Column(Modifier.card(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }, verticalAlignment = Alignment.CenterVertically) {
-            BasicText(stringResource(R.string.link_activity), Modifier.weight(1f), style = Mono.copy(fontSize = TextSize.Item))
-            BasicText(if (open) "▴" else "▾", style = Mono.copy(color = Palette.accent, fontSize = TextSize.Body))
+            Text(stringResource(R.string.link_activity), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+            Icon(if (open) Icons.Chevron else Icons.ChevronDown, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
         }
         if (!open) return@Column
-        if (activity.isEmpty()) BasicText(stringResource(R.string.link_activity_none), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Body))
+        if (activity.isEmpty()) Text(stringResource(R.string.link_activity_none), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         val format = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
         for (a in activity) {
             Column {
-                BasicText(format.format(Date(a.at)) + " · " + a.device, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                Text(format.format(Date(a.at)) + " · " + a.device, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                 // English, as the requests are named: a log's lines.
-                BasicText(a.what, style = Mono.copy(fontSize = TextSize.Body))
+                Text(a.what, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -204,28 +214,30 @@ private fun WidgetPicker(
     fun title(file: String) = specs[file]?.name?.ifEmpty { null } ?: file.removeSuffix(".owl")
     val names = (specs.keys + synced).distinct().sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { title(it) })
     Row(Modifier.fillMaxWidth().padding(top = 6.dp).clickable { open = !open }, verticalAlignment = Alignment.CenterVertically) {
-        BasicText(stringResource(R.string.link_sync_widgets), Modifier.weight(1f), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Body))
-        BasicText(
-            pluralStringResource(R.plurals.link_sync_widgets_count, synced.size, synced.size) + if (open) "  ▴" else "  ▾",
-            style = Mono.copy(color = Palette.accent, fontSize = TextSize.Body),
+        Text(stringResource(R.string.link_sync_widgets), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            pluralStringResource(R.plurals.link_sync_widgets_count, synced.size, synced.size),
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.labelLarge,
         )
+        Icon(if (open) Icons.Chevron else Icons.ChevronDown, contentDescription = null, modifier = Modifier.padding(start = 4.dp).size(18.dp), tint = MaterialTheme.colorScheme.primary)
     }
     if (!open) return
     for (file in names) {
         val on = file in synced
         Row(
-            Modifier.fillMaxWidth().clickable { onSet(file, !on) }.padding(vertical = 6.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onSet(file, !on) }.padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BasicText(if (on) "[x] " else "[ ] ", style = Mono.copy(color = if (on) Palette.accent else Palette.muted, fontSize = TextSize.Body))
-            BasicText(title(file), Modifier.weight(1f, fill = false), style = Mono.copy(fontSize = TextSize.Body), maxLines = 1)
+            Checkbox(checked = on, onCheckedChange = null)
+            Text(title(file), Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
             val kind =
                 when (specs[file]?.kind) {
                     OwlKind.App -> stringResource(R.string.store_kind_app)
                     OwlKind.Face -> stringResource(R.string.store_kind_face)
                     else -> null
                 }
-            if (kind != null) BasicText("  [$kind]", style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small), maxLines = 1)
+            if (kind != null) Text(" · $kind", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
         }
     }
 }
@@ -264,10 +276,10 @@ private fun ShowCode(runtime: Runtime) {
     }
     when (step) {
         "" ->
-            BracketAction(stringResource(R.string.link_show_code), Palette.accent) {
+            TonalAction(stringResource(R.string.link_show_code)) {
                 if (LocalNetwork.missing(context)) askLocalNetwork() else start()
             }
-        "making" -> BasicText(stringResource(R.string.link_code_making), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Body))
+        "making" -> Text(stringResource(R.string.link_code_making), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         "waiting" -> {
             val code = invite ?: return
             val matrix = remember(code) { qrCode(code.link) }
@@ -279,23 +291,23 @@ private fun ShowCode(runtime: Runtime) {
             }
             // Black on white whatever the theme: what cameras read best.
             QrCode(matrix, Modifier.fillMaxWidth(0.8f).aspectRatio(1f))
-            BasicText(stringResource(R.string.link_code_scan), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Body))
-            BasicText(code.code, style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title))
+            Text(stringResource(R.string.link_code_scan), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            Text(code.code, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineSmall)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                BasicText(stringResource(R.string.link_code_waiting), Modifier.weight(1f), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
-                BracketAction(stringResource(R.string.linux_cancel), Palette.muted) {
+                Text(stringResource(R.string.link_code_waiting), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                BracketAction(stringResource(R.string.linux_cancel), MaterialTheme.colorScheme.onSurfaceVariant) {
                     sync.cancel()
                     step = ""
                 }
             }
         }
         "done" -> {
-            BasicText(stringResource(R.string.link_code_done, connected.orEmpty()), style = Mono.copy(color = Palette.green, fontSize = TextSize.Body))
-            BracketAction(stringResource(R.string.link_close), Palette.accent) { step = "" }
+            Text(stringResource(R.string.link_code_done, connected.orEmpty()), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodyMedium)
+            TonalAction(stringResource(R.string.link_close)) { step = "" }
         }
         else -> {
-            BasicText(stringResource(R.string.link_code_failed), style = Mono.copy(color = Palette.red, fontSize = TextSize.Body))
-            BracketAction(stringResource(R.string.link_show_code), Palette.accent) { step = "" }
+            Text(stringResource(R.string.link_code_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            TonalAction(stringResource(R.string.link_show_code)) { step = "" }
         }
     }
 }
@@ -306,22 +318,12 @@ private fun SyncRow(
     on: Boolean,
     set: (Boolean) -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        BasicText(stringResource(label), Modifier.weight(1f), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Body))
-        Row(Modifier.frame(1.dp, Palette.border, radius = 12.dp)) {
-            for ((value, text) in listOf(true to R.string.link_sync_on, false to R.string.link_sync_off)) {
-                val active = value == on
-                BasicText(
-                    stringResource(text),
-                    Modifier
-                        .background(if (active) Palette.accent else Color.Transparent)
-                        .clickable { if (!active) set(value) }
-                        .padding(horizontal = 14.dp, vertical = 6.dp),
-                    style = Mono.copy(color = if (active) Palette.background else Palette.foreground, fontSize = TextSize.Body),
-                    softWrap = false,
-                )
-            }
-        }
+    Row(
+        Modifier.fillMaxWidth().clickable { set(!on) }.padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(label), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        Switch(checked = on, onCheckedChange = set)
     }
 }
 

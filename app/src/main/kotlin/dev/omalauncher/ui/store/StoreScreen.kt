@@ -36,6 +36,11 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
@@ -482,7 +487,7 @@ private val ScreenHeight = 320.dp
 private const val PHONE_RATIO = 0.45f
 
 @Composable
-private fun Caption(text: String) = BasicText(text, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+private fun Caption(text: String) = Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
 
 @Composable
 private fun Chip(
@@ -491,14 +496,11 @@ private fun Chip(
     highlight: Boolean = false,
     onClick: () -> Unit,
 ) {
-    BasicText(
-        label,
-        Modifier
-            .then(if (highlight && !selected) Modifier.runningLine(Palette.accent, 14.dp) else Modifier)
-            .frame(1.dp, if (selected) Palette.accent else Palette.border, if (selected) Palette.accent.copy(alpha = 0.15f) else Color.Transparent, radius = 14.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        style = Mono.copy(color = if (selected) Palette.accent else Palette.foreground, fontSize = TextSize.Small),
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        modifier = if (highlight && !selected) Modifier.runningLine(MaterialTheme.colorScheme.primary, 12.dp) else Modifier,
+        label = { Text(label) },
     )
 }
 
@@ -633,10 +635,17 @@ private fun Card(
     }
 }
 
+@Composable
 private fun Modifier.card(
     selected: Boolean,
     onOpen: () -> Unit,
-) = frame(1.dp, if (selected) Palette.accent else Palette.border, radius = 12.dp).clickable(onClick = onOpen)
+): Modifier {
+    val shape = RoundedCornerShape(20.dp)
+    return clip(shape)
+        .background(MaterialTheme.colorScheme.surfaceContainerLow, shape)
+        .then(if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, shape) else Modifier)
+        .clickable(onClick = onOpen)
+}
 
 @Composable
 private fun CardFrame(
@@ -682,18 +691,19 @@ private fun CardLabel(
     val (status, color) = cardStatus(market, e, linux, shape)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            BasicText(e.name, Modifier.weight(1f, fill = false), style = Mono.copy(fontSize = TextSize.Body), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(e.name, Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (e.new) NewBadge()
         }
-        description?.let { BasicText(it, style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Small), maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        description?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            BasicText(status, Modifier.weight(1f, fill = false), style = Mono.copy(color = color, fontSize = TextSize.Small), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(status, Modifier.weight(1f, fill = false), color = color, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             stars?.let { stars ->
                 val label = stringResource(R.string.store_ai_stars, starsText(stars))
-                BasicText(
+                Text(
                     "${starsText(stars)} ★",
                     Modifier.clearAndSetSemantics { contentDescription = label },
-                    style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                 )
             }

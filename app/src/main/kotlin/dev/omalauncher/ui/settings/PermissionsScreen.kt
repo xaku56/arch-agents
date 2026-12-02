@@ -10,7 +10,12 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -214,9 +219,9 @@ fun PermissionsScreen(
                     runtime.widgets.media::openAccessSettings,
                 ),
             )
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (runtime.bootstrap.wanted) PhoneFoldersRow(runtime.phoneFolders)
-            BasicText(stringResource(R.string.permissions_note), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            Text(stringResource(R.string.permissions_note), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             for (row in rows) PermissionRow(row)
         }
     }
@@ -235,19 +240,14 @@ internal fun SwitchRow(
     turnOn: () -> Unit,
     turnOff: () -> Unit,
 ) {
-    ActionsRow(
-        Modifier.card(),
-        actions = {
-            if (on) {
-                BracketAction(stringResource(R.string.linux_gpu_turn_off), Palette.red, onClick = turnOff)
-            } else {
-                BracketAction(stringResource(R.string.linux_gpu_turn_on), Palette.accent, onClick = turnOn)
-            }
-        },
+    Row(
+        Modifier.card(onClick = { if (on) turnOff() else turnOn() }),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column {
-            BasicText(title, style = Mono.copy(fontSize = TextSize.Item))
-            BasicText(status, style = Mono.copy(color = if (on) Palette.green else Palette.muted, fontSize = TextSize.Small))
+        Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+            Text(status, color = if (on) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
+        Switch(checked = on, onCheckedChange = { checked -> if (checked) turnOn() else turnOff() })
     }
 }

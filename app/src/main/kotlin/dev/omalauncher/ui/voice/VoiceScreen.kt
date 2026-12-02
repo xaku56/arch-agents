@@ -166,6 +166,7 @@ import kotlin.math.sin
 import kotlin.math.min
 import dev.omalauncher.system.hasPermission
 import dev.omalauncher.ui.BelowAnchorStart
+import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.ChoicePopup
 import dev.omalauncher.ui.CodeBlock
@@ -175,7 +176,10 @@ import dev.omalauncher.ui.JobLog
 import dev.omalauncher.ui.LauncherStyle
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.Palette
-import dev.omalauncher.ui.TextSize
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import dev.omalauncher.ui.TonalAction
 import dev.omalauncher.ui.card
 import dev.omalauncher.ui.home.MicIcon
 import dev.omalauncher.ui.home.VoiceIcon
@@ -581,13 +585,13 @@ fun VoiceScreen(
             val choices = a.choices
             if (choices != null) {
                 Column(Modifier.padding(12.dp).card(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BasicText(stringResource(R.string.voice_asks, agentName), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                    Text(stringResource(R.string.voice_asks, agentName), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
                     Box(Modifier.heightIn(max = 160.dp).verticalScroll(rememberScrollState())) {
-                        BasicText(a.label, style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Item))
+                        Text(a.label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
                     }
-                    for (choice in choices) Row { Answer(choice, Palette.accent) { session.ask(choice) } }
-                    Row { Answer(stringResource(R.string.voice_skip), Palette.muted) { session.reply(a.id, null) } }
-                    BasicText(stringResource(if (typing) R.string.voice_or_type_answer else R.string.voice_or_say_answer), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                    for (choice in choices) Row { Answer(choice, MaterialTheme.colorScheme.primary) { session.ask(choice) } }
+                    Row { Answer(stringResource(R.string.voice_skip), MaterialTheme.colorScheme.onSurfaceVariant) { session.reply(a.id, null) } }
+                    Text(stringResource(if (typing) R.string.voice_or_type_answer else R.string.voice_or_say_answer), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
                 return@AnimatedVisibility
             }
@@ -599,14 +603,14 @@ fun VoiceScreen(
                     } else {
                         a.said
                     }
-                BasicText(stringResource(R.string.voice_wants, agentName, what), style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Item))
+                Text(stringResource(R.string.voice_wants, agentName, what), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
                 if (showDetail) Box(Modifier.heightIn(max = 120.dp).verticalScroll(rememberScrollState())) { CodeBlock(a.detail) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Answer(stringResource(R.string.voice_allow), Palette.green, filled = true) { session.answer(a.id, true) }
-                    Answer(stringResource(R.string.voice_always), Palette.accent) { session.answer(a.id, true, always = true) }
-                    Answer(stringResource(R.string.voice_deny), Palette.red) { session.answer(a.id, false) }
+                    Answer(stringResource(R.string.voice_allow), MaterialTheme.colorScheme.tertiary, filled = true) { session.answer(a.id, true) }
+                    Answer(stringResource(R.string.voice_always), MaterialTheme.colorScheme.primary) { session.answer(a.id, true, always = true) }
+                    Answer(stringResource(R.string.voice_deny), MaterialTheme.colorScheme.error) { session.answer(a.id, false) }
                 }
-                BasicText(stringResource(if (typing) R.string.voice_or_type else R.string.voice_or_say), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                Text(stringResource(if (typing) R.string.voice_or_type else R.string.voice_or_say), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         }
 
@@ -1283,9 +1287,9 @@ private fun TopIcon(
     label: String,
     onClick: () -> Unit,
 ) = Box(
-    Modifier.size(44.dp).clip(LauncherStyle.shape(22.dp)).clickable(onClick = onClick),
+    Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onClick),
     contentAlignment = Alignment.Center,
-) { Image(icon, label, Modifier.size(24.dp), colorFilter = ColorFilter.tint(Palette.muted)) }
+) { Image(icon, label, Modifier.size(22.dp), colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant)) }
 
 @Composable
 private fun Chip(
@@ -1294,11 +1298,11 @@ private fun Chip(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     onClick: () -> Unit,
-) = BasicText(
-    text,
-    modifier.clip(LauncherStyle.shape(8.dp)).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 8.dp, vertical = 6.dp).graphicsLayer { alpha = if (enabled) 1f else 0.4f },
-    style = Mono.copy(color = color, fontSize = TextSize.Small, textAlign = TextAlign.Center),
-)
+) = Box(
+    modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp).graphicsLayer { alpha = if (enabled) 1f else 0.4f },
+) {
+    Text(text, color = color, style = MaterialTheme.typography.labelMedium.copy(textAlign = TextAlign.Center))
+}
 
 @Composable
 private fun Missing(
@@ -1308,14 +1312,15 @@ private fun Missing(
     instead: Pair<String, () -> Unit>? = null,
     onAction: () -> Unit,
 ) = Column(modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally) {
-    Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) { VoiceIcon(Palette.muted) }
-    BasicText(
+    Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) { VoiceIcon(MaterialTheme.colorScheme.onSurfaceVariant) }
+    Text(
         text,
         Modifier.widthIn(max = 420.dp),
-        style = Mono.copy(color = Palette.foreground, textAlign = TextAlign.Center),
+        color = MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.Center),
     )
-    Row {
-        BracketAction(action, Palette.accent, onClick = onAction)
-        instead?.let { (label, go) -> BracketAction(label, Palette.muted, onClick = go) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        TonalAction(action, onClick = onAction)
+        instead?.let { (label, go) -> BracketAction(label, MaterialTheme.colorScheme.onSurfaceVariant, onClick = go) }
     }
 }

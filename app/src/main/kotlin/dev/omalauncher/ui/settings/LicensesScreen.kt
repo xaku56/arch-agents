@@ -35,7 +35,11 @@ import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
 import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.ReadingWidth
-import dev.omalauncher.ui.Symbol
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import dev.omalauncher.ui.Icons
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.card
 import dev.omalauncher.ui.keyScrolled
@@ -182,11 +186,12 @@ private val COMPONENTS =
 fun LicensesScreen(onDismiss: () -> Unit) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     OverlayPanel(stringResource(R.string.licenses_title), onDismiss, contentWidth = ReadingWidth) {
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
-                BasicText(
+                Text(
                     stringResource(R.string.licenses_header, BuildConfig.VERSION_NAME),
-                    style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                 )
             }
@@ -194,11 +199,16 @@ fun LicensesScreen(onDismiss: () -> Unit) {
                 val expanded = open == c.name
                 Column(Modifier.card()) {
                     Row(Modifier.clickable { open = if (expanded) null else c.name }, verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            BasicText(c.name, style = Mono.copy(fontSize = TextSize.Item))
-                            BasicText("${c.license} · ${stringResource(c.use)}", style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(c.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                            Text("${c.license} · ${stringResource(c.use)}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
-                        Symbol(if (expanded) Glyph.ChevronDown else Glyph.ChevronRight, Palette.accent, fontSize = TextSize.Title)
+                        Icon(
+                            if (expanded) Icons.ChevronDown else Icons.ChevronRight,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                     if (expanded) Details(c)
                 }
@@ -222,21 +232,20 @@ private fun Details(c: Component) {
     val gpl3 by produceState<String?>(null, c.license) {
         if (c.license == "lgpl-3.0") value = withContext(Dispatchers.IO) { context.assetText("licenses/gpl-3.0.txt") }
     }
-    val small = Mono.copy(fontSize = TextSize.Small)
     val open = remember(context) { { url: String -> context.openUrl(url); Unit } }
     Spacer(Modifier.height(10.dp))
-    BasicText(c.notice, style = small)
+    Text(c.notice, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodySmall)
     Spacer(Modifier.height(10.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        BracketAction(stringResource(R.string.licenses_website), Palette.accent) { open(c.url) }
-        c.source?.let { BracketAction(stringResource(R.string.licenses_source), Palette.accent) { open(it) } }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        BracketAction(stringResource(R.string.licenses_website), MaterialTheme.colorScheme.primary) { open(c.url) }
+        c.source?.let { BracketAction(stringResource(R.string.licenses_source), MaterialTheme.colorScheme.primary) { open(it) } }
     }
     text?.let {
         Spacer(Modifier.height(10.dp))
-        BasicText(it, Modifier.keyScrolled(around = true), style = small.copy(color = Palette.muted))
+        Text(it, Modifier.keyScrolled(around = true), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
     gpl3?.let {
         Spacer(Modifier.height(10.dp))
-        BasicText(it, Modifier.keyScrolled(around = true), style = small.copy(color = Palette.muted))
+        Text(it, Modifier.keyScrolled(around = true), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
 }

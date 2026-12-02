@@ -25,11 +25,11 @@ import dev.omalauncher.R
 import dev.omalauncher.storage.showingStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import dev.omalauncher.ui.ActionsRow
 import dev.omalauncher.ui.BracketAction
-import dev.omalauncher.ui.Mono
-import dev.omalauncher.ui.Palette
-import dev.omalauncher.ui.TextSize
+import dev.omalauncher.ui.TonalAction
 import dev.omalauncher.ui.card
 
 @Composable
@@ -67,20 +67,19 @@ internal fun PhoneFoldersRow(folders: PhoneFolders) {
         value = withContext(Dispatchers.IO) { runCatching { folders.folders() }.getOrDefault(emptyList()) }
     }
     Column(Modifier.card()) {
-        BasicText(stringResource(R.string.permissions_folders_title), style = Mono.copy(fontSize = TextSize.Item))
-        val small = Mono.copy(color = Palette.muted, fontSize = TextSize.Small)
-        BasicText(stringResource(R.string.permissions_folders_about), style = small)
+        Text(stringResource(R.string.permissions_folders_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.permissions_folders_about), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         if (PhoneStorage.supported()) {
             Spacer(Modifier.height(4.dp))
-            BasicText(stringResource(R.string.permissions_folders_sdcard, PhoneStorage.GUEST), style = small)
+            Text(stringResource(R.string.permissions_folders_sdcard, PhoneStorage.GUEST), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
         for (folder in list) {
             Spacer(Modifier.height(6.dp))
-            ActionsRow(actions = { BracketAction(stringResource(R.string.permissions_folders_remove), Palette.red) { folders.remove(folder) } }) {
-                BasicText(folder.name, style = Mono.copy(color = Palette.accent), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            ActionsRow(actions = { BracketAction(stringResource(R.string.permissions_folders_remove), MaterialTheme.colorScheme.error) { folders.remove(folder) } }) {
+                Text(folder.name, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Spacer(Modifier.height(4.dp))
-        BracketAction(stringResource(R.string.permissions_folders_add), Palette.accent, onClick = add)
+        Spacer(Modifier.height(8.dp))
+        TonalAction(stringResource(R.string.permissions_folders_add), onClick = add)
     }
 }

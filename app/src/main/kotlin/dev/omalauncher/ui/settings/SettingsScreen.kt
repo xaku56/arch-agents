@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.draw.clip
@@ -51,14 +53,12 @@ import kotlinx.coroutines.withContext
 import dev.omalauncher.ui.BelowAnchorEnd
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.ChoicePopup
-import dev.omalauncher.ui.Glyph
+import dev.omalauncher.ui.Icons
 import dev.omalauncher.ui.JobLog
-import dev.omalauncher.ui.Mono
+import dev.omalauncher.ui.LauncherStyle
 import dev.omalauncher.ui.OverlayPanel
-import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.ReadingWidth
-import dev.omalauncher.ui.Symbol
-import dev.omalauncher.ui.TextSize
+import dev.omalauncher.ui.TonalAction
 import dev.omalauncher.ui.card
 import dev.omalauncher.ui.home.AnnouncementDialog
 import dev.omalauncher.ui.home.gestureLabel
@@ -114,9 +114,15 @@ fun SettingsScreen(
                 LinuxState.NotInstalled -> stringResource(R.string.settings_linux_not_installed)
             }
         val needsLinux = stringResource(R.string.settings_needs_linux)
+        val styleSubtitle =
+            if (LauncherStyle.usesSystemWallpaper) {
+                stringResource(R.string.style_dynamic_color_name)
+            } else {
+                runtime.themes.current?.title ?: stringResource(R.string.settings_style_subtitle)
+            }
         val rows =
             listOfNotNull(
-                SettingsRow(R.string.settings_style, runtime.themes.current?.title ?: stringResource(R.string.settings_style_subtitle), onStyle),
+                SettingsRow(R.string.settings_style, styleSubtitle, onStyle),
                 SettingsRow(R.string.settings_pages, pluralStringResource(R.plurals.settings_pages_subtitle, runtime.widgets.pages.size, runtime.widgets.pages.size), onPages),
                 SettingsRow(
                     R.string.settings_gestures,
@@ -195,16 +201,20 @@ private fun SettingsRows(rows: List<SettingsRow>) {
                         R.string.settings_home_app, R.string.settings_local_network -> Modifier.passesKeys(next)
                         R.string.settings_android -> Modifier.focusRequester(next)
                         else -> Modifier
-                    }.clip(MaterialTheme.shapes.large)
-                        .card(onClick = { if (row.menu != null) open = !open else row.onClick() }),
+                    }.card(onClick = { if (row.menu != null) open = !open else row.onClick() }),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(stringResource(row.title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
                         Text(row.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     }
                     Box {
-                        Symbol(if (row.menu == null) Glyph.ChevronRight else if (open) Glyph.ChevronUp else Glyph.ChevronDown, Palette.accent, fontSize = TextSize.Title)
+                        Icon(
+                            if (row.menu == null) Icons.ChevronRight else if (open) Icons.Chevron else Icons.ChevronDown,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         if (open) row.menu?.invoke { open = false }
                     }
                 }
@@ -220,15 +230,16 @@ private fun SetupUpdates(runtime: Runtime) {
     val working = state as? JobState.Working
     if (failed == null && working == null) return
     Column(
-        Modifier.padding(bottom = 8.dp).card(),
+        Modifier.padding(bottom = 10.dp).card(),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            BasicText(
+            Text(
                 if (working != null) stringResource(R.string.settings_system_updating, stringResource(working.action).lowercase()) else stringResource(R.string.settings_system_update_failed),
                 Modifier.weight(1f),
-                style = Mono.copy(color = if (failed != null) Palette.red else Palette.accent),
+                color = if (failed != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleSmall,
             )
-            if (failed != null) BracketAction(stringResource(R.string.settings_retry), Palette.accent, onClick = runtime::retryUpdates)
+            if (failed != null) TonalAction(stringResource(R.string.settings_retry), onClick = runtime::retryUpdates)
         }
         JobLog(state)
     }
@@ -268,33 +279,33 @@ private fun UpdatesBox(
                     widgets -> R.string.settings_widget_updates
                     else -> R.string.settings_launcher_updates
                 }
-            BasicText(stringResource(title), Modifier.weight(1f), style = Mono.copy(fontSize = TextSize.Item))
+            Text(stringResource(title), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
             when {
                 busy -> {}
                 linuxPending && ready.isNotEmpty() ->
-                    BracketAction(stringResource(R.string.settings_update_all), Palette.accent) {
+                    TonalAction(stringResource(R.string.settings_update_all)) {
                         runtime.updateSystem()
                         engine.updateAll()
                     }
                 linuxPending || ready.isNotEmpty() || launcher.available -> {}
                 // A composition scope would cancel the check: this branch leaves composition as soon as checking starts.
                 else ->
-                    BracketAction(stringResource(R.string.settings_check), Palette.muted) {
+                    BracketAction(stringResource(R.string.settings_check), MaterialTheme.colorScheme.primary) {
                         runtime.checkUpdates()
                         engine.checkUpdates()
                     }
             }
         }
         if (linux) LinuxUpdatesRows(runtime)
-        if (linux && widgets) BasicText(stringResource(R.string.settings_widget_updates), Modifier.padding(top = 8.dp), style = Mono.copy(fontSize = TextSize.Item))
+        if (linux && widgets) Text(stringResource(R.string.settings_widget_updates), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
         if (widgets) WidgetUpdatesRows(engine, markets, ready, held)
-        if (launcherShown && (linux || widgets)) BasicText(stringResource(R.string.settings_launcher_updates), Modifier.padding(top = 8.dp), style = Mono.copy(fontSize = TextSize.Item))
+        if (launcherShown && (linux || widgets)) Text(stringResource(R.string.settings_launcher_updates), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
         if (launcherShown) {
             // Play restarts the launcher, which would cut a running system or widget update off halfway.
             val launcherReady = launcher.available && !busy
             val line = launcher.version?.let { stringResource(R.string.settings_launcher_update_github, BuildConfig.VERSION_NAME, it) } ?: stringResource(R.string.settings_launcher_update_available)
             if (launcher.available) UpdateLines(listOf(line), launcherReady) { launcher.start(playScreen) }
-            if (launcher.failed) BasicText(stringResource(R.string.settings_launcher_update_failed), style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
+            if (launcher.failed) Text(stringResource(R.string.settings_launcher_update_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -339,9 +350,9 @@ private fun WidgetUpdatesRows(
     UpdateLines(lines, ready.isNotEmpty() && !engine.updating && !checking, engine::updateAll)
     if (!engine.updating && !checking && held.isNotEmpty()) {
         val names = held.joinToString { (m, e) -> "${e.name} ${m.installedVersion(e)?.version} → ${e.version}" }
-        BasicText(stringResource(R.string.settings_updates_held, names), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        Text(stringResource(R.string.settings_updates_held, names), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
     }
-    engine.updateError?.let { BasicText(it, style = Mono.copy(color = Palette.red, fontSize = TextSize.Small), maxLines = 3) }
+    engine.updateError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, maxLines = 3) }
 }
 
 @Composable
@@ -351,12 +362,12 @@ private fun UpdateLines(
     onUpdate: () -> Unit,
 ) {
     val shown = if (lines.size > MAX_LINES) lines.take(MAX_LINES - 1) + stringResource(R.string.settings_more_lines, lines.size - MAX_LINES + 1) else lines
-    val style = Mono.copy(color = if (ready) Palette.accent else Palette.muted, fontSize = TextSize.Small)
-    Row {
+    val color = if (ready) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(top = 4.dp)) {
-            for (line in shown) BasicText(line, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            for (line in shown) Text(line, color = color, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (ready) BracketAction(stringResource(R.string.settings_update), Palette.accent, onClick = onUpdate)
+        if (ready) TonalAction(stringResource(R.string.settings_update), onClick = onUpdate)
     }
 }
 

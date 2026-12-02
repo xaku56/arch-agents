@@ -17,14 +17,14 @@ import dev.omalauncher.linux.AGENTS
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.JobState
 import kotlinx.coroutines.launch
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import dev.omalauncher.ui.ActionsRow
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.JobLog
-import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.OverlayPanel
-import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.ReadingWidth
-import dev.omalauncher.ui.TextSize
+import dev.omalauncher.ui.TonalAction
 import dev.omalauncher.ui.card
 import dev.omalauncher.ui.passesKeys
 import dev.omalauncher.ui.takesPassedKeys
@@ -38,12 +38,13 @@ fun AgentsScreen(
     val store = runtime.agents
     val scope = rememberCoroutineScope()
     OverlayPanel(stringResource(R.string.agents_title), onDismiss, contentWidth = ReadingWidth) {
-        BasicText(
+        Text(
             stringResource(R.string.agents_intro),
-            Modifier.padding(vertical = 8.dp),
-            style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
+            Modifier.padding(bottom = 12.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
         )
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(AGENTS, key = { it.bin }) { agent ->
                 AgentRow(
                     agent = agent,
@@ -68,23 +69,23 @@ private fun AgentRow(
     onOpen: () -> Unit,
 ) {
     Column(
-        Modifier.card(10.dp),
+        Modifier.card(14.dp),
     ) {
         ActionsRow(
             actions = {
                 when {
-                    state is JobState.Working -> BasicText("${stringResource(state.action)}…", style = Mono.copy(color = Palette.accent))
+                    state is JobState.Working -> Text("${stringResource(state.action)}…", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                     installed -> {
-                        BracketAction(stringResource(R.string.agents_open), Palette.green, Modifier.takesPassedKeys(), onOpen)
-                        BracketAction(stringResource(R.string.agents_remove), Palette.red, Modifier.passesKeys(), onRemove)
+                        TonalAction(stringResource(R.string.agents_open), Modifier.takesPassedKeys(), onClick = onOpen)
+                        BracketAction(stringResource(R.string.agents_remove), MaterialTheme.colorScheme.error, Modifier.passesKeys(), onRemove)
                     }
-                    else -> BracketAction(stringResource(R.string.agents_install), Palette.accent, Modifier.takesPassedKeys().passesKeys(), onInstall)
+                    else -> TonalAction(stringResource(R.string.agents_install), Modifier.takesPassedKeys().passesKeys(), onClick = onInstall)
                 }
             },
         ) {
-            Column {
-                BasicText(agent.name, style = Mono.copy(fontSize = TextSize.Item))
-                BasicText(stringResource(agent.description), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(agent.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(agent.description), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         }
         JobLog(state)
