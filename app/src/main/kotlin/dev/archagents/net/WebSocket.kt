@@ -327,7 +327,7 @@ class WebSocket private constructor(
                         append("Connection: Upgrade\r\n")
                         append("Sec-WebSocket-Key: $key\r\n")
                         append("Sec-WebSocket-Version: 13\r\n")
-                        if (headers.keys.none { it.equals("User-Agent", ignoreCase = true) }) append("User-Agent: omalauncher-widgets\r\n")
+                        if (headers.keys.none { it.equals("User-Agent", ignoreCase = true) }) append("User-Agent: arch-agents\r\n")
                         for ((k, v) in headers) append("$k: $v\r\n")
                         append("\r\n")
                     }

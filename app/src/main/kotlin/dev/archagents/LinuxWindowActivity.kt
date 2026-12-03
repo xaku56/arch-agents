@@ -105,8 +105,8 @@ class LinuxWindowActivity : InstantActivity() {
         setInstantContent {
             LeftToRight { TerminalWindow(terminal) }
             BackHandler { backInstantly() }
-            val theme = runtime.themes.current
-            LaunchedEffect(theme) { terminalView?.colors = TerminalColors.from(theme?.colors.orEmpty()) }
+            val colors = runtime.themes.activeColors
+            LaunchedEffect(colors) { terminalView?.colors = TerminalColors.from(colors) }
             LaunchedEffect(font.size) {
                 terminalView?.let {
                     it.emPx = font.emPx(terminal.ownSize ?: font.size)
@@ -144,7 +144,7 @@ class LinuxWindowActivity : InstantActivity() {
                                 val font = runtime.terminalFont
                                 v.emPx = font.emPx(terminal.ownSize ?: font.size)
                                 v.padPx = font.padPx
-                                v.colors = TerminalColors.from(runtime.themes.current?.colors.orEmpty())
+                                v.colors = TerminalColors.from(runtime.themes.activeColors)
                                 v.onTap = { sink?.takeUnless { it.showing }?.show() }
                                 v.onGrid = { _, _, _, _ -> startTerminal(v) }
                                 terminal.session?.let { v.session = it }

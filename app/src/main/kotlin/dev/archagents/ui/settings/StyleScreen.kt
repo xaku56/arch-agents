@@ -204,7 +204,7 @@ private fun ThemeSection(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(list, key = { it.name }) { theme ->
-                ThemePaletteCard(theme, selected = theme.name == store.picked, Modifier.width(156.dp)) {
+                ThemePaletteCard(theme, selected = !dynamicOn && theme.name == store.picked, Modifier.width(156.dp)) {
                     store.pick(theme)
                 }
             }

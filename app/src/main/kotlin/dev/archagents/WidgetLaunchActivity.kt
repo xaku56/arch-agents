@@ -2,6 +2,7 @@ package dev.archagents
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
@@ -87,6 +88,7 @@ class WidgetLaunchActivity : ComponentActivity() {
         ): Intent =
             Intent(context, WidgetLaunchActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                data = Uri.parse("archagents://widget/$action/${agentBin.orEmpty()}")
                 putExtra(EXTRA_ACTION, action)
                 agentBin?.let { putExtra(EXTRA_AGENT_BIN, it) }
             }

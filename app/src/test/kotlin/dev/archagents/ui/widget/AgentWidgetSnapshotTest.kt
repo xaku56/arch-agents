@@ -126,5 +126,23 @@ class AgentWidgetSnapshotTest {
             WidgetTapDecision.OpenSetup,
             decideWidgetTapAction(WidgetActions.TERMINAL, null, notInstalledSnap),
         )
+
+        val twoSameAgentSessions =
+            AgentWidgetSnapshot(
+                linuxState = WidgetLinuxState.Ready,
+                openSessionCount = 2,
+                hasOpenTerminal = false,
+                openAgentBins = setOf("claude"),
+            )
+        assertEquals(
+            WidgetTapDecision.AutoBootAndLaunch(WidgetActions.TERMINAL, null),
+            decideWidgetTapAction(WidgetActions.TERMINAL, null, twoSameAgentSessions),
+        )
+
+        val plainTerminalOpen = twoSameAgentSessions.copy(hasOpenTerminal = true)
+        assertEquals(
+            WidgetTapDecision.FocusExisting(WidgetActions.TERMINAL, null),
+            decideWidgetTapAction(WidgetActions.TERMINAL, null, plainTerminalOpen),
+        )
     }
 }

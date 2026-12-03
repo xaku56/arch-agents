@@ -1,10 +1,16 @@
 package dev.archagents.ui.widget
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -20,6 +26,7 @@ import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
@@ -45,7 +52,9 @@ import dev.archagents.R
 import dev.archagents.WidgetLaunchActivity
 import dev.archagents.linux.AGENTS
 import dev.archagents.ui.app.agentIconRes
-import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 fun resolveShortcutTarget(
@@ -58,36 +67,31 @@ fun resolveShortcutTarget(
 }
 
 const val SHORTCUT_DEFAULT = "default"
+private const val ACTION_PIN_CALLBACK = "dev.archagents.widget.PIN_CALLBACK"
+private const val EXTRA_PIN_TARGET = "pin_target"
 
-object PendingPinnedShortcut {
-    private const val PREFS = "archagents_widget_pin"
-    private const val KEY = "pending_target"
-
-    fun save(
-        context: Context,
-        target: String,
-    ) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, target).apply()
-    }
-
-    fun consume(context: Context): String? {
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val value = prefs.getString(KEY, null)
-        if (value != null) prefs.edit().remove(KEY).apply()
-        return value
-    }
-}
+fun canPinAgentWidget(context: Context): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
 
 fun requestPinAgentWidget(
     context: Context,
     target: String,
 ): Boolean {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+    if (!canPinAgentWidget(context)) return false
     val manager = AppWidgetManager.getInstance(context)
-    if (!manager.isRequestPinAppWidgetSupported) return false
-    PendingPinnedShortcut.save(context, target)
     val provider = ComponentName(context, AgentShortcutWidgetReceiver::class.java)
-    return manager.requestPinAppWidget(provider, null, null)
+    val callbackIntent =
+        Intent(context, AgentShortcutPinCallbackReceiver::class.java).apply {
+            action = ACTION_PIN_CALLBACK
+            data = Uri.parse("archagents://pin/$target")
+            putExtra(EXTRA_PIN_TARGET, target)
+        }
+    val flags =
+        PendingIntent.FLAG_UPDATE_CURRENT or
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+    val callback = PendingIntent.getBroadcast(context, target.hashCode(), callbackIntent, flags)
+    return manager.requestPinAppWidget(provider, null, callback)
 }
 
 class AgentShortcutWidget : GlanceAppWidget() {
@@ -100,12 +104,14 @@ class AgentShortcutWidget : GlanceAppWidget() {
         context: Context,
         id: GlanceId,
     ) {
-        val snapshot = loadWidgetSnapshot(context)
+        val initial = loadWidgetSnapshot(context)
+        val flow = WidgetSnapshotBus.flow(context)
         provideContent {
+            val current by flow.collectAsState()
             GlanceTheme {
                 val prefs = currentState<Preferences>()
                 val configured = prefs[KEY_TARGET]
-                AgentShortcutContent(snapshot, configured)
+                AgentShortcutContent(current ?: initial, configured)
             }
         }
     }
@@ -119,29 +125,30 @@ class AgentShortcutWidget : GlanceAppWidget() {
 
 class AgentShortcutWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = AgentShortcutWidget()
+}
 
-    override fun onUpdate(
+class AgentShortcutPinCallbackReceiver : BroadcastReceiver() {
+    override fun onReceive(
         context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray,
+        intent: Intent,
     ) {
-        val pending = PendingPinnedShortcut.consume(context)
-        if (pending != null && appWidgetIds.isNotEmpty()) {
-            val id = appWidgetIds.last()
-            val manager = androidx.glance.appwidget.GlanceAppWidgetManager(context)
-            MainScope().launch {
+        val target = intent.getStringExtra(EXTRA_PIN_TARGET) ?: return
+        val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        val pending = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
+            try {
                 runCatching {
-                    val glanceId = manager.getGlanceIdBy(id)
+                    val glanceId = GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId)
                     updateAppWidgetState(context, glanceId) { prefs ->
-                        if (prefs[AgentShortcutWidget.KEY_TARGET] == null) {
-                            prefs[AgentShortcutWidget.KEY_TARGET] = pending
-                        }
+                        prefs[AgentShortcutWidget.KEY_TARGET] = target
                     }
                     AgentShortcutWidget().update(context, glanceId)
                 }
+            } finally {
+                pending.finish()
             }
         }
-        super.onUpdate(context, appWidgetManager, appWidgetIds)
     }
 }
 
@@ -163,7 +170,7 @@ private fun AgentShortcutContent(
                     iconRes = R.drawable.ic_widget_terminal,
                     label = context.getString(R.string.widget_terminal_button),
                     tint = true,
-                    active = snapshot.openSessionCount > snapshot.openAgentBins.size,
+                    active = snapshot.hasOpenTerminal,
                     intent = WidgetLaunchActivity.intent(context, WidgetActions.TERMINAL),
                 )
             WidgetActions.VOICE ->

@@ -110,9 +110,29 @@ class GuestThemeConfig(
         return files
     }
 
+    fun renderColors(
+        name: String,
+        colors: Map<String, String>,
+    ) {
+        val themeDir = File(currentDir, "theme")
+        LauncherData.deleteTree(themeDir)
+        themeDir.mkdirs()
+        File(currentDir, "theme.name").writeText(name + "\n")
+        templatesDir.listFiles { f -> f.extension == "tpl" }.orEmpty().forEach { tpl ->
+            val out = File(themeDir, tpl.nameWithoutExtension)
+            val resolved = if (tpl.name == "foot.ini.tpl") footColors(colors) else colors
+            if (!out.exists()) out.writeText(Templates.render(tpl.readText(), resolved))
+        }
+        symlink("${Proot.GUEST_HOME}/.local/state/omarchy/current/theme/btop.theme", File(home, ".config/btop/themes/current.theme"))
+        if (File(home, ".claude").isDirectory) copyTheme(File(themeDir, "claude.json"), ".claude/themes/omarchy.json")
+        copyTheme(File(themeDir, "pi.json"), ".pi/agent/themes/omarchy-system.json")
+    }
+
     /** Live-recolors running foot terminals with OSC sequences, like omarchy-theme-set-foot. */
-    fun recolorTerminals(theme: OmarchyTheme) {
-        val c = footColors(theme.colors)
+    fun recolorTerminals(theme: OmarchyTheme) = recolorColors(theme.colors)
+
+    fun recolorColors(colors: Map<String, String>) {
+        val c = footColors(colors)
         val osc =
             buildString {
                 fun emit(

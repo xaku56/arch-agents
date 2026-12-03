@@ -318,8 +318,7 @@
         <activity
             android:name=".WidgetLaunchActivity"
             android:excludeFromRecents="true"
-            android:exported="true"
-            android:noHistory="true"
+            android:exported="false"
             android:taskAffinity=""
             android:theme="@style/Theme.ArchAgents.Dialog" />
 
@@ -356,5 +355,9 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_agent_shortcut" />
         </receiver>
+
+        <receiver
+            android:name=".ui.widget.AgentShortcutPinCallbackReceiver"
+            android:exported="false" />
     </application>
 </manifest>

@@ -93,18 +93,18 @@ private val COMPONENTS =
             "Mesa",
             R.string.licenses_use_mesa,
             "mit",
-            "Copyright (C) 1999-2007 Brian Paul and the Mesa contributors. Mesa 26.2.4 with omalauncher's " +
+            "Copyright (C) 1999-2007 Brian Paul and the Mesa contributors. Mesa 26.2.4 with the " +
                 "zink patch. Most files are MIT; the rest are under the permissive licenses in Mesa's licenses/ directory.",
             "https://mesa3d.org",
-            source = "https://github.com/SimonSchubert/omalauncher/tree/main/scripts/mesa",
+            source = "https://github.com/xaku56/arch-agents/tree/material3/scripts/mesa",
         ),
         Component(
             "wayland-protocols",
             R.string.licenses_use_wayland,
             "mit",
-            "Copyright В© 2008-2013 Kristian HГёgsberg\nCopyright В© 2010-2013 Intel Corporation\n" +
-                "Copyright В© 2013 Rafael Antognolli\nCopyright В© 2013 Jasper St. Pierre\nCopyright В© 2014 Jonas Г…dahl\n" +
-                "Copyright В© 2014 Jason Ekstrand\nCopyright В© 2014-2015 Collabora, Ltd.\nCopyright В© 2015 Red Hat Inc.",
+            "Copyright © 2008-2013 Kristian Høgsberg\nCopyright © 2010-2013 Intel Corporation\n" +
+                "Copyright © 2013 Rafael Antognolli\nCopyright © 2013 Jasper St. Pierre\nCopyright © 2014 Jonas Ådahl\n" +
+                "Copyright © 2014 Jason Ekstrand\nCopyright © 2014-2015 Collabora, Ltd.\nCopyright © 2015 Red Hat Inc.",
             "https://gitlab.freedesktop.org/wayland/wayland-protocols",
         ),
         Component(
@@ -132,7 +132,7 @@ private val COMPONENTS =
             "Copyright (c) 2026 Jacob Sandlund\nIts UTF-8 decoder: Copyright (c) 2008-2009 Bjoern Hoehrmann <bjoern@hoehrmann.de> (MIT)",
             "https://github.com/jacobsandlund/uucode",
         ),
-        Component("Unicode data", R.string.licenses_use_ghostty_part, "unicode-3.0", "Copyright В© 1991-2025 Unicode, Inc.", "https://www.unicode.org/license.txt"),
+        Component("Unicode data", R.string.licenses_use_ghostty_part, "unicode-3.0", "Copyright © 1991-2025 Unicode, Inc.", "https://www.unicode.org/license.txt"),
         Component("Nerd Fonts", R.string.licenses_use_nerd_fonts, "mit", "Copyright (c) 2014 Ryan L McIntyre", "https://www.nerdfonts.com"),
         Component(
             "Weather Icons",
@@ -201,7 +201,7 @@ fun LicensesScreen(onDismiss: () -> Unit) {
                     Row(Modifier.clickable { open = if (expanded) null else c.name }, verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(c.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
-                            Text("${c.license} В· ${stringResource(c.use)}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            Text("${c.license} · ${stringResource(c.use)}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
                         Icon(
                             if (expanded) Icons.ChevronDown else Icons.ChevronRight,

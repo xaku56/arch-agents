@@ -45,6 +45,7 @@ import kotlinx.coroutines.launch
 
 class AgentWidgetConfigActivity : ComponentActivity() {
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private var confirming = false
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
@@ -60,18 +61,12 @@ class AgentWidgetConfigActivity : ComponentActivity() {
             return
         }
         val app = application as? App
-        val installed =
-            if (app != null) {
-                app.runtime.start()
-                app.runtime.agents.installed.ifEmpty {
-                    val cold = WidgetSnapshotStore.loadCold(this).installedAgents.map { it.bin }.toSet()
-                    AGENTS.filter { it.bin in cold }
-                }
-            } else {
-                emptyList()
-            }
+        app?.runtime?.start()
+        val coldBins = WidgetSnapshotStore.loadCold(this).installedAgents.map { it.bin }.toSet()
+        val coldAgents = AGENTS.filter { it.bin in coldBins }
         applySystemBars(this, Palette.isLight)
         setContent {
+            val installed = app?.runtime?.agents?.installed.orEmpty().ifEmpty { coldAgents }
             LauncherMaterialTheme {
                 LauncherDirection {
                     WidgetConfigScreen(
@@ -84,6 +79,8 @@ class AgentWidgetConfigActivity : ComponentActivity() {
     }
 
     private fun confirmTarget(target: String) {
+        if (confirming) return
+        confirming = true
         lifecycleScope.launch {
             runCatching {
                 val glanceId = GlanceAppWidgetManager(this@AgentWidgetConfigActivity).getGlanceIdBy(appWidgetId)

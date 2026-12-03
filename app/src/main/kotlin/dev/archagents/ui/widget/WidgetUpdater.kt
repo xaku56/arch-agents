@@ -6,10 +6,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.glance.appwidget.updateAll
 import dev.archagents.Runtime
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
@@ -24,14 +24,18 @@ class WidgetUpdater(
         if (watchJob != null) return
         watchJob =
             scope.launch {
-                snapshotFlow {
-                    runtime.terminalWindows.openVersion
-                    runtime.wm.appWindows.size
-                    runtime.agents.installed.size
-                    runtime.agents.default?.bin
-                    runtime.linuxRunning
-                    runtime.linuxStopped
-                    runtime.voiceStateOrNull()
+                val uiState =
+                    snapshotFlow {
+                        runtime.terminalWindows.openVersion
+                        runtime.wm.appWindows.size
+                        runtime.agents.installed.size
+                        runtime.agents.default?.bin
+                        runtime.linuxRunning
+                        runtime.linuxStopped
+                        runtime.voiceStateOrNull()
+                        buildLiveWidgetSnapshot(runtime)
+                    }
+                combine(uiState, runtime.bootstrap.state) { _, _ ->
                     buildLiveWidgetSnapshot(runtime)
                 }
                     .distinctUntilChanged()
@@ -40,16 +44,11 @@ class WidgetUpdater(
                         push(snapshot)
                     }
             }
-        scope.launch {
-            runtime.bootstrap.state.collectLatest {
-                delay(150L)
-                push(buildLiveWidgetSnapshot(runtime))
-            }
-        }
     }
 
     private suspend fun push(snapshot: AgentWidgetSnapshot) {
         runCatching {
+            WidgetSnapshotBus.publish(snapshot)
             WidgetSnapshotStore.save(context, snapshot)
             AgentsStatusWidget().updateAll(context)
             AgentShortcutWidget().updateAll(context)

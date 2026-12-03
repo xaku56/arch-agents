@@ -25,5 +25,10 @@ class CustomPaletteTest {
         val light = buildCustomThemeColors("#f5f7fa", "#ffffff", "#1c2128", "#2563eb")
         assertEquals("light", light["mode"])
         assertTrue(isLightHex("#f5f7fa"))
+
+        val autoLight = buildCustomThemeColors("#ffffff", "#1e2029", "#e2e5f0", "#7aa2f7")
+        assertEquals("light", autoLight["mode"])
+        assertFalse(isLightHex(autoLight.getValue("foreground")))
+        assertTrue(isLightHex(autoLight.getValue("lighter_background")))
     }
 }

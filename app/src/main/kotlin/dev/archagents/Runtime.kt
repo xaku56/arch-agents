@@ -67,6 +67,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -111,7 +112,12 @@ class Runtime(
 
     val speaker = Speaker(context)
 
-    private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker) }
+    private var voiceInitialized by mutableStateOf(false)
+    private val voiceSession =
+        lazy {
+            voiceInitialized = true
+            VoiceSession(context, proot, agents, speaker)
+        }
     val voice by voiceSession
 
     init {
@@ -156,6 +162,8 @@ class Runtime(
         private set
 
     private var linux by mutableStateOf(false)
+
+    private var linuxReadyForLaunch by mutableStateOf(false)
 
     val linuxRunning get() = linux
 
@@ -207,7 +215,8 @@ class Runtime(
             // Recents shows the activity's manifest label, not the task description's: hence the aliases in the manifest.
             val window = wm.windowByHandle(handle)
             val name = window?.let { displayName(it.appId, it.title) }
-            openWindowTask(name, agentOf(window?.appId.orEmpty(), name), "omarchy://window/$handle")
+            val isTerminal = window?.appId in PLAIN_TERMINAL_APP_IDS
+            openWindowTask(name, agentOf(window?.appId.orEmpty(), name), "omarchy://window/$handle", isTerminal = isTerminal)
         }
     }
 
@@ -215,11 +224,12 @@ class Runtime(
         name: String?,
         agent: Agent?,
         uri: String,
+        isTerminal: Boolean = false,
     ) {
         val activity =
-            when (name) {
-                "Terminal" -> "TerminalWindow"
-                "btop" -> "BtopWindow"
+            when {
+                isTerminal || name == "Terminal" -> "TerminalWindow"
+                name == "btop" -> "BtopWindow"
                 else -> agent?.windowAlias ?: "LinuxWindowActivity"
             }
         InstantActivity.startInstantly(
@@ -305,6 +315,7 @@ class Runtime(
         linuxJob =
             scope.launch {
                 before?.join()
+                linuxReadyForLaunch = false
                 linux = false
                 audio.stop()
                 sessionBus.stop()
@@ -329,6 +340,7 @@ class Runtime(
         if (!bootstrap.isInstalled || linuxJob?.isActive == true) return
         linuxJob =
             scope.launch {
+                linuxReadyForLaunch = false
                 linux = false
                 launcherFont.forget()
                 audio.stop()
@@ -394,6 +406,7 @@ class Runtime(
             synchronized(server) { server.input.setKeymap(proot.keymap.path) }
             agents.load()
         }
+        linuxReadyForLaunch = true
         refreshApps()
         withContext(Dispatchers.IO) { updates.load() }
         scope.launch {
@@ -487,11 +500,17 @@ class Runtime(
         if (builtInTerminal) {
             val runs = agent ?: AGENTS.firstOrNull { it.name == name }
             val window = terminalWindows.add(command, name, runs, terminalFont.sizeOf(command))
-            openWindowTask(name, runs, "omarchy://${TerminalWindows.HOST}/${window.id}")
+            openWindowTask(name, runs, "omarchy://${TerminalWindows.HOST}/${window.id}", isTerminal = command == null && runs == null)
             return
         }
-        val slug = if (agent == null || agent.name == name) name else "${agent.bin} $name"
-        val appId = "omarchy." + slug.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
+        val appId =
+            if (command == null && agent == null) {
+                "archagents.terminal"
+            } else {
+                val slug = if (agent == null || agent.name == name) name else "${agent.bin} $name"
+                val clean = slug.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
+                "omarchy." + clean.ifEmpty { "term" }
+            }
         launchedNames[appId] = name
         if (agent != null) launchedAgents[appId] = agent
         val args = command?.let { " -e bash -c " + shellQuote(it) }.orEmpty()
@@ -548,7 +567,10 @@ class Runtime(
     }
 
     fun voiceStateOrNull(): Pair<VoiceSession.Phase, Agent?>? =
-        if (voiceSession.isInitialized()) voice.phase to voice.agent else null
+        if (voiceInitialized && voiceSession.isInitialized()) voice.phase to voice.agent else null
+
+    fun hasOpenTerminal(): Boolean =
+        terminalWindows.findTerminal() != null || wm.appWindows.any { it.appId in PLAIN_TERMINAL_APP_IDS }
 
     fun activeAgentBins(): Set<String> {
         val bins = LinkedHashSet<String>()
@@ -586,25 +608,22 @@ class Runtime(
 
     fun focusOpenTerminal(): Boolean {
         terminalWindows.findTerminal()?.let { if (bringTaskBySegment(it.id)) return true }
-        val wayland =
-            wm.appWindows.firstOrNull {
-                it.appId == "foot" || it.appId == "omarchy.terminal" || it.appId == "archagents.terminal"
-            }
+        val wayland = wm.appWindows.firstOrNull { it.appId in PLAIN_TERMINAL_APP_IDS }
         if (wayland != null && bringToFront(wayland)) return true
         return false
     }
 
     suspend fun ensureLinuxRunning(): Boolean {
         if (!bootstrap.wanted) return false
-        if (linux) return true
+        if (linuxReadyForLaunch) return true
         start()
         if (linuxStopped) startLinux()
         withTimeoutOrNull(25_000L) {
-            snapshotFlow {
-                linux || bootstrap.state.value is LinuxState.Failed || bootstrap.state.value == LinuxState.NotInstalled
+            combine(snapshotFlow { linuxReadyForLaunch }, bootstrap.state) { ready, boot ->
+                ready || boot is LinuxState.Failed || boot == LinuxState.NotInstalled
             }.first { it }
         }
-        return linux
+        return linuxReadyForLaunch
     }
 
     fun openVoice() {
@@ -660,5 +679,6 @@ class Runtime(
         private const val TAG = "runtime"
         private const val SETUP_DONE = "setup_done"
         private const val LINUX_STOPPED = "linux_stopped"
+        private val PLAIN_TERMINAL_APP_IDS = setOf("foot", "omarchy.terminal", "archagents.terminal")
     }
 }

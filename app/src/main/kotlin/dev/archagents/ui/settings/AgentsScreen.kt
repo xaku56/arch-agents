@@ -45,6 +45,7 @@ import dev.archagents.linux.JobState
 import dev.archagents.ui.BracketAction
 import dev.archagents.ui.GroupedCard
 import dev.archagents.ui.Icons
+import dev.archagents.ui.widget.canPinAgentWidget
 import dev.archagents.ui.widget.requestPinAgentWidget
 import dev.archagents.ui.JobLog
 import dev.archagents.ui.OverlayPanel
@@ -171,10 +172,13 @@ private fun AgentRow(
                     }
                 installed -> {
                     val context = LocalContext.current
+                    val canPin = remember(context) { canPinAgentWidget(context) }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         TonalAction(stringResource(R.string.agents_open), Modifier.takesPassedKeys(), onClick = onOpen)
-                        IconButton(onClick = { requestPinAgentWidget(context, agent.bin) }, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.Plus, contentDescription = stringResource(R.string.widget_pin_button), modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (canPin) {
+                            IconButton(onClick = { requestPinAgentWidget(context, agent.bin) }, modifier = Modifier.size(36.dp)) {
+                                Icon(Icons.Plus, contentDescription = stringResource(R.string.widget_pin_button), modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                         IconButton(onClick = { confirmingRemove = !confirmingRemove }, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Delete, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)

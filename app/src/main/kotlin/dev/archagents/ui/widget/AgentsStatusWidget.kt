@@ -2,6 +2,8 @@ package dev.archagents.ui.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -93,10 +95,12 @@ class AgentsStatusWidget : GlanceAppWidget() {
         context: Context,
         id: GlanceId,
     ) {
-        val snapshot = loadWidgetSnapshot(context)
+        val initial = loadWidgetSnapshot(context)
+        val flow = WidgetSnapshotBus.flow(context)
         provideContent {
+            val current by flow.collectAsState()
             GlanceTheme {
-                AgentsStatusContent(snapshot)
+                AgentsStatusContent(current ?: initial)
             }
         }
     }
@@ -249,22 +253,31 @@ private fun MediumPanel(
                 maxLines = 1,
             )
         }
-        for (agent in agents) {
-            Spacer(GlanceModifier.width(6.dp))
-            CompactAgentChip(agent)
+        if (agents.isNotEmpty()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                for (agent in agents) {
+                    Box(modifier = GlanceModifier.padding(start = 6.dp)) {
+                        CompactAgentChip(agent)
+                    }
+                }
+            }
         }
-        Spacer(GlanceModifier.width(6.dp))
-        CompactActionIcon(
-            iconRes = R.drawable.ic_widget_voice,
-            highlighted = urgent,
-            intent = WidgetLaunchActivity.intent(context, WidgetActions.VOICE),
-        )
-        Spacer(GlanceModifier.width(6.dp))
-        CompactActionIcon(
-            iconRes = R.drawable.ic_widget_terminal,
-            highlighted = false,
-            intent = WidgetLaunchActivity.intent(context, WidgetActions.TERMINAL),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = GlanceModifier.padding(start = 6.dp)) {
+                CompactActionIcon(
+                    iconRes = R.drawable.ic_widget_voice,
+                    highlighted = urgent,
+                    intent = WidgetLaunchActivity.intent(context, WidgetActions.VOICE),
+                )
+            }
+            Box(modifier = GlanceModifier.padding(start = 6.dp)) {
+                CompactActionIcon(
+                    iconRes = R.drawable.ic_widget_terminal,
+                    highlighted = false,
+                    intent = WidgetLaunchActivity.intent(context, WidgetActions.TERMINAL),
+                )
+            }
+        }
     }
 }
 
@@ -277,7 +290,7 @@ private fun ExpandedPanel(
     headerIntent: android.content.Intent,
 ) {
     val context = LocalContext.current
-    val agents = snapshot.installedAgents.take(4)
+    val agents = snapshot.installedAgents.take(5)
     Column(modifier = GlanceModifier.fillMaxSize()) {
         Row(
             modifier = GlanceModifier.fillMaxWidth(),
@@ -343,8 +356,15 @@ private fun ExpandedPanel(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 agents.forEachIndexed { index, agent ->
-                    if (index > 0) Spacer(GlanceModifier.width(6.dp))
-                    ExpandedAgentTile(agent, GlanceModifier.defaultWeight())
+                    val tileMod =
+                        if (index > 0) {
+                            GlanceModifier.defaultWeight().padding(start = 6.dp)
+                        } else {
+                            GlanceModifier.defaultWeight()
+                        }
+                    Box(modifier = tileMod) {
+                        ExpandedAgentTile(agent, GlanceModifier.fillMaxSize())
+                    }
                 }
             }
         }

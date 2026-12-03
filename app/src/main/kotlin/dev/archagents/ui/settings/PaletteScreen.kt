@@ -38,6 +38,7 @@ import dev.archagents.R
 import dev.archagents.Runtime
 import dev.archagents.theme.Style
 import dev.archagents.theme.ThemeStore
+import dev.archagents.theme.isLightHex
 import dev.archagents.theme.parsePaletteHex
 import dev.archagents.ui.GroupedCard
 import dev.archagents.ui.OverlayPanel
@@ -178,7 +179,19 @@ fun PaletteScreen(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             value = customBg,
-                            onValueChange = { customBg = it.take(7) },
+                            onValueChange = { raw ->
+                                val next = raw.trim().take(7)
+                                customBg = next
+                                if (parsePaletteHex(next) != null) {
+                                    val light = isLightHex(next)
+                                    if (isLightHex(customFg) == light) {
+                                        customFg = if (light) "#181c24" else "#e2e5f0"
+                                    }
+                                    if (isLightHex(customSurface) != light) {
+                                        customSurface = if (light) "#ffffff" else "#1e2029"
+                                    }
+                                }
+                            },
                             label = { Text(stringResource(R.string.palette_field_bg)) },
                             singleLine = true,
                             isError = parsePaletteHex(customBg) == null,
@@ -186,7 +199,7 @@ fun PaletteScreen(
                         )
                         OutlinedTextField(
                             value = customAccent,
-                            onValueChange = { customAccent = it.take(7) },
+                            onValueChange = { customAccent = it.trim().take(7) },
                             label = { Text(stringResource(R.string.palette_field_accent)) },
                             singleLine = true,
                             isError = parsePaletteHex(customAccent) == null,

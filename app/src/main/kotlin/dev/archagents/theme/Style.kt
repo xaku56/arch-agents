@@ -219,7 +219,7 @@ class Style(
             Setting.Flag(
                 "window.keyboard-button",
                 true,
-                "The вЊЁ button in the corner of terminals and Linux apps, which shows or hides the phone's keyboard. Without it, a tap on the line with the cursor opens the keyboard (anywhere in the launcher's own terminal) and Android's back closes it.",
+                "The ⌨ button in the corner of terminals and Linux apps, which shows or hides the phone's keyboard. Without it, a tap on the line with the cursor opens the keyboard (anywhere in the launcher's own terminal) and Android's back closes it.",
             )
 
         val SWIPE_UP =

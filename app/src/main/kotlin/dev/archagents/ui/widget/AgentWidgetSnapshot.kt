@@ -4,6 +4,9 @@ import android.content.Context
 import dev.archagents.Runtime
 import dev.archagents.linux.LinuxState
 import dev.archagents.voice.VoiceSession
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -44,6 +47,7 @@ data class AgentWidgetSnapshot(
     val voiceAgentBin: String? = null,
     val voiceAgentName: String? = null,
     val openSessionCount: Int = 0,
+    val hasOpenTerminal: Boolean = false,
     val singleOpenAgentName: String? = null,
     val openAgentBins: Set<String> = emptySet(),
     val installedAgents: List<AgentWidgetItem> = emptyList(),
@@ -110,7 +114,7 @@ fun decideWidgetTapAction(
     if (action == WidgetActions.AGENT && agentBin != null && agentBin in snapshot.openAgentBins) {
         return WidgetTapDecision.FocusExisting(action, agentBin)
     }
-    if (action == WidgetActions.TERMINAL && snapshot.openSessionCount > 0 && snapshot.openAgentBins.size < snapshot.openSessionCount) {
+    if (action == WidgetActions.TERMINAL && snapshot.hasOpenTerminal) {
         return WidgetTapDecision.FocusExisting(action, null)
     }
     return WidgetTapDecision.AutoBootAndLaunch(action, agentBin)
@@ -165,6 +169,7 @@ fun buildLiveWidgetSnapshot(runtime: Runtime): AgentWidgetSnapshot {
         voiceAgentBin = voiceAgent?.bin,
         voiceAgentName = voiceAgent?.name,
         openSessionCount = runtime.openSessionCount(),
+        hasOpenTerminal = runtime.hasOpenTerminal(),
         singleOpenAgentName = runtime.singleOpenAgentName(),
         openAgentBins = activeBins,
         installedAgents = installed,
@@ -222,6 +227,21 @@ object WidgetSnapshotCodec {
                 installedAgents = list,
             )
         }.getOrElse { AgentWidgetSnapshot(WidgetLinuxState.NotInstalled) }
+    }
+}
+
+object WidgetSnapshotBus {
+    private val state = MutableStateFlow<AgentWidgetSnapshot?>(null)
+
+    fun publish(snapshot: AgentWidgetSnapshot) {
+        state.value = snapshot
+    }
+
+    fun flow(context: Context): StateFlow<AgentWidgetSnapshot?> {
+        if (state.value == null) {
+            state.value = loadWidgetSnapshot(context)
+        }
+        return state.asStateFlow()
     }
 }
 

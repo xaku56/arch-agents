@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -92,6 +93,8 @@ class ThemeStore(
         private set
     var current by mutableStateOf<OmarchyTheme?>(null)
         private set
+    var activeColors by mutableStateOf<Map<String, String>>(emptyMap())
+        private set
     var background by mutableStateOf<File?>(null)
         private set
     var wallpaper by mutableStateOf<ImageBitmap?>(null)
@@ -123,8 +126,27 @@ class ThemeStore(
     val picked get() = style.style[Style.THEME] ?: DEFAULT_THEME
 
     fun pick(theme: BundledTheme) {
+        activeColors = theme.colors
         Palette.apply(theme.colors)
         style.update { it.with(Style.THEME, theme.name).with(Style.BACKGROUND, null).with(Style.DYNAMIC_COLOR, false) }
+        val installed = themes.firstOrNull { it.name == theme.name }
+        if (installed != null) {
+            scope.launch { show(installed, installed.backgrounds().firstOrNull()) }
+        } else {
+            current = null
+            if (isLinux()) {
+                scope.launch {
+                    withContext(Dispatchers.IO) {
+                        runCatching {
+                            guest.renderColors(theme.name, theme.colors)
+                            prefs.edit().putString(RENDERED_BY, appStamp(context)).apply()
+                            onConfigChanged()
+                            guest.recolorColors(theme.colors)
+                        }.onFailure { Log.e(TAG, "theme ${theme.name} not written to the guest", it) }
+                    }
+                }
+            }
+        }
     }
 
     fun customColors(): Map<String, String> =
@@ -146,16 +168,32 @@ class ThemeStore(
         val f = normalizePaletteHex(fg, Style.CUSTOM_FG.default)
         val a = normalizePaletteHex(accent, Style.CUSTOM_ACCENT.default)
         val colors = buildCustomThemeColors(b, s, f, a)
+        val resolvedSurface = colors["lighter_background"] ?: s
+        val resolvedFg = colors["foreground"] ?: f
+        current = null
+        activeColors = colors
         Palette.apply(colors)
         style.update {
             it
                 .with(Style.CUSTOM_BG, b)
-                .with(Style.CUSTOM_SURFACE, s)
-                .with(Style.CUSTOM_FG, f)
+                .with(Style.CUSTOM_SURFACE, resolvedSurface)
+                .with(Style.CUSTOM_FG, resolvedFg)
                 .with(Style.CUSTOM_ACCENT, a)
                 .with(Style.THEME, CUSTOM_THEME)
                 .with(Style.BACKGROUND, null)
                 .with(Style.DYNAMIC_COLOR, false)
+        }
+        if (isLinux()) {
+            scope.launch {
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        guest.renderColors(CUSTOM_THEME, colors)
+                        prefs.edit().putString(RENDERED_BY, appStamp(context)).apply()
+                        onConfigChanged()
+                        guest.recolorColors(colors)
+                    }.onFailure { Log.e(TAG, "custom theme not written to the guest", it) }
+                }
+            }
         }
     }
 
@@ -175,12 +213,17 @@ class ThemeStore(
 
     fun loadPalette() {
         if (picked == CUSTOM_THEME) {
-            Palette.apply(customColors())
+            val colors = customColors()
+            activeColors = colors
+            Palette.apply(colors)
             return
         }
         runCatching { ThemeColors.resolve(ThemeColors.parse(context.assetText("themes/$picked.toml"))) }
             .recoverCatching { checkNotNull(dirs.load(picked)).colors }
-            .onSuccess { Palette.apply(it) }
+            .onSuccess {
+                activeColors = it
+                Palette.apply(it)
+            }
     }
 
     private suspend fun decodeWallpaper(file: File?) = file?.let { withContext(Dispatchers.IO) { decodeForScreen(it, context)?.asImageBitmap() } }
@@ -200,8 +243,16 @@ class ThemeStore(
 
     private suspend fun restoreSaved() {
         themes = withContext(Dispatchers.IO) { scan() }
+        if (picked == CUSTOM_THEME) {
+            val colors = customColors()
+            current = null
+            activeColors = colors
+            Palette.apply(colors)
+            return
+        }
         val theme = themes.firstOrNull { it.name == picked } ?: return
         current = theme
+        activeColors = theme.colors
         Palette.apply(theme.colors)
         if (isLinux() && prefs.getString(RENDERED_BY, null) != appStamp(context)) {
             withContext(Dispatchers.IO) { guest.render(theme) }
@@ -375,6 +426,7 @@ class ThemeStore(
         bg: File?,
     ) {
         current = theme
+        activeColors = theme.colors
         Palette.apply(theme.colors)
         showBackground(bg)
         if (!isLinux()) return
@@ -390,10 +442,19 @@ class ThemeStore(
 
     /** The caller syncs [managed] afterwards. */
     suspend fun renderGuest() {
-        val theme = current ?: return
+        val theme = current
+        if (theme != null) {
+            withContext(Dispatchers.IO) {
+                guest.render(theme)
+                background?.let(guest::linkBackground)
+            }
+            prefs.edit().putString(RENDERED_BY, appStamp(context)).apply()
+            return
+        }
+        val colors = activeColors
+        if (colors.isEmpty()) return
         withContext(Dispatchers.IO) {
-            guest.render(theme)
-            background?.let(guest::linkBackground)
+            guest.renderColors(picked, colors)
         }
         prefs.edit().putString(RENDERED_BY, appStamp(context)).apply()
     }
@@ -411,6 +472,22 @@ class ThemeStore(
     }
 
     suspend fun followStyle() {
+        if (picked == CUSTOM_THEME) {
+            val colors = customColors()
+            current = null
+            activeColors = colors
+            Palette.apply(colors)
+            if (isLinux()) {
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        guest.renderColors(CUSTOM_THEME, colors)
+                        onConfigChanged()
+                        guest.recolorColors(colors)
+                    }.onFailure { Log.e(TAG, "custom theme not written to the guest", it) }
+                }
+            }
+            return
+        }
         rescan()
         if (applyPicked()) return
         val name = picked
