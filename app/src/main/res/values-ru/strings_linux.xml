@@ -274,4 +274,21 @@
     <string name="link_paused">На паузе. Ни одно устройство не подключится к этому, пока вы не возобновите синхронизацию.</string>
     <string name="link_activity">Активность</string>
     <string name="link_activity_none">Пока ничего</string>
+
+    <string name="tab_sys_apps">Программы</string>
+    <string name="linux_apps_search_hint">Поиск программ Linux…</string>
+    <string name="linux_apps_refresh">Обновить список</string>
+    <string name="linux_apps_empty_title">Программ Linux пока нет</string>
+    <string name="linux_apps_no_match">Ничего не найдено</string>
+    <string name="linux_apps_empty_body">Установите графические программы через pacman или AUR — они появятся здесь и будут открываться в окне Wayland.</string>
+
+    <string name="palette_screen_title">Палитры</string>
+    <string name="palette_custom_heading">Своя палитра</string>
+    <string name="palette_custom_title">Ваша расцветка</string>
+    <string name="palette_apply_custom">Применить</string>
+    <string name="palette_base_presets">Фон и поверхности</string>
+    <string name="palette_accent_presets">Акцентный цвет</string>
+    <string name="palette_field_bg">Фон</string>
+    <string name="palette_field_accent">Акцент</string>
+    <string name="palette_bundled_heading">Готовые палитры</string>
 </resources>

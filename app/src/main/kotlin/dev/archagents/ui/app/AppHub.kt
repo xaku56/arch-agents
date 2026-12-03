@@ -140,9 +140,11 @@ import dev.archagents.ui.rememberAskPermission
 import dev.archagents.ui.settings.AgentsListContent
 import dev.archagents.ui.settings.AppearanceAndTerminalSettings
 import dev.archagents.ui.settings.LicensesScreen
+import dev.archagents.ui.settings.LinuxAppsListContent
 import dev.archagents.ui.settings.LinuxProgress
 import dev.archagents.ui.settings.LinuxScreenContent
 import dev.archagents.ui.settings.PackagesListContent
+import dev.archagents.ui.settings.PaletteScreen
 import dev.archagents.ui.settings.PermissionsScreen
 import dev.archagents.ui.settings.PrimaryButton
 import dev.archagents.ui.settings.SetupScreen
@@ -162,6 +164,7 @@ enum class HubTab(
 
 enum class SystemSection(@StringRes val label: Int) {
     Agents(R.string.tab_sys_agents),
+    Apps(R.string.tab_sys_apps),
     Packages(R.string.tab_sys_packages),
     Linux(R.string.tab_sys_linux),
 }
@@ -217,6 +220,7 @@ private fun AppScaffold(
                 tab = HubTab.System
                 when (link.section) {
                     "agents" -> sysSection = SystemSection.Agents
+                    "apps" -> sysSection = SystemSection.Apps
                     "packages" -> sysSection = SystemSection.Packages
                     "linux" -> sysSection = SystemSection.Linux
                 }
@@ -258,7 +262,7 @@ private fun AppScaffold(
             val closeSubpage = { subpage = null }
             CompositionLocalProvider(LocalPanelBack provides closeSubpage) {
                 when (page) {
-                    SettingsPage.Themes -> closeSubpage()
+                    SettingsPage.Themes -> PaletteScreen(runtime, onDismiss = closeSubpage)
                     SettingsPage.Permissions -> PermissionsScreen(runtime, onDismiss = closeSubpage)
                     SettingsPage.Licenses -> LicensesScreen(onDismiss = closeSubpage)
                 }
@@ -880,6 +884,12 @@ private fun SystemTab(
                             onOpen = { agent -> runtime.terminal(agent.command, agent.name, agent) },
                             modifier = Modifier.fillMaxSize(),
                         )
+                    } else {
+                        LinuxScreenContent(runtime, Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp))
+                    }
+                SystemSection.Apps ->
+                    if (ready) {
+                        LinuxAppsListContent(runtime, Modifier.fillMaxSize())
                     } else {
                         LinuxScreenContent(runtime, Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp))
                     }

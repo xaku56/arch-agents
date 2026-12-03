@@ -126,6 +126,38 @@ class ThemeStore(
         style.update { it.with(Style.THEME, theme.name).with(Style.BACKGROUND, null).with(Style.DYNAMIC_COLOR, false) }
     }
 
+    fun customColors(): Map<String, String> =
+        buildCustomThemeColors(
+            bg = style.style[Style.CUSTOM_BG],
+            surface = style.style[Style.CUSTOM_SURFACE],
+            fg = style.style[Style.CUSTOM_FG],
+            accent = style.style[Style.CUSTOM_ACCENT],
+        )
+
+    fun applyCustom(
+        bg: String,
+        surface: String,
+        fg: String,
+        accent: String,
+    ) {
+        val b = normalizePaletteHex(bg, Style.CUSTOM_BG.default)
+        val s = normalizePaletteHex(surface, Style.CUSTOM_SURFACE.default)
+        val f = normalizePaletteHex(fg, Style.CUSTOM_FG.default)
+        val a = normalizePaletteHex(accent, Style.CUSTOM_ACCENT.default)
+        val colors = buildCustomThemeColors(b, s, f, a)
+        Palette.apply(colors)
+        style.update {
+            it
+                .with(Style.CUSTOM_BG, b)
+                .with(Style.CUSTOM_SURFACE, s)
+                .with(Style.CUSTOM_FG, f)
+                .with(Style.CUSTOM_ACCENT, a)
+                .with(Style.THEME, CUSTOM_THEME)
+                .with(Style.BACKGROUND, null)
+                .with(Style.DYNAMIC_COLOR, false)
+        }
+    }
+
     suspend fun applyPicked(): Boolean {
         val theme = themes.firstOrNull { it.name == picked } ?: return false
         val backgrounds = theme.backgrounds()
@@ -141,6 +173,10 @@ class ThemeStore(
     }
 
     fun loadPalette() {
+        if (picked == CUSTOM_THEME) {
+            Palette.apply(customColors())
+            return
+        }
         runCatching { ThemeColors.resolve(ThemeColors.parse(context.assetText("themes/$picked.toml"))) }
             .recoverCatching { checkNotNull(dirs.load(picked)).colors }
             .onSuccess { Palette.apply(it) }
@@ -446,6 +482,7 @@ class ThemeStore(
 
         private const val RENDERED_BY = "rendered_by"
         private const val DEFAULT_THEME = "tokyo-night"
+        const val CUSTOM_THEME = "custom"
 
         val changeListeners = CopyOnWriteArraySet<() -> Unit>()
 

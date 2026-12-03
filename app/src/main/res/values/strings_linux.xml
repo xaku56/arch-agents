@@ -318,4 +318,21 @@
     <string name="link_paused">Paused. No device reaches this one and it follows none until you resume.</string>
     <string name="link_activity">Activity</string>
     <string name="link_activity_none">Nothing yet</string>
+
+    <string name="tab_sys_apps">Apps</string>
+    <string name="linux_apps_search_hint">Search Linux apps…</string>
+    <string name="linux_apps_refresh">Refresh app list</string>
+    <string name="linux_apps_empty_title">No Linux GUI apps yet</string>
+    <string name="linux_apps_no_match">No matching Linux apps</string>
+    <string name="linux_apps_empty_body">Install desktop packages with pacman or AUR and they will appear here ready to launch in a Wayland window.</string>
+
+    <string name="palette_screen_title">Color palettes</string>
+    <string name="palette_custom_heading">Custom palette</string>
+    <string name="palette_custom_title">Your custom colors</string>
+    <string name="palette_apply_custom">Apply</string>
+    <string name="palette_base_presets">Base surface</string>
+    <string name="palette_accent_presets">Accent color</string>
+    <string name="palette_field_bg">Background</string>
+    <string name="palette_field_accent">Accent</string>
+    <string name="palette_bundled_heading">Built-in palettes</string>
 </resources>
