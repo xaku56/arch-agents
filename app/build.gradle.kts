@@ -16,12 +16,12 @@ val prootNdk = rootProject.file("scripts/fetch-proot.sh").readLines().first { it
 val sherpaAar = file("libs/sherpa-onnx.aar")
 
 android {
-    namespace = "dev.omalauncher"
+    namespace = "dev.archagents"
     compileSdk = 37
     ndkVersion = prootNdk
 
     defaultConfig {
-        applicationId = "dev.omalauncher"
+        applicationId = "dev.archagents"
         minSdk = 29
         targetSdk = 37
         versionCode = 51

@@ -148,7 +148,7 @@ jobs:
           esac
           ./gradlew ":app:$task"
           echo "apk=app/build/outputs/apk/foss/$build/app-foss-$build.apk" >> "$GITHUB_OUTPUT"
-          echo "artifact=omalauncher-foss-$build" >> "$GITHUB_OUTPUT"
+          echo "artifact=archagents-foss-$build" >> "$GITHUB_OUTPUT"
 
       - name: Verify APK manifest
         if: inputs.variant == 'preview' || inputs.variant == 'release'
@@ -158,9 +158,9 @@ jobs:
         run: |
           analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
           if [ "$APK_VARIANT" = "preview" ]; then
-            expected_id="dev.omalauncher.preview"
+            expected_id="dev.archagents.preview"
           else
-            expected_id="dev.omalauncher"
+            expected_id="dev.archagents"
           fi
           test "$("$analyzer" manifest application-id "$APK_PATH")" = "$expected_id"
           "$analyzer" manifest print "$APK_PATH" > "$RUNNER_TEMP/apk-manifest.xml"

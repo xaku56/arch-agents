@@ -5,7 +5,7 @@
 #include <string.h>
 #include <ghostty/vt.h>
 
-#define FN(name) Java_dev_omalauncher_terminal_VtNative_##name
+#define FN(name) Java_dev_archagents_terminal_VtNative_##name
 
 typedef struct {
     pthread_mutex_t lock;

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Omalauncher" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.ArchAgents" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">#FF141218</item>
     </style>
 
-    <style name="Theme.Omalauncher.Window" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.ArchAgents.Window" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">#FF1A1B26</item>
     </style>
 
     <!-- Only a dialog shows, over the app that opened it. -->
-    <style name="Theme.Omalauncher.Dialog" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.ArchAgents.Dialog" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsTranslucent">true</item>
     </style>

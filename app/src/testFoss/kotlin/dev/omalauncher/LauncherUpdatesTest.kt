@@ -1,7 +1,7 @@
-package dev.omalauncher
+package dev.archagents
 
-import dev.omalauncher.LauncherUpdates.Companion.compareVersions
-import dev.omalauncher.LauncherUpdates.Companion.newerRelease
+import dev.archagents.LauncherUpdates.Companion.compareVersions
+import dev.archagents.LauncherUpdates.Companion.newerRelease
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

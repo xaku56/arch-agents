@@ -34,7 +34,7 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:theme="@style/Theme.Omalauncher"
+        android:theme="@style/Theme.ArchAgents"
         android:usesCleartextTraffic="true">
 
         <activity
@@ -57,7 +57,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""
-            android:theme="@style/Theme.Omalauncher.Dialog" />
+            android:theme="@style/Theme.ArchAgents.Dialog" />
         <!-- Android's file picker for `omalauncher pick` (PhoneBridge); shows nothing itself. -->
         <activity
             android:name=".PickActivity"
@@ -65,7 +65,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""
-            android:theme="@style/Theme.Omalauncher.Dialog" />
+            android:theme="@style/Theme.ArchAgents.Dialog" />
         <!-- The "Linux" destination in Android's share sheet. Only shows if a Linux environment is installed. -->
         <activity
             android:name=".ShareInActivity"
@@ -73,7 +73,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""
-            android:theme="@style/Theme.Omalauncher.Dialog" />
+            android:theme="@style/Theme.ArchAgents.Dialog" />
 
         <activity-alias
             android:name=".ShareToLinux"
@@ -92,7 +92,7 @@
         <activity
             android:name=".LinuxWindowActivity"
             android:label="@string/activity_linux"
-            android:theme="@style/Theme.Omalauncher.Window"
+            android:theme="@style/Theme.ArchAgents.Window"
             android:autoRemoveFromRecents="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
             android:documentLaunchMode="always"
@@ -270,7 +270,7 @@
             android:launchMode="singleTask"
             android:resizeableActivity="true"
             android:taskAffinity="${applicationId}.files"
-            android:theme="@style/Theme.Omalauncher.Window"
+            android:theme="@style/Theme.ArchAgents.Window"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
@@ -282,7 +282,7 @@
             android:launchMode="singleTask"
             android:resizeableActivity="true"
             android:taskAffinity="${applicationId}.voice"
-            android:theme="@style/Theme.Omalauncher.Window" />
+            android:theme="@style/Theme.ArchAgents.Window" />
 
         <!-- One task per file, named after it; launched with the file in the intent's data. -->
         <activity
@@ -293,7 +293,7 @@
             android:icon="@drawable/editor"
             android:label="@string/editor_title"
             android:resizeableActivity="true"
-            android:theme="@style/Theme.Omalauncher.Window"
+            android:theme="@style/Theme.ArchAgents.Window"
             android:windowSoftInputMode="adjustResize" />
 
         <provider
