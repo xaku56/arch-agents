@@ -67,8 +67,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.thread
@@ -540,6 +542,66 @@ class Runtime(
 
     fun openAgents() {
         context.startActivity(MainActivity.launchIntent(context, tab = "system", section = "agents"))
+    }
+
+    fun voiceStateOrNull(): Pair<VoiceSession.Phase, Agent?>? =
+        if (voiceSession.isInitialized()) voice.phase to voice.agent else null
+
+    fun activeAgentBins(): Set<String> {
+        val bins = LinkedHashSet<String>()
+        terminalWindows.allOpen().mapNotNullTo(bins) { it.agent?.bin }
+        wm.appWindows.mapNotNullTo(bins) { agentOf(it.appId, displayName(it.appId, it.title))?.bin }
+        return bins
+    }
+
+    fun openSessionCount(): Int = terminalWindows.allOpen().size + wm.appWindows.size
+
+    fun singleOpenAgentName(): String? {
+        val openBuiltIn = terminalWindows.allOpen()
+        val openWayland = wm.appWindows
+        if (openBuiltIn.size + openWayland.size != 1) return null
+        openBuiltIn.firstOrNull()?.let { return it.agent?.name ?: it.name }
+        val w = openWayland.firstOrNull() ?: return null
+        val name = displayName(w.appId, w.title)
+        return agentOf(w.appId, name)?.name ?: name
+    }
+
+    private fun bringTaskBySegment(segment: String): Boolean {
+        val task =
+            context.getSystemService(ActivityManager::class.java).appTasks.firstOrNull {
+                runCatching { it.taskInfo?.baseIntent?.data?.lastPathSegment }.getOrNull() == segment
+            } ?: return false
+        return runCatching { task.moveToFront() }.isSuccess
+    }
+
+    fun focusOpenAgent(bin: String): Boolean {
+        terminalWindows.findByAgent(bin)?.let { if (bringTaskBySegment(it.id)) return true }
+        val wayland = wm.appWindows.firstOrNull { agentOf(it.appId, displayName(it.appId, it.title))?.bin == bin }
+        if (wayland != null && bringToFront(wayland)) return true
+        return false
+    }
+
+    fun focusOpenTerminal(): Boolean {
+        terminalWindows.findTerminal()?.let { if (bringTaskBySegment(it.id)) return true }
+        val wayland =
+            wm.appWindows.firstOrNull {
+                it.appId == "foot" || it.appId == "omarchy.terminal" || it.appId == "archagents.terminal"
+            }
+        if (wayland != null && bringToFront(wayland)) return true
+        return false
+    }
+
+    suspend fun ensureLinuxRunning(): Boolean {
+        if (!bootstrap.wanted) return false
+        if (linux) return true
+        start()
+        if (linuxStopped) startLinux()
+        withTimeoutOrNull(25_000L) {
+            snapshotFlow {
+                linux || bootstrap.state.value is LinuxState.Failed || bootstrap.state.value == LinuxState.NotInstalled
+            }.first { it }
+        }
+        return linux
     }
 
     fun openVoice() {

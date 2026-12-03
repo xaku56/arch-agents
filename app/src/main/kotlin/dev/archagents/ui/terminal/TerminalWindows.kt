@@ -3,6 +3,9 @@ package dev.archagents.ui.terminal
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.MainThread
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import dev.archagents.linux.Agent
 import dev.archagents.linux.Proot
 import dev.archagents.terminal.TerminalSession
@@ -35,6 +38,15 @@ class TerminalWindows(
 
     private val open = HashMap<String, Window>()
 
+    var openVersion by mutableIntStateOf(0)
+        private set
+
+    fun allOpen(): List<Window> = open.values.filter { !it.ended }
+
+    fun findByAgent(bin: String): Window? = open.values.firstOrNull { !it.ended && it.agent?.bin == bin }
+
+    fun findTerminal(): Window? = open.values.firstOrNull { !it.ended && it.agent == null }
+
     /** Ids are per process, as WindowManager's handles: a Recents card from before a restart finds no window. */
     private val process = System.currentTimeMillis().toString(36)
     private var next = 0
@@ -44,7 +56,11 @@ class TerminalWindows(
         name: String,
         agent: Agent?,
         ownSize: Double?,
-    ): Window = Window("$process-${next++}", command, name, agent, ownSize).also { open[it.id] = it }
+    ): Window =
+        Window("$process-${next++}", command, name, agent, ownSize).also {
+            open[it.id] = it
+            openVersion++
+        }
 
     operator fun get(id: String?): Window? = open[id]
 
@@ -63,14 +79,14 @@ class TerminalWindows(
 
     /** Hangs its terminal up, as closing foot's window does. */
     fun close(window: Window) {
-        open.remove(window.id)
+        if (open.remove(window.id) != null) openVersion++
         window.session?.close()
     }
 
     private fun end(window: Window) {
         if (window.ended) return
         window.ended = true
-        open.remove(window.id)
+        if (open.remove(window.id) != null) openVersion++
         window.onEnd?.invoke() ?: window.session?.close()
     }
 
