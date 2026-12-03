@@ -9,9 +9,9 @@ class LinuxAppListFilterTest {
     fun filtersAppsCaseInsensitivelyByNameAndId() {
         val apps =
             listOf(
-                LinuxApp("org.mozilla.firefox", "Firefox", "firefox", null, terminal = false),
-                LinuxApp("gimp", "GNU Image Manipulation Program", "gimp", null, terminal = false),
-                LinuxApp("foot", "Terminal", "foot", null, terminal = false),
+                LinuxApp(name = "Firefox", exec = "firefox", terminal = false, id = "org.mozilla.firefox", wmClass = null),
+                LinuxApp(name = "GNU Image Manipulation Program", exec = "gimp", terminal = false, id = "gimp", wmClass = null),
+                LinuxApp(name = "Terminal", exec = "foot", terminal = false, id = "foot", wmClass = null),
             )
         assertEquals(3, filterLinuxApps(apps, "").size)
         assertEquals(listOf("org.mozilla.firefox"), filterLinuxApps(apps, "fire").map { it.id })
