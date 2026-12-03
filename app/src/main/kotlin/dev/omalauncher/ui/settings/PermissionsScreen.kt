@@ -41,7 +41,6 @@ import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.appDetails
 import dev.omalauncher.ui.card
 import dev.omalauncher.ui.rememberAskPermission
-import dev.omalauncher.widgets.runtime.VoipCalls
 
 private class Permission(
     @StringRes val title: Int,
@@ -63,10 +62,7 @@ fun PermissionsScreen(
         tick++
         runtime.location.recheck()
         runtime.calendar.recheck()
-        runtime.widgets.calls.recheck()
-        runtime.widgets.sms.recheck()
-        runtime.widgets.airpods.recheck()
-        runtime.widgets.volume.recheck()
+        runtime.airpods.recheck()
     }
     LifecycleResumeEffect(Unit) {
         changed()
@@ -169,23 +165,6 @@ fun PermissionsScreen(
                         context.hasPermission(Manifest.permission.CALL_PHONE),
                         askCalling,
                         appDetails,
-                    )
-                } else {
-                    null
-                },
-                if (VoipCalls.asked(context)) {
-                    Permission(
-                        R.string.permissions_kept_calls,
-                        stringResource(R.string.permissions_kept_calls_uses),
-                        VoipCalls.recording(context),
-                        turnOn = {
-                            VoipCalls.record(context)
-                            changed()
-                        },
-                        turnOff = {
-                            VoipCalls.stop(context)
-                            changed()
-                        },
                     )
                 } else {
                     null

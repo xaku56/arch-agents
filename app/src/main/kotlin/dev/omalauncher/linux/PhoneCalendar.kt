@@ -1,4 +1,4 @@
-package dev.omalauncher.widgets.runtime
+package dev.omalauncher.linux
 
 import android.Manifest
 import android.content.ContentUris
@@ -15,12 +15,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import dev.omalauncher.system.changeObserver
 import dev.omalauncher.system.registerNotExported
-import dev.omalauncher.widgets.lang.Lst
-import dev.omalauncher.widgets.lang.Num
-import dev.omalauncher.widgets.lang.Obj
-import dev.omalauncher.widgets.lang.Str
-import dev.omalauncher.widgets.lang.Value
-import dev.omalauncher.widgets.lang.bool
+import dev.omalauncher.core.Lst
+import dev.omalauncher.core.Num
+import dev.omalauncher.core.Obj
+import dev.omalauncher.core.Str
+import dev.omalauncher.core.Value
+import dev.omalauncher.core.bool
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose

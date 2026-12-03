@@ -49,7 +49,7 @@ import dev.omalauncher.ui.OverlayPanel
 import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.TonalAction
 import dev.omalauncher.ui.app.AgentAvatar
-import dev.omalauncher.ui.home.SearchField
+import dev.omalauncher.ui.SearchField
 import dev.omalauncher.ui.passesKeys
 import dev.omalauncher.ui.takesPassedKeys
 import kotlinx.coroutines.launch

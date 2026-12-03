@@ -9,16 +9,14 @@ import android.net.Uri
 import android.util.Log
 import android.view.KeyEvent
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.toArgb
 import dev.omalauncher.linux.AGENTS
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.AgentStore
+import dev.omalauncher.linux.AirPods
 import dev.omalauncher.linux.AudioBridge
 import dev.omalauncher.linux.Bootstrap
 import dev.omalauncher.linux.EDIT_COMMAND
@@ -27,12 +25,13 @@ import dev.omalauncher.linux.TERMINAL_COMMAND
 import dev.omalauncher.linux.VOICE_COMMAND
 import dev.omalauncher.linux.Gpu
 import dev.omalauncher.linux.LinuxApp
+import dev.omalauncher.linux.LinuxAppCatalog
 import dev.omalauncher.linux.LinuxDns
 import dev.omalauncher.linux.LinuxState
 import dev.omalauncher.linux.OpenBridge
 import dev.omalauncher.linux.PhoneBridge
-import dev.omalauncher.linux.ComputerLink
-import dev.omalauncher.linux.DeviceSync
+import dev.omalauncher.linux.PhoneCalendar
+import dev.omalauncher.linux.PhoneLocation
 import dev.omalauncher.linux.Pacman
 import dev.omalauncher.linux.Proot
 import dev.omalauncher.linux.SessionBus
@@ -45,43 +44,27 @@ import dev.omalauncher.linux.rootFlags
 import dev.omalauncher.linux.matches
 import dev.omalauncher.linux.run
 import dev.omalauncher.linux.shellQuote
+import dev.omalauncher.storage.LauncherData
+import dev.omalauncher.storage.PhoneFolders
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.StyleStore
 import dev.omalauncher.theme.ThemeStore
-import dev.omalauncher.ui.home.Gestures
 import dev.omalauncher.ui.KeyboardBridge
-import dev.omalauncher.ui.settings.SettingsPage
 import dev.omalauncher.voice.Speaker
 import dev.omalauncher.voice.VoiceSession
-import dev.omalauncher.ui.home.TerminalTiles
 import dev.omalauncher.ui.terminal.TerminalWindows
 import dev.omalauncher.terminal.TerminalLibrary
 import dev.omalauncher.ui.WindowManager
-import dev.omalauncher.ui.bitmapMask
-import dev.omalauncher.ui.Palette
-import dev.omalauncher.ui.decodeImageIcon
-import dev.omalauncher.ui.decodeSvgIcon
 import dev.omalauncher.upgrade.Provisioner
 import dev.omalauncher.wayland.AndroidClipboard
 import dev.omalauncher.wayland.GuestImages
 import dev.omalauncher.wayland.OutputInfo
 import dev.omalauncher.wayland.WaylandServer
 import dev.omalauncher.wayland.XdgToplevel
-import dev.omalauncher.widgets.Shortcut
-import dev.omalauncher.widgets.WidgetEngine
-import dev.omalauncher.widgets.WidgetSpec
-import dev.omalauncher.widgets.app
-import dev.omalauncher.widgets.lang.Program
-import dev.omalauncher.widgets.runtime.Dictation
-import dev.omalauncher.widgets.runtime.PhoneLocation
-import dev.omalauncher.widgets.runtime.PhoneCalendar
-import dev.omalauncher.widgets.runtime.NotificationDots
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -89,13 +72,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.thread
-import dev.omalauncher.apps.AndroidAppCatalog
-import dev.omalauncher.apps.AppUsage
-import dev.omalauncher.apps.androidAppKey
-import dev.omalauncher.apps.androidShortcutKey
-import dev.omalauncher.linux.LinuxAppCatalog
-import dev.omalauncher.storage.LauncherData
-import dev.omalauncher.storage.PhoneFolders
 
 class Runtime(
     private val context: Context,
@@ -105,37 +81,30 @@ class Runtime(
     val server = WaylandServer(proot.waylandSocket.path, wm).also { wm.server = it }
     private val guestImages = GuestImages(context, File(proot.tmpDir, "clipboard"), proot::guestPath)
     val keyboard = KeyboardBridge(wm, guestImages)
-    val terminals = TerminalTiles(this)
     val style = StyleStore(context)
     val terminalFont = TerminalFont(proot, style)
     val launcherFont = LauncherFont(proot, style, context.resources).also { it.restore() }
-    val gestures = Gestures(context, style)
     val linuxApps = LinuxAppCatalog(context, proot)
-    val androidApps = AndroidAppCatalog(context)
-    val usage = AppUsage(context)
     val themes = ThemeStore(context, proot, style, isLinux = { linux }, onConfigChanged = ::syncGuest)
     private val audio = AudioBridge(proot)
     private val sessionBus = SessionBus(proot)
     private val openBridge = OpenBridge(context, proot, onOpenFiles = ::openFiles, onOpenVoice = ::openVoice, onEdit = ::edit)
     val agents = AgentStore(proot, text = { id, arg -> context.getString(id, arg) }, onChanged = ::syncGuest)
     val pacman = Pacman(context, proot)
-    val widgets = WidgetEngine(context, proot, this)
 
-    val dictation = Dictation(context)
+    private val scope =
+        CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e(TAG, "background job failed", e) })
 
     val location = PhoneLocation(context)
 
     val calendar = PhoneCalendar(context)
 
+    val airpods = AirPods(context, scope)
+
     val phoneFolders = PhoneFolders(context)
 
     /** `omalauncher` in the guest; `phone` is its old name. */
-    private val phoneBridge by lazy { PhoneBridge(context, proot, location, calendar, { widgets.airpods }, phoneFolders, { computerLink }, { deviceSync }, scope) }
-
-    /** Computers linked through the Omarchy plugin, over SSH to the guest. */
-    val computerLink: ComputerLink by lazy { ComputerLink(context, proot, widgets, themes, scope, { deviceSync.devices.isNotEmpty() }).also { it.onPauseChanged = { deviceSync.pauseChanged() } } }
-
-    val deviceSync: DeviceSync by lazy { DeviceSync(context, proot, { computerLink.phoneId }, { computerLink.paused }, scope) }
+    private val phoneBridge by lazy { PhoneBridge(context, proot, location, calendar, { airpods }, phoneFolders, scope) }
 
     val speaker = Speaker(context)
 
@@ -148,13 +117,11 @@ class Runtime(
     val updates = SystemUpdates(proot, pacman, agents)
 
     val launcherUpdates = LauncherUpdates(context)
-
-    val announcements = dev.omalauncher.net.Announcements(context)
     val gpu = Gpu(context, proot, pacman)
 
     private val dns = LinuxDns(context, proot.rootfs)
 
-    private val launcherFiles = Provisioner(proot.filesDir, LauncherData.LAUNCHER_MANIFEST, listOf(widgets::managed, style::managed))
+    private val launcherFiles = Provisioner(proot.filesDir, LauncherData.LAUNCHER_MANIFEST, listOf(style::managed))
 
     private val provisioner: Provisioner =
         Provisioner(
@@ -166,19 +133,13 @@ class Runtime(
                 { bundledIcons(context, proot.home) },
                 openBridge::managed,
                 { phoneBridge.managed() },
-                { computerLink.managed() },
-                { deviceSync.managed() },
                 proot::managed,
                 pacman::managed,
                 agents::managed,
                 themes::managed,
-                widgets::guestManaged,
             ),
         )
     val bootstrap = Bootstrap(context, proot, agents, pacman, provisioner)
-
-    private val scope =
-        CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e(TAG, "background job failed", e) })
 
     val terminalWindows = TerminalWindows(proot, scope)
     private var started = false
@@ -340,11 +301,8 @@ class Runtime(
             scope.launch {
                 before?.join()
                 linux = false
-                widgets.linuxChanged(false)
                 audio.stop()
                 sessionBus.stop()
-                computerLink.linuxChanged(false)
-                deviceSync.linuxChanged(false)
                 withContext(Dispatchers.IO) { proot.stop() }
                 setService(false)
             }
@@ -368,11 +326,8 @@ class Runtime(
             scope.launch {
                 linux = false
                 launcherFont.forget()
-                widgets.linuxChanged(false)
                 audio.stop()
                 sessionBus.stop()
-                computerLink.linuxChanged(false)
-                deviceSync.linuxChanged(false)
                 withContext(Dispatchers.IO) { proot.killAll() }
                 bootstrap.remove()
                 withContext(Dispatchers.IO) {
@@ -434,9 +389,6 @@ class Runtime(
             synchronized(server) { server.input.setKeymap(proot.keymap.path) }
             agents.load()
         }
-        widgets.linuxChanged(true)
-        computerLink.linuxChanged(true)
-        deviceSync.linuxChanged(true)
         refreshApps()
         withContext(Dispatchers.IO) { updates.load() }
         scope.launch {
@@ -501,78 +453,11 @@ class Runtime(
         if (screens == 0) proot.procShim.setActive(false)
     }
 
-    val appsListed get() = androidApps.listed && linuxApps.listed && widgets.loaded
+    val appsListed get() = linuxApps.listed
 
     suspend fun refreshApps() {
         if (linux) linuxApps.refresh()
     }
-
-    fun shortcutIcon(
-        shortcut: Shortcut,
-        mono: Boolean,
-    ): ImageBitmap? {
-        androidKeyOf(shortcut)?.let { return if (mono) androidApps.masks[it] else androidApps.icons[it] }
-        shortcut.owl?.let { file -> return widgets.specs.app(file)?.let { owlIcon(it, mono) } }
-        val id = shortcut.linux?.id ?: return null
-        return if (mono) linuxApps.masks[id] else linuxApps.icons[id]
-    }
-
-    private val owlIcons = mutableStateMapOf<Pair<String, Int>, Pair<ImageBitmap, ImageBitmap>>()
-
-    private val owlIconsAsked = ConcurrentHashMap.newKeySet<Pair<String, Int>>()
-
-    fun owlIcon(
-        spec: WidgetSpec,
-        mono: Boolean,
-    ): ImageBitmap? {
-        val program = spec.program ?: return null
-        val key = program.iconKey ?: return null
-        val accent = Palette.accent.toArgb()
-        val drawn =
-            owlIcons[key to accent] ?: run {
-                if (owlIconsAsked.add(key to accent)) {
-                    scope.launch {
-                        val icon = withContext(Dispatchers.Default) { drawOwlIcon(program, accent) } ?: return@launch
-                        owlIcons[key to accent] = icon
-                        owlIcons.keys.removeAll { it.first == key && it.second != accent }
-                        owlIconsAsked.removeAll { it.first == key && it.second != accent }
-                    }
-                }
-                owlIcons.entries.firstOrNull { it.key.first == key }?.value
-            }
-        return if (mono) drawn?.second else drawn?.first
-    }
-
-    suspend fun drawOwlIcons(specs: List<WidgetSpec>) {
-        val accent = Palette.accent.toArgb()
-        val programs = specs.mapNotNull { it.program }.filter { p -> p.iconKey.let { it != null && owlIconsAsked.add(it to accent) } }
-        val drawn = withContext(Dispatchers.Default) { programs.map { p -> async { p.iconKey!! to drawOwlIcon(p, accent) } }.awaitAll() }
-        for ((key, icon) in drawn) if (icon != null) owlIcons[key to accent] = icon
-    }
-
-    private fun drawOwlIcon(
-        program: Program,
-        accent: Int,
-    ): Pair<ImageBitmap, ImageBitmap>? {
-        val size = (52 * context.resources.displayMetrics.density).toInt()
-        val image = program.iconImage
-        val bmp = if (image != null) decodeImageIcon(image, size) else decodeSvgIcon(program.icon!!, size, accent)
-        return bmp?.let { it.asImageBitmap() to bitmapMask(it).asImageBitmap() }
-    }
-
-    fun shortcutLabel(shortcut: Shortcut) =
-        androidKeyOf(shortcut)?.let { androidApps.labels[it] }
-            ?: shortcut.owl?.let { widgets.specs.app(it)?.name }
-            ?: shortcut.label
-
-    fun hasDot(shortcut: Shortcut) =
-        shortcut.component?.let { NotificationDots.has(it.packageName, shortcut.profile) }
-            ?: shortcut.androidShortcut?.let { NotificationDots.has(it.packageName, shortcut.profile, it.id) }
-            ?: false
-
-    private fun androidKeyOf(shortcut: Shortcut) =
-        shortcut.component?.let { androidApps.pinned(it, shortcut.profile)?.key ?: androidAppKey(it, shortcut.profile) }
-            ?: shortcut.androidShortcut?.let { androidShortcutKey(it, shortcut.profile) }
 
     private val launchedNames = ConcurrentHashMap<String, String>()
 
@@ -582,7 +467,6 @@ class Runtime(
         when {
             appId == "foot" -> true
             launchedNames.containsKey(appId) -> !terminalFont.hasOwnSize(appId)
-            appId.startsWith(TerminalTiles.APP_ID_PREFIX) -> !terminals.hasOwnFont(appId)
             else -> false
         }
 
@@ -592,7 +476,7 @@ class Runtime(
         agent: Agent? = null,
     ) {
         if (!linux) {
-            openSettings(SettingsPage.Linux)
+            openLinuxSetup()
             return
         }
         if (builtInTerminal) {
@@ -610,13 +494,6 @@ class Runtime(
     }
 
     private val builtInTerminal get() = style.style[Style.TERMINAL_BUILT_IN] && TerminalLibrary.available
-
-    fun open(shortcut: Shortcut) {
-        shortcut.linux?.let { pinned -> launch(linuxApps.apps.firstOrNull { it.id == pinned.id } ?: pinned) }
-        shortcut.component?.let { c -> androidApps.pinned(c, shortcut.profile)?.let(androidApps::open) ?: androidApps.open(c, shortcut.profile) }
-        shortcut.androidShortcut?.let { androidApps.open(it, shortcut.profile) }
-        shortcut.owl?.let(::openOwlApp)
-    }
 
     fun launch(app: LinuxApp) {
         if (app.exec == FILES_COMMAND) return openFiles()
@@ -657,23 +534,12 @@ class Runtime(
 
     fun iconNamed(name: String): ImageBitmap? = linuxApps.apps.firstOrNull { it.name == name }?.let { linuxApps.icons[it.id] }
 
-    fun openSettings(
-        page: SettingsPage = SettingsPage.Settings,
-        homePage: Int? = null,
-    ) {
-        InstantActivity.startInstantly(context, SettingsActivity.intent(context, page, homePage))
-    }
-
-    fun openOwlApp(name: String) {
-        if (widgets.isApp(name)) InstantActivity.startInstantly(context, OwlAppActivity.intent(context, name))
+    fun openLinuxSetup() {
+        context.startActivity(MainActivity.launchIntent(context, tab = "system", section = "linux"))
     }
 
     fun openVoice() {
         InstantActivity.startInstantly(context, Intent(context, VoiceActivity::class.java))
-    }
-
-    fun editByVoice(spec: WidgetSpec) {
-        InstantActivity.startInstantly(context, VoiceActivity.edit(context, spec.file.name))
     }
 
     fun openFiles(path: String? = null) {
@@ -701,7 +567,7 @@ class Runtime(
         onExit: () -> Unit,
     ) {
         if (!linux) {
-            openSettings(SettingsPage.Linux)
+            openLinuxSetup()
             onExit()
             return
         }

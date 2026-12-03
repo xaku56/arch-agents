@@ -15,7 +15,6 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import dev.omalauncher.widgets.render.frost
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -442,7 +441,7 @@ val ReadingWidth = 640.dp
 
 @Composable
 fun Modifier.tile(focused: Boolean = false): Modifier =
-    frost(if (LauncherStyle.style[Style.TILE_FROST]) Style.TILE_FROST_DP else 0.0) { 16f * LauncherStyle.cornerScale }.frame(
+    frame(
         if (focused) LauncherStyle.focusWidth else LauncherStyle.borderWidth,
         if (focused) LauncherStyle.focusBorder else LauncherStyle.tileBorder,
         Palette.glass,

@@ -9,8 +9,7 @@ import dev.omalauncher.storage.PhoneFolders
 import dev.omalauncher.PickActivity
 import dev.omalauncher.R
 import dev.omalauncher.ui.files.mimeOf
-import dev.omalauncher.widgets.lang.Str
-import dev.omalauncher.widgets.runtime.battery
+import dev.omalauncher.core.Str
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Intent
@@ -21,18 +20,14 @@ import dev.omalauncher.system.postLinuxNotification
 import dev.omalauncher.upgrade.Managed
 import dev.omalauncher.upgrade.Policy
 import dev.omalauncher.upgrade.writeAtomically
-import dev.omalauncher.widgets.lang.Bool
-import dev.omalauncher.widgets.lang.Json
-import dev.omalauncher.widgets.lang.Lst
-import dev.omalauncher.widgets.lang.Null
-import dev.omalauncher.widgets.lang.Num
-import dev.omalauncher.widgets.lang.Obj
-import dev.omalauncher.widgets.lang.Value
-import dev.omalauncher.widgets.lang.bool
-import dev.omalauncher.widgets.runtime.Aap
-import dev.omalauncher.widgets.runtime.AirPods
-import dev.omalauncher.widgets.runtime.PhoneCalendar
-import dev.omalauncher.widgets.runtime.PhoneLocation
+import dev.omalauncher.core.Bool
+import dev.omalauncher.core.Json
+import dev.omalauncher.core.Lst
+import dev.omalauncher.core.Null
+import dev.omalauncher.core.Num
+import dev.omalauncher.core.Obj
+import dev.omalauncher.core.Value
+import dev.omalauncher.core.bool
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -60,8 +55,6 @@ class PhoneBridge(
     private val calendar: PhoneCalendar,
     private val airpods: () -> AirPods,
     private val folders: PhoneFolders,
-    private val link: () -> ComputerLink,
-    private val deviceSync: () -> DeviceSync,
     private val scope: CoroutineScope,
 ) {
     private val inbox = File(proot.runtimeDir, "phone")
@@ -115,8 +108,6 @@ class PhoneBridge(
                     "get" -> withContext(Dispatchers.IO) { get(args.drop(1)) }
                     "put" -> withContext(Dispatchers.IO) { put(args.drop(1)) }
                     "pick" -> pick(args.getOrNull(1)?.takeIf { it.isNotEmpty() } ?: Proot.GUEST_DOWNLOADS)
-                    "link" -> link().handle(args.drop(1), deviceSync())
-                    "devices" -> link().devices(args.drop(1), deviceSync())
                     else -> Answer.Usage("unknown command '${args[0]}'")
                 }
             } catch (e: Exception) {
@@ -309,7 +300,7 @@ class PhoneBridge(
         const val COMMAND = "omalauncher"
         const val OLD_COMMAND = "phone"
         const val SCRIPT = "$COMMAND.sh"
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "version")
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "version")
         const val NO_NOTIFICATIONS = "the launcher may not post notifications; turn them on in its settings (permissions), or the \"agents and scripts\" ones in Android's"
         const val NOT_ALLOWED = "the launcher isn't allowed the %s; a widget that shows it asks, or Android's settings for the app"
         const val LOCATION_MS = 10_000L

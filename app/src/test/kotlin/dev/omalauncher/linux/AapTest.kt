@@ -1,13 +1,13 @@
-package dev.omalauncher.widgets.runtime
+package dev.omalauncher.linux
 
-import dev.omalauncher.widgets.lang.FALSE
-import dev.omalauncher.widgets.lang.Lst
-import dev.omalauncher.widgets.lang.Null
-import dev.omalauncher.widgets.lang.Num
-import dev.omalauncher.widgets.lang.Obj
-import dev.omalauncher.widgets.lang.Str
-import dev.omalauncher.widgets.lang.TRUE
-import dev.omalauncher.widgets.lang.Value
+import dev.omalauncher.core.FALSE
+import dev.omalauncher.core.Lst
+import dev.omalauncher.core.Null
+import dev.omalauncher.core.Num
+import dev.omalauncher.core.Obj
+import dev.omalauncher.core.Str
+import dev.omalauncher.core.TRUE
+import dev.omalauncher.core.Value
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

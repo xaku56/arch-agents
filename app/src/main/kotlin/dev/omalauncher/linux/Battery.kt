@@ -1,16 +1,16 @@
-package dev.omalauncher.widgets.runtime
+package dev.omalauncher.linux
 
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
-import dev.omalauncher.widgets.lang.Null
-import dev.omalauncher.widgets.lang.Num
-import dev.omalauncher.widgets.lang.Obj
-import dev.omalauncher.widgets.lang.Str
-import dev.omalauncher.widgets.lang.Value
-import dev.omalauncher.widgets.lang.bool
+import dev.omalauncher.core.Null
+import dev.omalauncher.core.Num
+import dev.omalauncher.core.Obj
+import dev.omalauncher.core.Str
+import dev.omalauncher.core.Value
+import dev.omalauncher.core.bool
 
 /** Android hides the battery from the guest (/sys/class/power_supply). */
 fun battery(context: Context): Value {

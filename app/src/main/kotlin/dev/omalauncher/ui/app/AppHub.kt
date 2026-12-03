@@ -109,6 +109,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import dev.omalauncher.HubDeepLink
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.JobState
@@ -129,27 +130,23 @@ import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.TonalAction
 import dev.omalauncher.ui.card
-import dev.omalauncher.ui.home.AboveAnchor
-import dev.omalauncher.ui.home.AgentsMenu
-import dev.omalauncher.ui.home.AnnouncementDialog
-import dev.omalauncher.ui.home.MicButton
-import dev.omalauncher.ui.home.PromptBarHeight
-import dev.omalauncher.ui.home.rememberOpensVoice
+import dev.omalauncher.ui.AboveAnchor
+import dev.omalauncher.ui.AgentsMenu
+import dev.omalauncher.ui.MicButton
+import dev.omalauncher.ui.PromptBarHeight
+import dev.omalauncher.ui.rememberOpensVoice
 import dev.omalauncher.ui.keysRoot
 import dev.omalauncher.ui.rememberAskPermission
 import dev.omalauncher.ui.settings.AgentsListContent
 import dev.omalauncher.ui.settings.AppearanceAndTerminalSettings
 import dev.omalauncher.ui.settings.LicensesScreen
-import dev.omalauncher.ui.settings.LinkedComputersScreen
 import dev.omalauncher.ui.settings.LinuxProgress
 import dev.omalauncher.ui.settings.LinuxScreenContent
 import dev.omalauncher.ui.settings.PackagesListContent
 import dev.omalauncher.ui.settings.PermissionsScreen
 import dev.omalauncher.ui.settings.PrimaryButton
-import dev.omalauncher.ui.settings.SettingsPage
 import dev.omalauncher.ui.settings.SetupScreen
 import dev.omalauncher.ui.settings.SetupUpdates
-import dev.omalauncher.ui.settings.ThemeCatalogScreen
 import dev.omalauncher.ui.settings.UpdatesBox
 import dev.omalauncher.voice.Speech
 import kotlinx.coroutines.flow.collectLatest
@@ -169,8 +166,18 @@ enum class SystemSection(@StringRes val label: Int) {
     Linux(R.string.tab_sys_linux),
 }
 
+enum class SettingsPage {
+    Themes,
+    Permissions,
+    Licenses,
+}
+
 @Composable
-fun AppHubRoot(runtime: Runtime) {
+fun AppHubRoot(
+    runtime: Runtime,
+    deepLink: HubDeepLink? = null,
+    onConsumeDeepLink: () -> Unit = {},
+) {
     Box(
         Modifier
             .fillMaxSize()
@@ -180,19 +187,44 @@ fun AppHubRoot(runtime: Runtime) {
         if (!runtime.launcherReady) {
             SetupScreen(runtime)
         } else {
-            AppScaffold(runtime)
+            AppScaffold(runtime, deepLink, onConsumeDeepLink)
         }
     }
 }
 
 @Composable
-private fun AppScaffold(runtime: Runtime) {
+private fun AppScaffold(
+    runtime: Runtime,
+    deepLink: HubDeepLink?,
+    onConsumeDeepLink: () -> Unit,
+) {
     var tab by rememberSaveable { mutableStateOf(HubTab.Home) }
     var sysSection by rememberSaveable { mutableStateOf(SystemSection.Agents) }
     var subpage by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
 
-    LaunchedEffect(Unit) { runtime.announcements.check() }
-    AnnouncementDialog(runtime)
+    LaunchedEffect(deepLink) {
+        val link = deepLink ?: return@LaunchedEffect
+        subpage =
+            when (link.subpage) {
+                "themes" -> SettingsPage.Themes
+                "permissions" -> SettingsPage.Permissions
+                "licenses" -> SettingsPage.Licenses
+                else -> null
+            }
+        when (link.tab) {
+            "home" -> tab = HubTab.Home
+            "system" -> {
+                tab = HubTab.System
+                when (link.section) {
+                    "agents" -> sysSection = SystemSection.Agents
+                    "packages" -> sysSection = SystemSection.Packages
+                    "linux" -> sysSection = SystemSection.Linux
+                }
+            }
+            "settings" -> tab = HubTab.Settings
+        }
+        onConsumeDeepLink()
+    }
 
     fun openSystem(section: SystemSection) {
         subpage = null
@@ -226,11 +258,9 @@ private fun AppScaffold(runtime: Runtime) {
             val closeSubpage = { subpage = null }
             CompositionLocalProvider(LocalPanelBack provides closeSubpage) {
                 when (page) {
-                    SettingsPage.Themes -> ThemeCatalogScreen(runtime.themes, onDismiss = closeSubpage)
+                    SettingsPage.Themes -> closeSubpage()
                     SettingsPage.Permissions -> PermissionsScreen(runtime, onDismiss = closeSubpage)
-                    SettingsPage.Computers -> LinkedComputersScreen(runtime, onDismiss = closeSubpage, onLinux = { openSystem(SystemSection.Linux) })
                     SettingsPage.Licenses -> LicensesScreen(onDismiss = closeSubpage)
-                    else -> Unit
                 }
             }
         } else {
@@ -915,7 +945,7 @@ private fun SettingsTab(
             style = MaterialTheme.typography.titleSmall,
         )
         val extraNetwork = if (localNetworkMissing) 1 else 0
-        val total = 5 + extraNetwork
+        val total = 4 + extraNetwork
         var rowIndex = 0
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             val languageChevronAngle by animateFloatAsState(
@@ -968,13 +998,6 @@ private fun SettingsTab(
             SettingsRowCard(
                 index = rowIndex++,
                 count = total,
-                title = stringResource(R.string.link_computers_title),
-                subtitle = linkedComputersSubtitle(runtime),
-                onClick = { onOpenSubpage(SettingsPage.Computers) },
-            )
-            SettingsRowCard(
-                index = rowIndex++,
-                count = total,
                 title = stringResource(R.string.settings_android),
                 subtitle = stringResource(R.string.settings_android_subtitle),
                 onClick = { context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
@@ -1007,15 +1030,5 @@ private fun SettingsRowCard(
             }
             Icon(Icons.ChevronRight, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-    }
-}
-
-@Composable
-private fun linkedComputersSubtitle(runtime: Runtime): String {
-    val count = runtime.deviceSync.devices.size
-    return if (count == 0) {
-        stringResource(R.string.link_computers_none)
-    } else {
-        androidx.compose.ui.res.pluralStringResource(R.plurals.link_computers_count, count, count)
     }
 }

@@ -2,7 +2,7 @@ package dev.omalauncher.linux
 
 import androidx.annotation.StringRes
 import dev.omalauncher.R
-import dev.omalauncher.widgets.lang.shQuote
+import dev.omalauncher.core.shQuote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

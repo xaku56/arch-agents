@@ -14,7 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.omalauncher.R
 import dev.omalauncher.net.openHttp
-import dev.omalauncher.widgets.lang.hex
+import dev.omalauncher.core.hex
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException

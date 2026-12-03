@@ -2,7 +2,7 @@ package dev.omalauncher.upgrade
 
 import android.content.Context
 import android.util.Log
-import dev.omalauncher.widgets.lang.sha256Hex
+import dev.omalauncher.core.sha256Hex
 import org.json.JSONObject
 import java.io.File
 

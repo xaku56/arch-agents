@@ -181,8 +181,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import dev.omalauncher.ui.TonalAction
 import dev.omalauncher.ui.card
-import dev.omalauncher.ui.home.MicIcon
-import dev.omalauncher.ui.home.VoiceIcon
+import dev.omalauncher.ui.MicIcon
+import dev.omalauncher.ui.VoiceIcon
 import dev.omalauncher.ui.settings.SettingsPage
 
 @OptIn(ExperimentalFoundationApi::class)

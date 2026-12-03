@@ -9,6 +9,9 @@ import android.util.Log
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.lifecycleScope
 import dev.omalauncher.system.AppLanguage
@@ -31,6 +34,7 @@ import kotlinx.coroutines.withContext
 class MainActivity : ComponentActivity() {
     private val runtime get() = (application as App).runtime
     private val imagePicker = ImagePicker(this) { runtime }
+    private var deepLink by mutableStateOf<HubDeepLink?>(null)
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
@@ -46,17 +50,28 @@ class MainActivity : ComponentActivity() {
         }
         applySystemBars(this, Palette.isLight)
         runtime.start()
+        applyDeepLink(intent)
         setContent {
             LauncherMaterialTheme {
                 KeyIndicated {
                     LauncherDirection {
-                        AppHubRoot(runtime)
+                        AppHubRoot(runtime, deepLink = deepLink, onConsumeDeepLink = { deepLink = null })
                     }
                 }
                 SystemBarsEffect(this@MainActivity)
             }
         }
         handleDebugExec(intent)
+    }
+
+    private fun applyDeepLink(intent: Intent) {
+        val tab = intent.getStringExtra(EXTRA_TAB) ?: return
+        deepLink =
+            HubDeepLink(
+                tab = tab,
+                section = intent.getStringExtra(EXTRA_SECTION),
+                subpage = intent.getStringExtra(EXTRA_SUBPAGE),
+            )
     }
 
     /** Debug builds: `--es exec foot`, or `--es theme kanagawa` (scripts/collage-captures.sh). */
@@ -97,6 +112,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        applyDeepLink(intent)
         handleDebugExec(intent)
     }
 
@@ -104,7 +120,6 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) keyPressed(window.decorView)
-        if (event.keyCode != KeyEvent.KEYCODE_BACK && runtime.terminals.active != null && runtime.keyboard.handle(event)) return true
         if (movesFocus(event.keyCode) && event.action == KeyEvent.ACTION_DOWN) {
             if (keysStartAgain(window.decorView)) return true
         }
@@ -126,4 +141,29 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         runtime.screenStopped()
     }
+
+    companion object {
+        const val EXTRA_TAB = "tab"
+        const val EXTRA_SECTION = "section"
+        const val EXTRA_SUBPAGE = "subpage"
+
+        fun launchIntent(
+            context: Context,
+            tab: String? = null,
+            section: String? = null,
+            subpage: String? = null,
+        ): Intent =
+            Intent(context, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                tab?.let { putExtra(EXTRA_TAB, it) }
+                section?.let { putExtra(EXTRA_SECTION, it) }
+                subpage?.let { putExtra(EXTRA_SUBPAGE, it) }
+            }
+    }
 }
+
+data class HubDeepLink(
+    val tab: String,
+    val section: String? = null,
+    val subpage: String? = null,
+)

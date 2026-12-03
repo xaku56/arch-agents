@@ -24,7 +24,7 @@ import androidx.core.view.WindowInsetsCompat
 import dev.omalauncher.theme.Style
 import dev.omalauncher.wayland.GuestImages
 import dev.omalauncher.wayland.Keys
-import dev.omalauncher.widgets.lang.KeyNames
+import dev.omalauncher.core.KeyNames
 import kotlin.concurrent.thread
 
 enum class Latch { Off, Once, Locked }

@@ -1,6 +1,6 @@
 package dev.omalauncher.net
 
-import dev.omalauncher.widgets.lang.Pins
+import dev.omalauncher.core.Pins
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL

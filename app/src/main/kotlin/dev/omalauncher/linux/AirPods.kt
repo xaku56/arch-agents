@@ -1,4 +1,4 @@
-package dev.omalauncher.widgets.runtime
+package dev.omalauncher.linux
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -14,10 +14,10 @@ import android.content.IntentFilter
 import android.os.Build
 import android.os.ParcelUuid
 import android.util.Log
-import dev.omalauncher.widgets.lang.Bool
-import dev.omalauncher.widgets.lang.Null
-import dev.omalauncher.widgets.lang.Value
-import dev.omalauncher.widgets.lang.num
+import dev.omalauncher.core.Bool
+import dev.omalauncher.core.Null
+import dev.omalauncher.core.Value
+import dev.omalauncher.core.num
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope

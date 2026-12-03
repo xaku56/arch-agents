@@ -9,7 +9,7 @@ import androidx.annotation.StringRes
 import dev.omalauncher.R
 import dev.omalauncher.system.CountingInputStream
 import dev.omalauncher.storage.LauncherData
-import dev.omalauncher.widgets.lang.hex
+import dev.omalauncher.core.hex
 import dev.omalauncher.net.openHttp
 import dev.omalauncher.upgrade.Provisioner
 import dev.omalauncher.upgrade.StepJournal
