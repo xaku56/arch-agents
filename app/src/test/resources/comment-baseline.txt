@@ -87,7 +87,7 @@
 5 app/src/main/kotlin/dev/archagents/ui/settings/LicensesScreen.kt
 1 app/src/main/kotlin/dev/archagents/ui/settings/LinuxScreen.kt
 2 app/src/main/kotlin/dev/archagents/ui/settings/PermissionsScreen.kt
-3 app/src/main/kotlin/dev/archagents/ui/settings/SettingsScreen.kt
+2 app/src/main/kotlin/dev/archagents/ui/settings/SettingsScreen.kt
 3 app/src/main/kotlin/dev/archagents/ui/settings/Setup.kt
 14 app/src/main/kotlin/dev/archagents/ui/terminal/BoxDrawing.kt
 3 app/src/main/kotlin/dev/archagents/ui/terminal/GlyphAtlas.kt
