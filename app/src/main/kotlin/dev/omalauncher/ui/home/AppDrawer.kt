@@ -24,8 +24,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -383,9 +386,17 @@ internal fun SearchField(
                 .background(colors.surfaceContainerHigh)
                 .padding(horizontal = 18.dp, vertical = 14.dp),
         decorationBox = { inner ->
-            Box {
-                if (query.isEmpty()) Text(placeholder, color = colors.onSurfaceVariant, style = style, maxLines = 1)
-                inner()
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Search, contentDescription = null, modifier = Modifier.size(20.dp), tint = colors.onSurfaceVariant)
+                Box(Modifier.weight(1f)) {
+                    if (query.isEmpty()) Text(placeholder, color = colors.onSurfaceVariant, style = style, maxLines = 1)
+                    inner()
+                }
+                if (query.isNotEmpty()) {
+                    Box(Modifier.clip(CircleShape).clickable { onChange("") }.padding(2.dp)) {
+                        Icon(Icons.Close, contentDescription = null, modifier = Modifier.size(18.dp), tint = colors.onSurfaceVariant)
+                    }
+                }
             }
         },
     )

@@ -2,6 +2,7 @@ package dev.omalauncher.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -13,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -205,9 +207,17 @@ fun PanelSearchField(
             .background(colors.surfaceContainerHigh)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         decorationBox = { inner ->
-            Box {
-                if (value.isEmpty()) Text(hint, color = colors.onSurfaceVariant, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                inner()
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Search, contentDescription = null, modifier = Modifier.size(20.dp), tint = colors.onSurfaceVariant)
+                Box(Modifier.weight(1f)) {
+                    if (value.isEmpty()) Text(hint, color = colors.onSurfaceVariant, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    inner()
+                }
+                if (value.isNotEmpty()) {
+                    Box(Modifier.clip(CircleShape).clickable { onValueChange("") }.padding(2.dp)) {
+                        Icon(Icons.Close, contentDescription = null, modifier = Modifier.size(18.dp), tint = colors.onSurfaceVariant)
+                    }
+                }
             }
         },
     )
@@ -279,12 +289,93 @@ fun Modifier.card(
     padding: Dp = 16.dp,
     onClick: (() -> Unit)? = null,
 ): Modifier {
-    val shape = if (LauncherStyle.cornerScale > 0f) RoundedCornerShape(20.dp) else LauncherStyle.shape(12.dp)
+    val shape = if (LauncherStyle.cornerScale > 0f) RoundedCornerShape(22.dp) else LauncherStyle.shape(12.dp)
     return fillMaxWidth()
         .clip(shape)
         .background(MaterialTheme.colorScheme.surfaceContainerLow, shape)
         .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
         .padding(padding)
+}
+
+fun groupedItemShape(
+    index: Int,
+    count: Int,
+    outer: Dp = 22.dp,
+    inner: Dp = 4.dp,
+): RoundedCornerShape =
+    when {
+        count <= 1 -> RoundedCornerShape(outer)
+        index == 0 -> RoundedCornerShape(topStart = outer, topEnd = outer, bottomStart = inner, bottomEnd = inner)
+        index == count - 1 -> RoundedCornerShape(topStart = inner, topEnd = inner, bottomStart = outer, bottomEnd = outer)
+        else -> RoundedCornerShape(inner)
+    }
+
+@Composable
+fun GroupedCard(
+    index: Int,
+    count: Int,
+    modifier: Modifier = Modifier,
+    padding: Dp = 16.dp,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = groupedItemShape(index, count)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(containerColor, shape)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(padding),
+        content = content,
+    )
+}
+
+@Composable
+fun ExpressiveSegmentedRow(
+    options: List<String>,
+    selected: Int,
+    modifier: Modifier = Modifier,
+    onSelect: (Int) -> Unit,
+) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        options.forEachIndexed { index, option ->
+            val active = index == selected
+            val bg by animateColorAsState(
+                if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                label = "segBg",
+            )
+            val fg by animateColorAsState(
+                if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                label = "segFg",
+            )
+            Box(
+                Modifier
+                    .weight(1f)
+                    .clip(CircleShape)
+                    .background(bg)
+                    .clickable(role = Role.Tab) { onSelect(index) }
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    option,
+                    color = fg,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
 }
 
 /**

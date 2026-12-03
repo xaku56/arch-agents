@@ -20,7 +20,7 @@
 1 app/src/main/kotlin/dev/omalauncher/LinuxService.kt
 6 app/src/main/kotlin/dev/omalauncher/LinuxWindowActivity.kt
 4 app/src/main/kotlin/dev/omalauncher/LogText.kt
-4 app/src/main/kotlin/dev/omalauncher/MainActivity.kt
+3 app/src/main/kotlin/dev/omalauncher/MainActivity.kt
 1 app/src/main/kotlin/dev/omalauncher/PinShortcutActivity.kt
 9 app/src/main/kotlin/dev/omalauncher/Runtime.kt
 3 app/src/main/kotlin/dev/omalauncher/ShareInActivity.kt

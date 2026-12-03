@@ -2,12 +2,16 @@ package dev.omalauncher.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,28 +26,37 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import dev.omalauncher.Runtime
 import dev.omalauncher.R
+import dev.omalauncher.Runtime
 import dev.omalauncher.linux.JobState
 import dev.omalauncher.linux.Package
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import dev.omalauncher.ui.BracketAction
+import dev.omalauncher.ui.GroupedCard
 import dev.omalauncher.ui.JobLog
 import dev.omalauncher.ui.OverlayPanel
 import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.TonalAction
-import dev.omalauncher.ui.card
 import dev.omalauncher.ui.home.SearchField
 import dev.omalauncher.ui.passesKeys
 import dev.omalauncher.ui.takesPassedKeys
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun PackagesScreen(
     runtime: Runtime,
     onDismiss: () -> Unit,
+) {
+    OverlayPanel(stringResource(R.string.packages_title), onDismiss, contentWidth = ReadingWidth) {
+        PackagesListContent(runtime)
+    }
+}
+
+@Composable
+internal fun PackagesListContent(
+    runtime: Runtime,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(bottom = 16.dp),
 ) {
     val pacman = runtime.pacman
     val scope = rememberCoroutineScope()
@@ -60,7 +73,7 @@ fun PackagesScreen(
         scope.launch { if (block()) runtime.refreshApps() }
     }
 
-    OverlayPanel(stringResource(R.string.packages_title), onDismiss, contentWidth = ReadingWidth) {
+    Column(modifier) {
         SearchField(query, onChange = { query = it }, onGo = {}, placeholder = stringResource(R.string.packages_search))
         Text(
             stringResource(R.string.packages_intro),
@@ -77,11 +90,16 @@ fun PackagesScreen(
                 else -> pluralStringResource(R.plurals.packages_results, list.size, list.size)
             }
         Text(status, Modifier.padding(bottom = 8.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            contentPadding = contentPadding,
+        ) {
             // pacman lists a package in two repos (one the user added) twice.
-            items(list, key = { "${it.repo}/${it.name}" }) { pkg ->
+            itemsIndexed(list, key = { _, it -> "${it.repo}/${it.name}" }) { index, pkg ->
                 PackageRow(
                     pkg = pkg,
+                    index = index,
+                    count = list.size,
                     core = pkg.name in pacman.core,
                     state = pacman.states[pkg.name] ?: JobState.Idle,
                     onInstall = { act { pacman.install(pkg) } },
@@ -95,15 +113,15 @@ fun PackagesScreen(
 @Composable
 private fun PackageRow(
     pkg: Package,
+    index: Int,
+    count: Int,
     core: Boolean,
     state: JobState,
     onInstall: () -> Unit,
     onRemove: () -> Unit,
 ) {
     var confirming by remember(pkg.name, pkg.installed) { mutableStateOf(false) }
-    Column(
-        Modifier.card(14.dp),
-    ) {
+    GroupedCard(index = index, count = count, padding = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -123,7 +141,18 @@ private fun PackageRow(
             val confirm = remember { FocusRequester() }
             when {
                 state is JobState.Working -> Text(stringResource(R.string.linux_job_working, stringResource(state.action)), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
-                pkg.installed && core -> Text(stringResource(R.string.packages_required), Modifier.padding(horizontal = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                pkg.installed && core ->
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    ) {
+                        Text(
+                            stringResource(R.string.packages_required),
+                            Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
                 pkg.installed && confirming -> TonalAction(
                     stringResource(R.string.packages_confirm),
                     Modifier.focusRequester(confirm).passesKeys(),

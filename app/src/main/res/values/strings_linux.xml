@@ -3,13 +3,13 @@
      screen (packages_), the licenses screen (licenses_), and the share activity (ShareInActivity). -->
 <resources>
     <!-- The phases of a fresh install, as the setup screen lists them. -->
-    <string name="linux_stage_download">download arch linux</string>
-    <string name="linux_stage_extract">unpack the system</string>
-    <string name="linux_stage_configure">configure pacman</string>
-    <string name="linux_stage_packages">install omarchy\'s apps</string>
-    <string name="linux_stage_agents">install coding agents</string>
+    <string name="linux_stage_download">Download Arch Linux</string>
+    <string name="linux_stage_extract">Unpack the system</string>
+    <string name="linux_stage_configure">Configure pacman</string>
+    <string name="linux_stage_packages">Install Omarchy apps</string>
+    <string name="linux_stage_agents">Install coding agents</string>
     <!-- The last phase when coding agents were picked. %1$s: their names, comma-separated (Claude Code, Codex). -->
-    <string name="linux_stage_agents_named">install %1$s</string>
+    <string name="linux_stage_agents_named">Install %1$s</string>
 
     <!-- What setup is doing right now, under its phase on the setup screen. Settings shows these lowercased while an
          update of an installed system runs them ("updating the system: installing packages…"). -->
@@ -101,84 +101,87 @@
     <string name="linux_agent_commandcode">Coding agent from commandcode.ai</string>
 
     <!-- The first-run screen. -->
+    <string name="setup_title">Arch Linux ARM &amp; Coding Agents</string>
+    <string name="setup_subtitle">Full Arch Linux ARM without root, built-in terminal, and CLI coding agents — works alongside your phone launcher.</string>
+    <string name="setup_skip">Skip for now</string>
     <string name="linux_welcome_title">omarchy on your home screen</string>
     <string name="linux_welcome_body">Omarchy\'s themes and wallpapers, your Android apps, and home-screen widgets. Arch Linux adds terminal apps and coding agents, now or later in settings.</string>
     <!-- A section heading, shown in capitals. -->
-    <string name="linux_welcome_linux">linux</string>
-    <string name="linux_welcome_choice">also set up Arch Linux</string>
-    <string name="linux_welcome_choice_detail">terminal apps, agents, pacman · ~1 GB download, 3 GB space</string>
-    <string name="linux_welcome_start">start</string>
-    <string name="linux_welcome_start_linux">start and set up linux</string>
+    <string name="linux_welcome_linux">Linux</string>
+    <string name="linux_welcome_choice">Also set up Arch Linux</string>
+    <string name="linux_welcome_choice_detail">Terminal apps, agents, pacman · ~1 GB download, 3 GB space</string>
+    <string name="linux_welcome_start">Start</string>
+    <string name="linux_welcome_start_linux">Start and set up Linux</string>
     <string name="linux_welcome_start_hint">Downloads the theme\'s wallpaper now and Omarchy\'s other themes (about 70 MB) in the background.</string>
-    <string name="linux_welcome_start_linux_hint">Linux downloads about 1 GB, so Wi-Fi is best, and takes 3 GB of space. It installs in the background in 10 to 20 minutes; the home screen is ready right away.</string>
-    <!-- %1$s: the theme's name, lowercased. -->
-    <string name="linux_welcome_getting">getting %1$s</string>
-    <string name="linux_welcome_theme_failed">the theme didn\'t download</string>
-    <string name="linux_welcome_wallpaper">download its wallpaper</string>
-    <string name="linux_welcome_skip">continue without wallpapers</string>
-    <string name="linux_welcome_skip_hint">The theme\'s colors apply anyway. The launcher tries again later, or download them in settings › style.</string>
+    <string name="linux_welcome_start_linux_hint">Linux downloads about 1 GB (Wi-Fi is best) and takes 3 GB of space. It installs in the background in 10 to 20 minutes.</string>
+    <!-- %1$s: the theme's name. -->
+    <string name="linux_welcome_getting">Getting %1$s</string>
+    <string name="linux_welcome_theme_failed">Theme download failed</string>
+    <string name="linux_welcome_wallpaper">Download its wallpaper</string>
+    <string name="linux_welcome_skip">Continue without wallpapers</string>
+    <string name="linux_welcome_skip_hint">The theme\'s colors apply anyway. You can download wallpapers later in Settings.</string>
 
-    <!-- A section heading, shown in capitals. -->
-    <string name="linux_agents_label">coding agents</string>
-    <string name="linux_agents_hint">Pick any to install with Linux. You can add or remove them later in settings.</string>
-    <!-- A section heading over the theme swatches, shown in capitals. -->
-    <string name="linux_theme_label">theme</string>
+    <!-- A section heading. -->
+    <string name="linux_agents_label">Preinstalled coding agents</string>
+    <string name="linux_agents_hint">Pick any to install with Arch Linux. You can add or remove agents anytime.</string>
+    <!-- A section heading over the theme swatches. -->
+    <string name="linux_theme_label">Theme</string>
     <!-- The last tile of the theme swatches; opens the community themes. -->
-    <string name="linux_more_themes">more themes ›</string>
+    <string name="linux_more_themes">More themes ›</string>
 
     <!-- The install's checklist (setup and settings › linux). -->
-    <string name="linux_progress_title">setting up linux</string>
-    <string name="linux_progress_stopped">setup stopped</string>
-    <string name="linux_try_again">try again</string>
-    <string name="linux_cancel_install">cancel install</string>
-    <string name="linux_progress_background">You can close this and use the launcher; setup keeps going in the background.</string>
-    <!-- A heading over setup's command output, shown in capitals. -->
-    <string name="linux_output">output</string>
-    <string name="linux_output_less">less</string>
-    <string name="linux_output_more">more</string>
+    <string name="linux_progress_title">Setting up Arch Linux</string>
+    <string name="linux_progress_stopped">Setup stopped</string>
+    <string name="linux_try_again">Try again</string>
+    <string name="linux_cancel_install">Cancel install</string>
+    <string name="linux_progress_background">Setup runs in the background; you can switch tabs or use the phone while it finishes.</string>
+    <!-- A heading over setup's command output. -->
+    <string name="linux_output">Output</string>
+    <string name="linux_output_less">Less</string>
+    <string name="linux_output_more">More</string>
 
     <!-- Settings › linux. -->
-    <string name="linux_title">linux</string>
-    <string name="linux_removing">removing linux…</string>
-    <string name="linux_offer_title">arch linux, optional</string>
-    <string name="linux_offer_body">Linux apps, terminal widgets, coding agents, pacman and Files. About 1 GB to download and 3 GB of space; installs in the background.</string>
-    <string name="linux_install">install linux</string>
+    <string name="linux_title">Arch Linux</string>
+    <string name="linux_removing">Removing Linux…</string>
+    <string name="linux_offer_title">Install Arch Linux ARM</string>
+    <string name="linux_offer_body">Terminal apps, coding agents, pacman, AUR, and Linux Files. About 1 GB to download and 3 GB of space; installs in the background.</string>
+    <string name="linux_install">Install Arch Linux</string>
     <plurals name="linux_install_with_agents">
-        <item quantity="one">install linux and %d agent</item>
-        <item quantity="other">install linux and %d agents</item>
+        <item quantity="one">Install Arch Linux &amp; %d agent</item>
+        <item quantity="other">Install Arch Linux &amp; %d agents</item>
     </plurals>
-    <string name="linux_arch">arch linux</string>
+    <string name="linux_arch">Arch Linux ARM</string>
     <!-- %1$s: the size on disk, like 2.1 GB, or "measuring…". -->
-    <string name="linux_installed_size">installed · %1$s</string>
-    <string name="linux_measuring">measuring…</string>
-    <string name="linux_remove">remove linux</string>
-    <string name="linux_remove_ask">remove linux?</string>
-    <string name="linux_remove_body">Deletes Linux apps, coding agents, packages and everything in /root, like Downloads. Themes, wallpapers, widgets and your home screen stay.</string>
-    <string name="linux_remove_confirm">remove</string>
-    <string name="linux_cancel">cancel</string>
-    <string name="linux_gpu_title">gpu acceleration</string>
+    <string name="linux_installed_size">Installed · %1$s</string>
+    <string name="linux_measuring">Measuring…</string>
+    <string name="linux_remove">Remove Linux</string>
+    <string name="linux_remove_ask">Remove Linux?</string>
+    <string name="linux_remove_body">Deletes Linux apps, coding agents, packages and everything in /root, like Downloads. App settings stay.</string>
+    <string name="linux_remove_confirm">Remove</string>
+    <string name="linux_cancel">Cancel</string>
+    <string name="linux_gpu_title">GPU acceleration</string>
     <!-- %1$s: the GPU's name, like Mali-G715 MC7. -->
-    <string name="linux_gpu_on">on · %1$s · for apps opened from now on</string>
-    <string name="linux_gpu_off_failed">off: the GPU failed its check after a system update</string>
-    <string name="linux_gpu_waiting">on · waiting for its check</string>
-    <string name="linux_gpu_failed">the GPU failed its check; apps stay in software</string>
+    <string name="linux_gpu_on">On · %1$s · for apps opened from now on</string>
+    <string name="linux_gpu_off_failed">Off: the GPU failed its check after a system update</string>
+    <string name="linux_gpu_waiting">On · waiting for its check</string>
+    <string name="linux_gpu_failed">The GPU failed its check; apps stay in software</string>
     <!-- %1$s: the driver family, Mali or Adreno. -->
-    <string name="linux_gpu_offer">experimental · %1$s · faster OpenGL and Vulkan apps and games; terminal apps don\'t change</string>
-    <string name="linux_retry">retry</string>
-    <string name="linux_gpu_turn_off">turn off</string>
-    <string name="linux_gpu_turn_on">turn on</string>
-    <string name="linux_cpu_pinning_title">fast system calls</string>
-    <string name="linux_cpu_pinning_on">on · keeps Linux on one fast CPU core · for programs started from now on</string>
-    <string name="linux_cpu_pinning_off">off · for programs started from now on</string>
-    <string name="linux_session_title">session</string>
-    <string name="linux_session_running">running · Linux apps, terminals and agents work</string>
-    <string name="linux_session_starting">starting…</string>
-    <string name="linux_session_stopped">stopped · nothing runs and nothing is deleted · stays stopped after a restart</string>
-    <string name="linux_stop">stop</string>
-    <string name="linux_start">start</string>
-    <string name="linux_stop_ask">stop linux?</string>
-    <string name="linux_stop_body">Closes Linux apps, terminals and coding agents, and ends whatever they were doing. Nothing is deleted. Widgets and apps that need Linux wait until you start it here again.</string>
-    <string name="linux_stop_confirm">stop</string>
+    <string name="linux_gpu_offer">Experimental · %1$s · faster OpenGL and Vulkan apps; terminal apps don\'t change</string>
+    <string name="linux_retry">Retry</string>
+    <string name="linux_gpu_turn_off">Turn off</string>
+    <string name="linux_gpu_turn_on">Turn on</string>
+    <string name="linux_cpu_pinning_title">Fast system calls</string>
+    <string name="linux_cpu_pinning_on">On · keeps Linux on one fast CPU core · for programs started from now on</string>
+    <string name="linux_cpu_pinning_off">Off · for programs started from now on</string>
+    <string name="linux_session_title">Session</string>
+    <string name="linux_session_running">Running · terminals and coding agents are ready</string>
+    <string name="linux_session_starting">Starting…</string>
+    <string name="linux_session_stopped">Stopped · nothing runs and nothing is deleted · stays stopped after a restart</string>
+    <string name="linux_stop">Stop</string>
+    <string name="linux_start">Start</string>
+    <string name="linux_stop_ask">Stop Linux?</string>
+    <string name="linux_stop_body">Closes terminals and coding agents, and ends whatever they were doing. Nothing is deleted until you start Linux again.</string>
+    <string name="linux_stop_confirm">Stop</string>
 
     <!-- The ongoing notification while Linux runs. -->
     <string name="linux_notification_channel">Linux session</string>
@@ -199,25 +202,52 @@
     <string name="share_in_no_linux">linux isn\'t set up yet</string>
 
     <!-- Settings › packages. -->
-    <string name="packages_title">packages</string>
-    <string name="packages_search">search packages</string>
+    <string name="packages_title">Packages</string>
+    <string name="packages_search">Search packages</string>
     <string name="packages_intro">Arch Linux ARM packages via pacman, and the AUR via yay. Installing also updates the system, so it can take a while. AUR packages are user-submitted and built on the device: check their PKGBUILD on aur.archlinux.org first.</string>
-    <string name="packages_loading">loading…</string>
-    <string name="packages_searching">searching…</string>
+    <string name="packages_loading">Loading…</string>
+    <string name="packages_searching">Searching…</string>
     <!-- %1$d: how many packages are installed. -->
-    <string name="packages_installed">installed (%1$d)</string>
-    <string name="packages_none">no packages match</string>
+    <string name="packages_installed">Installed (%1$d)</string>
+    <string name="packages_none">No packages match</string>
     <!-- Search results. English keeps "1 results" as the app always showed it. -->
     <plurals name="packages_results">
         <item quantity="one">%d results</item>
         <item quantity="other">%d results</item>
     </plurals>
     <!-- In place of remove, for packages the launcher needs. -->
-    <string name="packages_required">required</string>
+    <string name="packages_required">Required</string>
     <!-- A second tap to remove a package. -->
-    <string name="packages_confirm">confirm</string>
-    <string name="packages_remove">remove</string>
-    <string name="packages_install">install</string>
+    <string name="packages_confirm">Confirm</string>
+    <string name="packages_remove">Remove</string>
+    <string name="packages_install">Install</string>
+
+    <string name="tab_home">Terminal</string>
+    <string name="tab_system">System</string>
+    <string name="tab_settings">Settings</string>
+    <string name="tab_sys_agents">Agents</string>
+    <string name="tab_sys_packages">Packages</string>
+    <string name="tab_sys_linux">Arch Linux</string>
+    <string name="hub_not_installed_title">Install Arch Linux ARM</string>
+    <string name="hub_not_installed_body">Download Arch Linux ARM without root to run the terminal, CLI coding agents, pacman, and AUR.</string>
+    <string name="hub_not_installed_cta">Choose agents and install</string>
+    <string name="hub_stopped_title">Arch Linux is stopped</string>
+    <string name="hub_open_terminal">Open terminal</string>
+    <string name="hub_updates_available">%1$d updates available</string>
+    <string name="hub_my_agents">Coding agents</string>
+    <string name="hub_manage_agents">+ Manage</string>
+    <string name="hub_no_agents_title">No coding agents installed yet</string>
+    <string name="hub_no_agents_body">Install Claude Code, Codex, Antigravity, OpenCode, or others to launch them in one tap.</string>
+    <string name="hub_choose_agents">Browse agents</string>
+    <string name="hub_status_stopped">Stopped</string>
+    <string name="hub_status_running">Running</string>
+    <string name="hub_status_starting">Starting…</string>
+    <string name="hub_status_installing">Installing…</string>
+    <string name="hub_status_installing_pct">Installing %1$d%%</string>
+    <string name="hub_status_failed">Failed</string>
+    <string name="hub_status_removing">Removing…</string>
+    <string name="hub_status_not_installed">Not installed</string>
+    <string name="hub_prompt_no_agent">Ask an agent…</string>
 
     <!-- Settings › licenses. -->
     <string name="licenses_title">licenses</string>

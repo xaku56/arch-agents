@@ -80,8 +80,10 @@ import dev.omalauncher.ui.LauncherStyle
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.TextSize
+import dev.omalauncher.ui.app.AgentAvatar
 import dev.omalauncher.ui.bleed
 import dev.omalauncher.ui.focusFromKey
+import dev.omalauncher.ui.groupedItemShape
 import dev.omalauncher.ui.hexColor
 import dev.omalauncher.ui.holdsKeys
 import dev.omalauncher.ui.passesKeys
@@ -90,7 +92,6 @@ import dev.omalauncher.ui.takesPassedKeys
 @Composable
 internal fun SetupScreen(runtime: Runtime) {
     val themes = runtime.themes
-    var linux by rememberSaveable { mutableStateOf(false) }
     var dynamic by rememberSaveable { mutableStateOf(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && runtime.style.style[Style.DYNAMIC_COLOR]) }
     // Claude Code first, like Omarchy's default agent.
     var picked by rememberSaveable { mutableStateOf(listOf(AGENTS.first().bin)) }
@@ -113,11 +114,11 @@ internal fun SetupScreen(runtime: Runtime) {
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
-                Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = Gutter, vertical = 32.dp),
+                Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = Gutter, vertical = 24.dp),
             ) {
                 Wordmark()
                 if (started) {
-                    ThemeDownloadProgress(themes.choices.firstOrNull { it.name == themes.picked }?.title?.lowercase() ?: themes.picked, error, onRetry = ::fetchTheme, onSkip = runtime::finishWelcome)
+                    ThemeDownloadProgress(themes.choices.firstOrNull { it.name == themes.picked }?.title ?: themes.picked, error, onRetry = ::fetchTheme, onSkip = runtime::finishWelcome)
                 } else {
                     Welcome(
                         themes = themes,
@@ -132,25 +133,26 @@ internal fun SetupScreen(runtime: Runtime) {
                             runtime.style.update { it.with(Style.DYNAMIC_COLOR, false) }
                             themes.pick(theme)
                         },
-                        linux = linux,
-                        onToggleLinux = { linux = !linux },
                         picked = picked,
                     ) { bin -> picked = if (bin in picked) picked - bin else picked + bin }
                 }
             }
         }
         if (!started) {
-            Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(start = Gutter, end = Gutter, top = 12.dp, bottom = 16.dp)) {
+            Column(
+                Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(start = Gutter, end = Gutter, top = 8.dp, bottom = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 Appear(3) {
-                    StartButton(linux, dynamic) {
-                        if (linux) install(picked)
+                    StartButton(picked.size, onStart = {
+                        install(picked)
                         if (dynamic) {
                             runtime.finishWelcome()
                         } else {
                             started = true
                             fetchTheme()
                         }
-                    }
+                    }, onSkip = runtime::finishWelcome)
                 }
             }
         }
@@ -159,13 +161,18 @@ internal fun SetupScreen(runtime: Runtime) {
 
 @Composable
 private fun Wordmark() {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (name in listOf("red", "yellow", "green", "cyan", "blue", "magenta")) {
-            Box(Modifier.size(width = 22.dp, height = 8.dp).clip(CircleShape).background(Palette.named(name) ?: MaterialTheme.colorScheme.primary))
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(
+            Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Terminal, contentDescription = null, modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
         }
+        Text(stringResource(R.string.app_name), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall)
     }
-    Spacer(Modifier.height(18.dp))
-    Text("◆ omalauncher", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
 }
 
 @Composable
@@ -175,24 +182,26 @@ private fun Welcome(
     dynamic: Boolean,
     onPickDynamic: () -> Unit,
     onPickTheme: (BundledTheme) -> Unit,
-    linux: Boolean,
-    onToggleLinux: () -> Unit,
     picked: List<String>,
     onToggle: (String) -> Unit,
 ) {
     Appear(0) {
         Column {
-            Spacer(Modifier.height(10.dp))
-            Text(stringResource(R.string.linux_welcome_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(14.dp))
+            Text(stringResource(R.string.setup_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall)
+            Spacer(Modifier.height(6.dp))
             Text(
-                stringResource(R.string.linux_welcome_body),
+                stringResource(R.string.setup_subtitle),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
     }
-    Spacer(Modifier.height(28.dp))
+    Spacer(Modifier.height(20.dp))
+    Appear(1) {
+        AgentPicker(picked, onToggle)
+    }
+    Spacer(Modifier.height(24.dp))
     var first by remember { mutableStateOf(true) }
     LaunchedEffect(themes.picked, dynamic) {
         if (dynamic) return@LaunchedEffect
@@ -200,7 +209,7 @@ private fun Welcome(
         first = false
         themes.prefetch(themes.picked)
     }
-    Appear(1) {
+    Appear(2) {
         ThemeStrip(
             themes = themes,
             onPick = onPickTheme,
@@ -209,18 +218,6 @@ private fun Welcome(
             dynamicSelected = dynamic,
             onPickDynamic = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) onPickDynamic else null,
         )
-    }
-    Spacer(Modifier.height(28.dp))
-    Appear(2) {
-        Column {
-            Label(stringResource(R.string.linux_welcome_linux))
-            Spacer(Modifier.height(12.dp))
-            Choice(stringResource(R.string.linux_welcome_choice), stringResource(R.string.linux_welcome_choice_detail), linux, onToggleLinux)
-            if (linux) {
-                Spacer(Modifier.height(24.dp))
-                AgentPicker(picked, onToggle)
-            }
-        }
     }
 }
 
@@ -233,32 +230,47 @@ internal fun AgentPicker(
         Label(stringResource(R.string.linux_agents_label))
         Text(
             stringResource(R.string.linux_agents_hint),
-            Modifier.padding(top = 4.dp, bottom = 14.dp),
+            Modifier.padding(top = 4.dp, bottom = 12.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (agent in AGENTS) Choice(agent.name, stringResource(agent.description), agent.bin in picked) { onToggle(agent.bin) }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            AGENTS.forEachIndexed { index, agent ->
+                Choice(
+                    title = agent.name,
+                    description = stringResource(agent.description),
+                    on = agent.bin in picked,
+                    shape = groupedItemShape(index, AGENTS.size),
+                    leading = { AgentAvatar(agent, 36.dp) },
+                    onToggle = { onToggle(agent.bin) },
+                )
+            }
         }
     }
 }
 
 @Composable
 private fun StartButton(
-    linux: Boolean,
-    dynamic: Boolean,
+    agentCount: Int,
     onStart: () -> Unit,
+    onSkip: () -> Unit,
 ) {
-    Column {
-        PrimaryButton(stringResource(if (linux) R.string.linux_welcome_start_linux else R.string.linux_welcome_start), Modifier.passesKeys(), onStart)
-        if (!dynamic || linux) {
-            Text(
-                stringResource(if (linux) R.string.linux_welcome_start_linux_hint else R.string.linux_welcome_start_hint),
-                Modifier.padding(top = 10.dp).fillMaxWidth(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        val label =
+            if (agentCount == 0) {
+                stringResource(R.string.linux_install)
+            } else {
+                pluralStringResource(R.plurals.linux_install_with_agents, agentCount, agentCount)
+            }
+        PrimaryButton(label, Modifier.passesKeys(), onStart)
+        Text(
+            stringResource(R.string.linux_welcome_start_linux_hint),
+            Modifier.padding(top = 8.dp).fillMaxWidth(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Spacer(Modifier.height(4.dp))
+        BracketAction(stringResource(R.string.setup_skip), MaterialTheme.colorScheme.primary, onClick = onSkip)
     }
 }
 
@@ -301,6 +313,8 @@ private fun Choice(
     title: String,
     description: String,
     on: Boolean,
+    shape: RoundedCornerShape = RoundedCornerShape(20.dp),
+    leading: (@Composable () -> Unit)? = null,
     onToggle: () -> Unit,
 ) {
     val container by animateColorAsState(
@@ -312,13 +326,17 @@ private fun Choice(
     Surface(
         onClick = onToggle,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = shape,
         color = container,
     ) {
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (leading != null) {
+                leading()
+                Spacer(Modifier.width(12.dp))
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, color = contentColor, style = MaterialTheme.typography.titleMedium)
                 Text(description, color = subColor, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -361,39 +379,45 @@ internal fun LinuxProgress(
         color = if (failed != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
         style = MaterialTheme.typography.titleLarge,
     )
-    Spacer(Modifier.height(24.dp))
+    Spacer(Modifier.height(16.dp))
     val stages = Stage.entries.filter { it != Stage.Agents || agents.isNotEmpty() }
-    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        for (stage in stages) {
-            val status =
-                when {
-                    stage.ordinal < current.ordinal -> StageStatus.Done
-                    stage != current -> StageStatus.Pending
-                    failed != null -> StageStatus.Failed
-                    else -> StageStatus.Running
-                }
-            StageRow(
-                label = if (stage == Stage.Agents) stringResource(R.string.linux_stage_agents_named, agents.joinToString { it.name }) else stringResource(stage.label),
-                status = status,
-                detail = working?.takeIf { stage == current }?.step ?: failed?.takeIf { stage == current }?.message,
-                progress = working?.takeIf { stage == current }?.progress,
-            )
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            for (stage in stages) {
+                val status =
+                    when {
+                        stage.ordinal < current.ordinal -> StageStatus.Done
+                        stage != current -> StageStatus.Pending
+                        failed != null -> StageStatus.Failed
+                        else -> StageStatus.Running
+                    }
+                StageRow(
+                    label = if (stage == Stage.Agents) stringResource(R.string.linux_stage_agents_named, agents.joinToString { it.name }) else stringResource(stage.label),
+                    status = status,
+                    detail = working?.takeIf { stage == current }?.step ?: failed?.takeIf { stage == current }?.message,
+                    progress = working?.takeIf { stage == current }?.progress,
+                )
+            }
         }
     }
-    Spacer(Modifier.height(24.dp))
+    Spacer(Modifier.height(16.dp))
     if (failed != null) {
         PrimaryButton(stringResource(R.string.linux_try_again), Modifier.takesPassedKeys().passesKeys(), onRetry)
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
     }
     if (onCancel != null) {
         BracketAction(stringResource(R.string.linux_cancel_install), MaterialTheme.colorScheme.error, Modifier.takesPassedKeys().passesKeys(), onCancel)
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
     }
     LogTail(log, expandedByDefault = failed != null)
     if (failed == null) {
         Text(
             stringResource(R.string.linux_progress_background),
-            Modifier.padding(top = 16.dp),
+            Modifier.padding(top = 12.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
@@ -410,14 +434,15 @@ private fun StageRow(
     progress: Float?,
 ) {
     Row(verticalAlignment = Alignment.Top) {
-        Box(Modifier.width(32.dp).padding(top = 2.dp), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
             when (status) {
                 StageStatus.Done -> Icon(Icons.Check, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.tertiary)
-                StageStatus.Running -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                StageStatus.Running -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.5.dp)
                 StageStatus.Failed -> Icon(Icons.Close, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
-                StageStatus.Pending -> Box(Modifier.padding(start = 6.dp).size(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outlineVariant))
+                StageStatus.Pending -> Box(Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outlineVariant))
             }
         }
+        Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 label,

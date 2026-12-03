@@ -394,7 +394,7 @@ internal fun PromptBar(
 private const val HOLD_MILLIS = 250L
 
 @Composable
-private fun MicButton(
+internal fun MicButton(
     listening: Boolean,
     voice: Boolean,
     onTap: () -> Unit,
@@ -532,7 +532,7 @@ private fun AgentName(
 }
 
 @Composable
-private fun AgentsMenu(
+internal fun AgentsMenu(
     runtime: Runtime,
     onDismiss: () -> Unit,
     onManage: () -> Unit,
@@ -562,7 +562,7 @@ private fun AgentsMenu(
     }
 }
 
-private class AboveAnchor(
+internal class AboveAnchor(
     private val gap: Int,
 ) : PopupPositionProvider {
     override fun calculatePosition(

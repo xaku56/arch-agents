@@ -103,4 +103,30 @@ object Icons {
     val Check by lazy { icon("check", "M9,16.17L4.83,12l-1.42,1.41L9,19 21,7l-1.41,-1.41z") }
     val Minus by lazy { icon("minus", "M19,13H5v-2h14v2z") }
     val Send by lazy { icon("send", "M2.01,21L23,12 2.01,3 2,10l15,2 -15,2z") }
+    val Terminal by lazy {
+        icon(
+            "terminal",
+            "M20,4H4c-1.1,0 -2,0.9 -2,2v12c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V6c0,-1.1 -0.9,-2 -2,-2z" +
+                "M20,18H4V8h16v10zM18,17h-6v-2h6v2zM7.5,17l-1.41,-1.41L8.67,13l-2.59,-2.59L7.5,9l4,4l-4,4z",
+        )
+    }
+    val Agent by lazy {
+        icon(
+            "agent",
+            "M19,9l1.25,-2.75L23,5l-2.75,-1.25L19,1l-1.25,2.75L15,5l2.75,1.25L19,9z" +
+                "M11.5,9.5L9,4L6.5,9.5L1,12l5.5,2.5L9,20l2.5,-5.5L17,12L11.5,9.5z" +
+                "M19,15l-1.25,2.75L15,19l2.75,1.25L19,23l1.25,-2.75L23,19l-2.75,-1.25L19,15z",
+        )
+    }
+    val Layers by lazy {
+        icon(
+            "layers",
+            "M11.99,18.54l-7.37,-5.73L3,14.07l9,7 9,-7 -1.63,-1.27 -7.38,5.74z" +
+                "M12,16l7.36,-5.73L21,9l-9,-7 -9,7 1.63,1.27L12,16z",
+        )
+    }
+    val Delete by lazy { icon("delete", "M6,19c0,1.1 0.9,2 2,2h8c1.1,0 2,-0.9 2,-2V7H6v12zM19,4h-3.5l-1,-1h-5l-1,1H5v2h14V4z") }
+    val Play by lazy { icon("play", "M8,5v14l11,-7z") }
+    val Stop by lazy { icon("stop", "M6,6h12v12H6z") }
+    val Download by lazy { icon("download", "M5,20h14v-2H5V20zM19,9h-4V3H9v6H5l7,7L19,9z") }
 }

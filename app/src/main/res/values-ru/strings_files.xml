@@ -81,12 +81,12 @@
     <string name="editor_recent_empty">Здесь появятся файлы, которые вы редактируете.</string>
     <string name="editor_new_file_hint">путь в Linux</string>
 
-    <string name="prompt_listening">слушаю…</string>
-    <string name="prompt_hint_apps">открыть приложение…</string>
-    <string name="prompt_hint_ask">открыть или спросить %1$s…</string>
-    <string name="prompt_enter_ask">⏎ спросить</string>
-    <string name="prompt_agent">агент</string>
-    <string name="prompt_manage_agents">"  управление агентами…"</string>
+    <string name="prompt_listening">Слушаю…</string>
+    <string name="prompt_hint_apps">Открыть приложение…</string>
+    <string name="prompt_hint_ask">Спросить %1$s…</string>
+    <string name="prompt_enter_ask">⏎ Спросить</string>
+    <string name="prompt_agent">Агент</string>
+    <string name="prompt_manage_agents">"  Управление агентами…"</string>
 
     <string name="prompt_speech_no_recognizer">на этом телефоне нет распознавания речи</string>
     <string name="prompt_speech_refused">распознавание речи на этом телефоне закрыто для других приложений</string>

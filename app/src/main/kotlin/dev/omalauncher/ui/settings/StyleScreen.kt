@@ -116,7 +116,9 @@ import dev.omalauncher.ui.ChoicePopup
 import dev.omalauncher.ui.ConfirmDialog
 import dev.omalauncher.ui.Corners
 import dev.omalauncher.ui.EdgeGap
+import dev.omalauncher.ui.ExpressiveSegmentedRow
 import dev.omalauncher.ui.Glyph
+import dev.omalauncher.ui.GroupedCard
 import dev.omalauncher.ui.HomeGap
 import dev.omalauncher.ui.Icons
 import dev.omalauncher.ui.LauncherStyle
@@ -133,6 +135,7 @@ import dev.omalauncher.ui.bleed
 import dev.omalauncher.ui.card
 import dev.omalauncher.ui.decodeSampled
 import dev.omalauncher.ui.frame
+import dev.omalauncher.ui.groupedItemShape
 import dev.omalauncher.ui.hexColor
 import dev.omalauncher.ui.home.IconBadge
 import dev.omalauncher.ui.home.TileLabel
@@ -390,9 +393,110 @@ private fun DynamicWallpaperNote() {
 }
 
 @Composable
+internal fun AppearanceAndTerminalSettings(
+    runtime: Runtime,
+    onBrowse: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val store = runtime.themes
+    val style = runtime.style
+    val scope = rememberCoroutineScope()
+    RescanThemes(store)
+    var installOpen by remember { mutableStateOf(false) }
+    var removing by remember { mutableStateOf<OmarchyTheme?>(null) }
+    val linux by runtime.bootstrap.state.collectAsState()
+    val installed = linux == LinuxState.Installed
+
+    Column(modifier) {
+        Heading(R.string.settings_appearance_heading)
+        val hasDynamic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val appearanceCount = (if (hasDynamic) 1 else 0) + 1 + (if (installed) 1 else 0)
+        var appearanceIndex = 0
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (hasDynamic) {
+                val enabled = style.style[Style.DYNAMIC_COLOR]
+                GroupedCard(
+                    index = appearanceIndex++,
+                    count = appearanceCount,
+                    onClick = { style.update { it.with(Style.DYNAMIC_COLOR, !enabled) } },
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(stringResource(R.string.style_dynamic_color), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.style_dynamic_color_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        }
+                        Switch(checked = enabled, onCheckedChange = { on -> style.update { it.with(Style.DYNAMIC_COLOR, on) } })
+                    }
+                }
+            }
+            GroupedCard(
+                index = appearanceIndex++,
+                count = appearanceCount,
+                padding = 16.dp,
+            ) {
+                ThemeSection(
+                    store,
+                    style,
+                    bleedWidth = 16.dp,
+                    onBrowse = onBrowse,
+                    onInstall = {
+                        store.clearInstallError()
+                        installOpen = true
+                    },
+                    onRemove = { removing = it },
+                )
+            }
+            if (installed) {
+                LaunchedEffect(Unit) { runtime.terminalFont.refreshFamilies() }
+                val fonts = listOf(Style.SYSTEM_FONT) + runtime.terminalFont.families
+                val systemFont = stringResource(R.string.style_system_font)
+                GroupedCard(index = appearanceIndex, count = appearanceCount) {
+                    FontOption(
+                        families = fonts,
+                        selected = style.style[Style.FONT],
+                        label = { if (it == Style.SYSTEM_FONT) systemFont else it },
+                        title = stringResource(R.string.style_ui_font),
+                    ) { family ->
+                        style.update { it.with(Style.FONT, family) }
+                    }
+                }
+            }
+        }
+        if (installed) {
+            TerminalSection(runtime.terminalFont, runtime.launcherFont, style)
+        }
+    }
+    if (installOpen) {
+        TextDialog(
+            stringResource(R.string.style_install_theme),
+            "",
+            stringResource(R.string.style_install),
+            hint = stringResource(R.string.style_install_hint),
+            onDismiss = { installOpen = false },
+        ) { url ->
+            installOpen = false
+            scope.launch { store.install(url) }
+        }
+    }
+    removing?.let { theme ->
+        val builtIn = theme.dirs.size > 1
+        ConfirmDialog(
+            stringResource(R.string.style_remove_theme_title, theme.title),
+            stringResource(if (builtIn) R.string.style_remove_theme_builtin else R.string.style_remove_deleted),
+            stringResource(R.string.style_remove),
+            onDismiss = { removing = null },
+        ) {
+            removing = null
+            scope.launch { store.remove(theme) }
+        }
+    }
+}
+
+@Composable
 private fun ThemeSection(
     store: ThemeStore,
     style: StyleStore,
+    bleedWidth: Dp = PanelPadding,
     onBrowse: () -> Unit,
     onInstall: () -> Unit,
     onRemove: (OmarchyTheme) -> Unit,
@@ -400,9 +504,18 @@ private fun ThemeSection(
     val scope = rememberCoroutineScope()
     val current = store.current
     val dynamicOn = LauncherStyle.usesSystemWallpaper
-    Heading(R.string.style_theme) {
+    ActionsRow(Modifier.fillMaxWidth().padding(bottom = 8.dp), actions = {
         BracketAction(stringResource(R.string.style_browse), MaterialTheme.colorScheme.primary, onClick = onBrowse)
         BracketAction(stringResource(R.string.style_install), MaterialTheme.colorScheme.primary, onClick = onInstall)
+    }) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.style_theme), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(if (dynamicOn) R.string.style_terminal_theme_dynamic_hint else R.string.style_terminal_theme_full_hint),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
     }
     InstallStatus(store)
     if (!store.complete) {
@@ -412,14 +525,13 @@ private fun ThemeSection(
     if (store.themes.isNotEmpty()) {
         val start = store.themes.indexOfFirst { it.name == current?.name }.coerceAtLeast(0)
         LazyRow(
-            Modifier.bleed(PanelPadding),
+            Modifier.bleed(bleedWidth),
             state = rememberLazyListState(start),
-            contentPadding = PaddingValues(horizontal = PanelPadding),
+            contentPadding = PaddingValues(horizontal = bleedWidth),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(store.themes, key = { it.name }) { theme ->
-                ThemeCard(theme, selected = !dynamicOn && theme.name == current?.name, Modifier.width(164.dp)) {
-                    style.update { it.with(Style.DYNAMIC_COLOR, false) }
+                ThemeCard(theme, selected = theme.name == current?.name, Modifier.width(164.dp)) {
                     scope.launch { store.apply(theme) }
                 }
             }
@@ -524,30 +636,55 @@ private fun TerminalSection(
 ) {
     LaunchedEffect(Unit) { font.refreshFamilies() }
     Heading(R.string.style_terminal)
-    if (TerminalLibrary.available) {
-        val foot = stringResource(R.string.style_terminal_foot)
-        val own = stringResource(R.string.style_terminal_omaterminal)
-        val selected = if (style.style[Style.TERMINAL_BUILT_IN]) own else foot
-        DropdownOption(
-            stringResource(R.string.style_terminal_opens_in),
-            value = { Text(selected, Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, maxLines = 1) },
-        ) { close ->
-            ChoicePopup(listOf(foot, own), selected, BelowAnchorStart, onDismiss = close, onPick = { pick ->
-                style.update { it.with(Style.TERMINAL_BUILT_IN, pick == own) }
-            }, label = { it })
+    val hasBuiltIn = TerminalLibrary.available
+    val count = (if (hasBuiltIn) 1 else 0) + 4
+    var idx = 0
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        if (hasBuiltIn) {
+            val foot = stringResource(R.string.style_terminal_foot)
+            val own = stringResource(R.string.style_terminal_omaterminal)
+            val selected = if (style.style[Style.TERMINAL_BUILT_IN]) own else foot
+            GroupedCard(idx++, count) {
+                DropdownOption(
+                    stringResource(R.string.style_terminal_opens_in),
+                    value = { Text(selected, Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, maxLines = 1) },
+                ) { close ->
+                    ChoicePopup(listOf(foot, own), selected, BelowAnchorStart, onDismiss = close, onPick = { pick ->
+                        style.update { it.with(Style.TERMINAL_BUILT_IN, pick == own) }
+                    }, label = { it })
+                }
+                OptionHint(stringResource(R.string.style_terminal_built_in_hint))
+            }
         }
-        OptionHint(stringResource(R.string.style_terminal_built_in_hint), Modifier.padding(bottom = 4.dp))
+        GroupedCard(idx++, count) {
+            FontOption(font.families, font.family) { family -> style.update { it.with(Style.TERMINAL_FONT, family) } }
+            OptionHint(stringResource(R.string.style_terminal_hint))
+        }
+        GroupedCard(idx++, count) {
+            NumberOption(R.string.style_text, TerminalText.entries.map { it.label to it.em.toDouble() }, Style.TERMINAL_TEXT, style, unit = " dp")
+            val metrics = LocalContext.current.resources.displayMetrics
+            val columns = font.columns(minOf(metrics.widthPixels, metrics.heightPixels))
+            OptionHint(pluralStringResource(R.plurals.style_terminal_size, columns, TerminalFont.format(font.size).removeSuffix(".0"), columns), Modifier.padding(top = 4.dp))
+        }
+        GroupedCard(idx++, count, onClick = { style.update { it.with(Style.TERMINAL_SUGGESTIONS, !it[Style.TERMINAL_SUGGESTIONS]) } }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.style_keyboard_suggestions), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.style_keyboard_suggestions_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+                Switch(checked = style.style[Style.TERMINAL_SUGGESTIONS], onCheckedChange = { on -> style.update { it.with(Style.TERMINAL_SUGGESTIONS, on) } })
+            }
+        }
+        GroupedCard(idx, count, onClick = { style.update { it.with(Style.KEYBOARD_BUTTON, !it[Style.KEYBOARD_BUTTON]) } }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.style_keyboard_button), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.style_keyboard_button_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+                Switch(checked = style.style[Style.KEYBOARD_BUTTON], onCheckedChange = { on -> style.update { it.with(Style.KEYBOARD_BUTTON, on) } })
+            }
+        }
     }
-    FontOption(font.families, font.family) { family -> style.update { it.with(Style.TERMINAL_FONT, family) } }
-    OptionHint(stringResource(R.string.style_terminal_hint), Modifier.padding(bottom = 4.dp))
-    NumberOption(R.string.style_text, TerminalText.entries.map { it.label to it.em.toDouble() }, Style.TERMINAL_TEXT, style, unit = " dp")
-    val metrics = LocalContext.current.resources.displayMetrics
-    val columns = font.columns(minOf(metrics.widthPixels, metrics.heightPixels))
-    OptionHint(pluralStringResource(R.plurals.style_terminal_size, columns, TerminalFont.format(font.size).removeSuffix(".0"), columns), Modifier.padding(top = 2.dp))
-    Flag(R.string.style_keyboard_suggestions, R.string.style_on, R.string.style_off, style, Style.TERMINAL_SUGGESTIONS)
-    OptionHint(stringResource(R.string.style_keyboard_suggestions_hint), Modifier.padding(bottom = 4.dp))
-    Flag(R.string.style_keyboard_button, R.string.style_shown, R.string.style_hidden, style, Style.KEYBOARD_BUTTON)
-    OptionHint(stringResource(R.string.style_keyboard_button_hint), Modifier.padding(bottom = 4.dp))
     LeftToRight { TerminalPreview(font, launcherFont) }
 }
 
@@ -772,10 +909,11 @@ private fun FontOption(
     families: List<String>,
     selected: String,
     label: (String) -> String = { it },
+    title: String = stringResource(R.string.style_font),
     onSelect: (String) -> Unit,
 ) {
     DropdownOption(
-        stringResource(R.string.style_font),
+        title,
         value = { Text(label(selected), Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
     ) { close ->
         ChoicePopup(families, selected, BelowAnchorStart, onDismiss = close, onPick = onSelect, label = label)
@@ -789,15 +927,15 @@ private fun DropdownOption(
     popup: @Composable (close: () -> Unit) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        OptionLabel(label)
-        Box(Modifier.weight(1f, fill = false)) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f).padding(end = 12.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+        Box {
             Row(
                 Modifier
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .clickable { open = !open }
-                    .padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+                    .padding(start = 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 value()
@@ -825,7 +963,7 @@ private fun OptionLabel(
 private fun OptionHint(
     text: String,
     modifier: Modifier = Modifier,
-) = Text(text, modifier.padding(start = LabelWidth, bottom = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+) = Text(text, modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 
 @Composable
 private fun Stepper(
@@ -990,21 +1128,10 @@ private fun StyleOption(
     custom: String? = null,
     onSelect: (Int) -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(label), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+    Column(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(label), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
         if (options.size <= 4) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                options.forEachIndexed { i, option ->
-                    SegmentedButton(
-                        selected = i == selected,
-                        onClick = { onSelect(i) },
-                        shape = SegmentedButtonDefaults.itemShape(index = i, count = options.size),
-                        icon = {},
-                    ) {
-                        Text(option, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
+            ExpressiveSegmentedRow(options = options, selected = selected, onSelect = onSelect)
         } else {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 options.forEachIndexed { i, option ->
@@ -1017,7 +1144,7 @@ private fun StyleOption(
             }
         }
     }
-    if (selected < 0 && custom != null) OptionHint(stringResource(R.string.style_custom, custom), Modifier.padding(bottom = 4.dp))
+    if (selected < 0 && custom != null) OptionHint(stringResource(R.string.style_custom, custom))
 }
 
 @Composable

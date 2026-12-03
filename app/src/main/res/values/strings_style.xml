@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The style menu (ui/StyleScreen.kt), settings' pages, gestures and coding agents screens. -->
 <resources>
-    <string name="style_title">style</string>
+    <string name="style_title">Appearance</string>
+    <string name="settings_appearance_heading">Appearance &amp; Theme</string>
+    <string name="style_ui_font">App font</string>
+    <string name="style_terminal_theme_dynamic_hint">Colors the built-in terminal and Linux windows while the app follows Material You</string>
+    <string name="style_terminal_theme_full_hint">Applied to the terminal and app interface</string>
 
     <!-- Section headings. -->
     <string name="style_home_screen">home screen</string>
@@ -11,9 +15,9 @@
     <string name="style_system_bars">system bars</string>
     <!-- The font of the launcher and its widgets. -->
     <string name="style_launcher_widgets">launcher &amp; widgets</string>
-    <string name="style_theme">theme</string>
-    <string name="style_background">background</string>
-    <string name="style_terminal">terminal</string>
+    <string name="style_theme">Terminal theme</string>
+    <string name="style_background">Background</string>
+    <string name="style_terminal">Terminal &amp; keyboard</string>
 
     <!-- Option names and their choices, in a narrow column beside the choices. -->
     <string name="style_icons">icons</string>
@@ -58,19 +62,19 @@
     <string name="style_border_width">border width</string>
     <string name="style_opacity">opacity</string>
     <string name="style_frosted_glass">frosted glass</string>
-    <string name="style_on">on</string>
-    <string name="style_off">off</string>
-    <string name="style_status_bar">status bar</string>
+    <string name="style_on">On</string>
+    <string name="style_off">Off</string>
+    <string name="style_status_bar">Status bar</string>
     <!-- The band behind the system bars' icons. -->
-    <string name="style_bars_background">background</string>
-    <string name="style_font">font</string>
-    <string name="style_system_font">system default</string>
+    <string name="style_bars_background">Background</string>
+    <string name="style_font">Font</string>
+    <string name="style_system_font">System default</string>
     <!-- The terminal's text size. -->
-    <string name="style_text">text</string>
-    <string name="style_text_smaller">smaller</string>
-    <string name="style_text_default">default</string>
-    <string name="style_text_larger">larger</string>
-    <string name="style_preview">preview</string>
+    <string name="style_text">Text size</string>
+    <string name="style_text_smaller">Smaller</string>
+    <string name="style_text_default">Default</string>
+    <string name="style_text_larger">Larger</string>
+    <string name="style_preview">Preview</string>
     <!-- Stands in for an app's name in the home screen preview. -->
     <string name="style_preview_app">app</string>
     <string name="style_reset">reset</string>
@@ -105,14 +109,14 @@
     <string name="style_replace">replace</string>
 
     <!-- Themes. -->
-    <string name="style_browse">browse</string>
-    <string name="style_install">install</string>
-    <string name="style_install_theme">install theme</string>
+    <string name="style_browse">Browse</string>
+    <string name="style_install">Install</string>
+    <string name="style_install_theme">Install theme</string>
     <string name="style_install_hint">A theme\'s GitHub repo. It replaces an installed theme of the same name.</string>
     <!-- A theme the user installed from no known repo. -->
-    <string name="style_own_theme">your own theme</string>
-    <string name="style_update">update</string>
-    <string name="style_remove">remove</string>
+    <string name="style_own_theme">Your own theme</string>
+    <string name="style_update">Update</string>
+    <string name="style_remove">Remove</string>
     <!-- %1$s is the theme's name. -->
     <string name="style_remove_theme_title">remove %1$s?</string>
     <string name="style_remove_theme_builtin">Your changes to it go; Omarchy\'s version stays.</string>
@@ -131,16 +135,16 @@
     <string name="style_wallpaper_use">use as android wallpaper + system colors</string>
     <string name="style_remove_background_title">remove background?</string>
 
-    <string name="style_terminal_hint">terminals opened from now on · more with pacman, like ttf-cascadia-code</string>
-    <string name="style_keyboard_suggestions">keyboard suggestions</string>
-    <string name="style_keyboard_suggestions_hint">suggestions, glide typing and dictation; text reaches the terminal a word at a time · from the next time the keyboard opens</string>
-    <string name="style_keyboard_button">keyboard button</string>
-    <string name="style_keyboard_button_hint">the ⌨ in the corner of terminals and Linux apps · without it, tap the cursor’s line to open the keyboard</string>
+    <string name="style_terminal_hint">Applies to terminals opened from now on · more via pacman, like ttf-cascadia-code</string>
+    <string name="style_keyboard_suggestions">Keyboard suggestions</string>
+    <string name="style_keyboard_suggestions_hint">Suggestions, glide typing and dictation; text reaches the terminal one word at a time</string>
+    <string name="style_keyboard_button">Keyboard button</string>
+    <string name="style_keyboard_button_hint">Shows ⌨ in the corner of terminals · without it, tap the cursor line to open the keyboard</string>
     <!-- The terminal foot, a program's name. -->
     <string name="style_terminal_foot" translatable="false">foot</string>
-    <string name="style_terminal_opens_in">opens in</string>
+    <string name="style_terminal_opens_in">Open terminals in</string>
     <string name="style_terminal_omaterminal" translatable="false">omaterminal</string>
-    <string name="style_terminal_built_in_hint">omaterminal: Omalauncher’s own terminal, with the phone’s keyboard as in any app · for terminals opened from now on</string>
+    <string name="style_terminal_built_in_hint">omaterminal: built-in terminal with full Android keyboard support · foot: Wayland terminal</string>
     <!-- %1$s is the terminal's font size in points, like "10.5"; %2$d how many characters fit across the phone in portrait. -->
     <plurals name="style_terminal_size">
         <item quantity="one">%1$s pt · %2$d column in portrait</item>
@@ -196,10 +200,12 @@
     <string name="gestures_strip_until_fixed">the recent apps strip is the stock one until it\'s fixed: %1$s</string>
 
     <!-- Settings › coding agents (ui/AgentsScreen.kt). -->
-    <string name="agents_title">coding agents</string>
-    <string name="agents_intro">Installed the way Omarchy does, most with mise. Logins open in your browser; paste keys with the keyboard\'s clipboard.</string>
-    <string name="agents_open">open</string>
-    <string name="agents_remove">remove</string>
+    <string name="agents_title">Coding agents</string>
+    <string name="agents_search">Search agents</string>
+    <string name="agents_default_badge">Default</string>
+    <string name="agents_intro">Installed the way Omarchy does, most with mise. Tap a card to set as default for the prompt bar.</string>
+    <string name="agents_open">Open</string>
+    <string name="agents_remove">Remove</string>
     <string name="agents_still_running">%1$s is still running: close it, then remove it again</string>
-    <string name="agents_install">install</string>
+    <string name="agents_install">Install</string>
 </resources>

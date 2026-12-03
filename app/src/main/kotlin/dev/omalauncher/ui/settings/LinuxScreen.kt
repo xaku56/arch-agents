@@ -12,9 +12,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +52,8 @@ import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
 import dev.omalauncher.system.hasPermission
 import dev.omalauncher.ui.BracketAction
+import dev.omalauncher.ui.GroupedCard
+import dev.omalauncher.ui.Icons
 import dev.omalauncher.ui.JobLog
 import dev.omalauncher.ui.OverlayPanel
 import dev.omalauncher.ui.ReadingWidth
@@ -61,16 +67,24 @@ fun LinuxScreen(
     runtime: Runtime,
     onDismiss: () -> Unit,
 ) {
-    val state by runtime.bootstrap.state.collectAsState()
     OverlayPanel(stringResource(R.string.linux_title), onDismiss, contentWidth = ReadingWidth) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 4.dp)) {
-            when (val s = state) {
-                LinuxState.Checking -> Text(stringResource(R.string.settings_checking), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                LinuxState.NotInstalled -> InstallOffer(runtime)
-                is LinuxState.Installing, is LinuxState.Failed -> LinuxProgress(s, runtime.bootstrap.chosenAgents, runtime::retryLinux, runtime::cancelLinux.takeIf { runtime.bootstrap.cancellable })
-                LinuxState.Installed -> Installed(runtime)
-                LinuxState.Removing -> Text(stringResource(R.string.linux_removing), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
-            }
+        LinuxScreenContent(runtime, Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 4.dp))
+    }
+}
+
+@Composable
+internal fun LinuxScreenContent(
+    runtime: Runtime,
+    modifier: Modifier = Modifier,
+) {
+    val state by runtime.bootstrap.state.collectAsState()
+    Column(modifier) {
+        when (val s = state) {
+            LinuxState.Checking -> Text(stringResource(R.string.settings_checking), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            LinuxState.NotInstalled -> InstallOffer(runtime)
+            is LinuxState.Installing, is LinuxState.Failed -> LinuxProgress(s, runtime.bootstrap.chosenAgents, runtime::retryLinux, runtime::cancelLinux.takeIf { runtime.bootstrap.cancellable })
+            LinuxState.Installed -> Installed(runtime)
+            LinuxState.Removing -> Text(stringResource(R.string.linux_removing), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -117,27 +131,27 @@ private fun Installed(runtime: Runtime) {
     var size by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(Unit) { size = withContext(Dispatchers.IO) { diskUsage(runtime.proot.rootfs) } }
     var confirm by remember { mutableStateOf(false) }
-    Row(
-        Modifier.card(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.linux_arch), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(R.string.linux_installed_size, size?.let(::formatSize) ?: stringResource(R.string.linux_measuring)),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
+    val hasGpu = runtime.gpu.supported && !runtime.linuxStopped
+    val groupCount = if (hasGpu) 4 else 3
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        GroupedCard(0, groupCount) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Layers, contentDescription = null, modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.linux_arch), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(R.string.linux_installed_size, size?.let(::formatSize) ?: stringResource(R.string.linux_measuring)),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
         }
+        RunningRow(runtime, index = 1, count = groupCount)
+        if (hasGpu) GpuRow(runtime, index = 2, count = groupCount)
+        CpuPinningRow(runtime, index = groupCount - 1, count = groupCount)
     }
-    Spacer(Modifier.height(10.dp))
-    RunningRow(runtime)
-    if (runtime.gpu.supported && !runtime.linuxStopped) {
-        Spacer(Modifier.height(10.dp))
-        GpuRow(runtime)
-    }
-    Spacer(Modifier.height(10.dp))
-    CpuPinningRow(runtime)
     Spacer(Modifier.height(16.dp))
     val ask = remember { FocusRequester() }
     val cancel = remember { FocusRequester() }
@@ -169,12 +183,17 @@ private fun Installed(runtime: Runtime) {
 }
 
 @Composable
-private fun RunningRow(runtime: Runtime) {
+private fun RunningRow(
+    runtime: Runtime,
+    index: Int,
+    count: Int,
+) {
     val stopped = runtime.linuxStopped
     val running = runtime.linuxRunning
     var asked by remember { mutableStateOf(false) }
     val confirm = asked && running && !stopped
-    Column(Modifier.card(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    GroupedCard(index, count) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.linux_session_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
@@ -216,11 +235,16 @@ private fun RunningRow(runtime: Runtime) {
                 BracketAction(stringResource(R.string.linux_cancel), MaterialTheme.colorScheme.onSurfaceVariant, Modifier.passesKeys()) { asked = false }
             }
         }
+        }
     }
 }
 
 @Composable
-private fun GpuRow(runtime: Runtime) {
+private fun GpuRow(
+    runtime: Runtime,
+    index: Int,
+    count: Int,
+) {
     val gpu = runtime.gpu
     val state = gpu.state
     val status =
@@ -232,7 +256,7 @@ private fun GpuRow(runtime: Runtime) {
             state is JobState.Failed -> stringResource(R.string.linux_gpu_failed)
             else -> stringResource(R.string.linux_gpu_offer, gpu.driverLabel)
         }
-    Column(Modifier.card()) {
+    GroupedCard(index, count) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.linux_gpu_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
@@ -257,23 +281,29 @@ private fun GpuRow(runtime: Runtime) {
 }
 
 @Composable
-private fun CpuPinningRow(runtime: Runtime) {
+private fun CpuPinningRow(
+    runtime: Runtime,
+    index: Int,
+    count: Int,
+) {
     val proot = runtime.proot
     val on = proot.cpuPinning
-    Row(Modifier.card(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.linux_cpu_pinning_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(if (on) R.string.linux_cpu_pinning_on else R.string.linux_cpu_pinning_off),
-                color = if (on) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        val passed = Modifier.takesPassedKeys().passesKeys()
-        if (on) {
-            BracketAction(stringResource(R.string.linux_gpu_turn_off), MaterialTheme.colorScheme.error, passed) { proot.changeCpuPinning(false) }
-        } else {
-            TonalAction(stringResource(R.string.linux_gpu_turn_on), passed) { proot.changeCpuPinning(true) }
+    GroupedCard(index, count) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.linux_cpu_pinning_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(if (on) R.string.linux_cpu_pinning_on else R.string.linux_cpu_pinning_off),
+                    color = if (on) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            val passed = Modifier.takesPassedKeys().passesKeys()
+            if (on) {
+                BracketAction(stringResource(R.string.linux_gpu_turn_off), MaterialTheme.colorScheme.error, passed) { proot.changeCpuPinning(false) }
+            } else {
+                TonalAction(stringResource(R.string.linux_gpu_turn_on), passed) { proot.changeCpuPinning(true) }
+            }
         }
     }
 }

@@ -102,16 +102,16 @@
     <string name="editor_recent_empty">Files you edit show up here.</string>
     <string name="editor_new_file_hint">a path in Linux</string>
 
-    <string name="prompt_listening">listening…</string>
-    <string name="prompt_hint_apps">open an app…</string>
+    <string name="prompt_listening">Listening…</string>
+    <string name="prompt_hint_apps">Open an app…</string>
     <!-- %1$s is a coding agent's command, like claude. -->
-    <string name="prompt_hint_ask">open an app or ask %1$s…</string>
+    <string name="prompt_hint_ask">Ask %1$s…</string>
     <!-- Shown after typing: Enter sends the text to the coding agent. -->
-    <string name="prompt_enter_ask">⏎ ask</string>
+    <string name="prompt_enter_ask">⏎ Ask</string>
     <!-- In place of the coding agent's name when none is picked. -->
-    <string name="prompt_agent">agent</string>
+    <string name="prompt_agent">Agent</string>
     <!-- The leading spaces line it up with the agents above it. -->
-    <string name="prompt_manage_agents">"  manage agents…"</string>
+    <string name="prompt_manage_agents">"  Manage agents…"</string>
 
     <!-- Speech input errors, in the prompt bar and to widgets. -->
     <string name="prompt_speech_no_recognizer">no speech recognizer on this phone</string>

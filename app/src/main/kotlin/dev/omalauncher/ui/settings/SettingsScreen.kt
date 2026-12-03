@@ -1,6 +1,5 @@
 package dev.omalauncher.ui.settings
 
-import android.app.role.RoleManager
 import android.content.Intent
 import android.provider.Settings
 import androidx.annotation.StringRes
@@ -19,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -53,6 +51,7 @@ import kotlinx.coroutines.withContext
 import dev.omalauncher.ui.BelowAnchorEnd
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.ChoicePopup
+import dev.omalauncher.ui.GroupedCard
 import dev.omalauncher.ui.Icons
 import dev.omalauncher.ui.JobLog
 import dev.omalauncher.ui.LauncherStyle
@@ -85,20 +84,10 @@ fun SettingsScreen(
     var localNetworkMissing by remember { mutableStateOf(LocalNetwork.missing(context)) }
     // Once Android won't show its dialog any more, the switch is in the app's own settings.
     val askLocalNetwork = rememberAskPermission(LocalNetwork.PERMISSION) { localNetworkMissing = !it }
-    val roles = remember { context.getSystemService(RoleManager::class.java) }
-    val homeRoleMissing = { roles.isRoleAvailable(RoleManager.ROLE_HOME) && !roles.isRoleHeld(RoleManager.ROLE_HOME) }
-    var notHome by remember { mutableStateOf(homeRoleMissing()) }
     LifecycleResumeEffect(Unit) {
-        notHome = homeRoleMissing()
         localNetworkMissing = LocalNetwork.missing(context)
         onPauseOrDispose {}
     }
-    val askHome =
-        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            notHome = homeRoleMissing()
-            // Android stops asking after earlier refusals: the choice is then in its home app settings.
-            if (notHome) context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
     LaunchedEffect(Unit) { runtime.announcements.check() }
     AnnouncementDialog(runtime)
     OverlayPanel(stringResource(R.string.settings_title), onDismiss, contentWidth = ReadingWidth) {
@@ -142,13 +131,6 @@ fun SettingsScreen(
                 },
                 SettingsRow(R.string.settings_packages, if (installed) stringResource(R.string.settings_packages_subtitle) else needsLinux, if (installed) onPackages else onLinux),
                 SettingsRow(R.string.link_computers_title, linkedComputersStatus(runtime), onComputers),
-                if (notHome) {
-                    SettingsRow(R.string.settings_home_app, stringResource(R.string.settings_home_app_subtitle)) {
-                        askHome.launch(roles.createRequestRoleIntent(RoleManager.ROLE_HOME))
-                    }
-                } else {
-                    null
-                },
                 if (localNetworkMissing) {
                     SettingsRow(R.string.settings_local_network, stringResource(R.string.settings_local_network_subtitle)) {
                         askLocalNetwork()
@@ -192,30 +174,35 @@ private fun languageRow(): SettingsRow {
 @Composable
 private fun SettingsRows(rows: List<SettingsRow>) {
     val next = remember { FocusRequester() }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (row in rows) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        rows.forEachIndexed { index, row ->
             key(row.title) {
                 var open by remember { mutableStateOf(false) }
-                Row(
-                    when (row.title) {
-                        R.string.settings_home_app, R.string.settings_local_network -> Modifier.passesKeys(next)
-                        R.string.settings_android -> Modifier.focusRequester(next)
-                        else -> Modifier
-                    }.card(onClick = { if (row.menu != null) open = !open else row.onClick() }),
-                    verticalAlignment = Alignment.CenterVertically,
+                GroupedCard(
+                    index = index,
+                    count = rows.size,
+                    modifier =
+                        when (row.title) {
+                            R.string.settings_local_network -> Modifier.passesKeys(next)
+                            R.string.settings_android -> Modifier.focusRequester(next)
+                            else -> Modifier
+                        },
+                    onClick = { if (row.menu != null) open = !open else row.onClick() },
                 ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(stringResource(row.title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
-                        Text(row.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                    }
-                    Box {
-                        Icon(
-                            if (row.menu == null) Icons.ChevronRight else if (open) Icons.Chevron else Icons.ChevronDown,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (open) row.menu?.invoke { open = false }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(stringResource(row.title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                            Text(row.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        }
+                        Box {
+                            Icon(
+                                if (row.menu == null) Icons.ChevronRight else if (open) Icons.Chevron else Icons.ChevronDown,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (open) row.menu?.invoke { open = false }
+                        }
                     }
                 }
             }
@@ -224,7 +211,7 @@ private fun SettingsRows(rows: List<SettingsRow>) {
 }
 
 @Composable
-private fun SetupUpdates(runtime: Runtime) {
+internal fun SetupUpdates(runtime: Runtime) {
     val state by runtime.bootstrap.updates.collectAsState()
     val failed = state as? JobState.Failed
     val working = state as? JobState.Working
@@ -246,7 +233,7 @@ private fun SetupUpdates(runtime: Runtime) {
 }
 
 @Composable
-private fun UpdatesBox(
+internal fun UpdatesBox(
     runtime: Runtime,
     linux: Boolean,
 ) {
