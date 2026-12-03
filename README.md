@@ -30,6 +30,7 @@ archagents get Documents/notes.md .
 archagents put report.pdf Documents
 archagents pick
 archagents battery
+archagents airpods
 archagents location
 archagents calendar 7
 archagents version

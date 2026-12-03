@@ -202,9 +202,9 @@ class OmalauncherScriptTest {
     @Test fun guideNamesEveryCommand() {
         val bridge = File("src/main/kotlin/dev/archagents/linux/PhoneBridge.kt").readText()
         val listed = Regex("""val COMMANDS = listOf\((.*?)\)""").find(bridge)!!.groupValues[1].let { l -> Regex("\"(\\w+)\"").findAll(l).map { it.groupValues[1] }.toList() }
-        val guide = File("src/main/kotlin/dev/archagents/widgets/WidgetEngine.kt").readText().substringAfter("val AGENT_GUIDE =").substringBefore("\"\"\".trimIndent()")
-        val missing = listed.filter { cmd -> !Regex("""(omalauncher |`)$cmd\b""").containsMatchIn(guide) }
-        assertTrue("not in the guide: $missing", missing.isEmpty())
+        val readme = File("../README.md").readText()
+        val missing = listed.filter { cmd -> !Regex("""(archagents |`)$cmd\b""").containsMatchIn(readme) }
+        assertTrue("not in README.md: $missing", missing.isEmpty())
     }
 
     private companion object {
