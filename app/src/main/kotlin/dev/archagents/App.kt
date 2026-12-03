@@ -7,7 +7,10 @@ import android.content.res.Resources
 import dev.archagents.system.AppLanguage
 
 class App : Application() {
-    val runtime by lazy { Runtime(this) }
+    private val runtimeLazy = lazy { Runtime(this) }
+    val runtime by runtimeLazy
+
+    fun isRuntimeReady(): Boolean = runtimeLazy.isInitialized()
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)

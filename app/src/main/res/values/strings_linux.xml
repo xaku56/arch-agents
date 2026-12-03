@@ -335,4 +335,28 @@
     <string name="palette_field_bg">Background</string>
     <string name="palette_field_accent">Accent</string>
     <string name="palette_bundled_heading">Built-in palettes</string>
+
+    <string name="widget_status_label">Arch Agents · Status &amp; Agents</string>
+    <string name="widget_status_desc">Background agent status, quick terminal, voice prompt and agent shortcuts</string>
+    <string name="widget_shortcut_label">Arch Agents · Agent Shortcut</string>
+    <string name="widget_shortcut_desc">One-tap launcher tile for a chosen CLI coding agent</string>
+    <string name="widget_headline_approval">%1$s: Needs approval</string>
+    <string name="widget_headline_approval_generic">Agent needs approval</string>
+    <string name="widget_headline_working">%1$s: Working…</string>
+    <string name="widget_headline_working_generic">Agent working…</string>
+    <string name="widget_headline_thinking">%1$s: Thinking…</string>
+    <string name="widget_headline_thinking_generic">Agent thinking…</string>
+    <string name="widget_headline_session_one">Active: %1$s</string>
+    <string name="widget_headline_session_many">Active sessions: %1$d</string>
+    <string name="widget_headline_installing">Installing Arch…</string>
+    <string name="widget_headline_ready">Arch · Ready</string>
+    <string name="widget_headline_stopped">Arch · Stopped</string>
+    <string name="widget_headline_not_installed">Arch · Setup</string>
+    <string name="widget_setup_cta">Set up Arch Linux &amp; agents</string>
+    <string name="widget_voice_button">Voice</string>
+    <string name="widget_terminal_button">Terminal</string>
+    <string name="widget_config_title">Choose widget shortcut</string>
+    <string name="widget_config_agents">CLI Agents</string>
+    <string name="widget_config_tools">Quick tools</string>
+    <string name="widget_pin_button">Pin widget</string>
 </resources>

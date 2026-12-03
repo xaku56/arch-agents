@@ -33,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,6 +45,7 @@ import dev.archagents.linux.JobState
 import dev.archagents.ui.BracketAction
 import dev.archagents.ui.GroupedCard
 import dev.archagents.ui.Icons
+import dev.archagents.ui.widget.requestPinAgentWidget
 import dev.archagents.ui.JobLog
 import dev.archagents.ui.OverlayPanel
 import dev.archagents.ui.ReadingWidth
@@ -167,13 +169,18 @@ private fun AgentRow(
                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                         Text("${stringResource(state.action)}…", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                     }
-                installed ->
+                installed -> {
+                    val context = LocalContext.current
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         TonalAction(stringResource(R.string.agents_open), Modifier.takesPassedKeys(), onClick = onOpen)
-                        IconButton(onClick = { confirmingRemove = !confirmingRemove }, modifier = Modifier.size(38.dp)) {
-                            Icon(Icons.Delete, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        IconButton(onClick = { requestPinAgentWidget(context, agent.bin) }, modifier = Modifier.size(36.dp)) {
+                            Icon(Icons.Plus, contentDescription = stringResource(R.string.widget_pin_button), modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = { confirmingRemove = !confirmingRemove }, modifier = Modifier.size(36.dp)) {
+                            Icon(Icons.Delete, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
+                }
                 else -> TonalAction(stringResource(R.string.agents_install), Modifier.takesPassedKeys().passesKeys(), onClick = onInstall)
             }
         }

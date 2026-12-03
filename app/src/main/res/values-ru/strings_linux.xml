@@ -291,4 +291,28 @@
     <string name="palette_field_bg">Фон</string>
     <string name="palette_field_accent">Акцент</string>
     <string name="palette_bundled_heading">Готовые палитры</string>
+
+    <string name="widget_status_label">Arch Agents · Статус и агенты</string>
+    <string name="widget_status_desc">Статус работы агента в фоне, терминал, голос и быстрый запуск агентов</string>
+    <string name="widget_shortcut_label">Arch Agents · Ярлык агента</string>
+    <string name="widget_shortcut_desc">Плитка быстрого запуска выбранного ИИ-агента на рабочем столе</string>
+    <string name="widget_headline_approval">%1$s: ждёт ответа</string>
+    <string name="widget_headline_approval_generic">Агент ждёт ответа</string>
+    <string name="widget_headline_working">%1$s: работает…</string>
+    <string name="widget_headline_working_generic">Агент работает…</string>
+    <string name="widget_headline_thinking">%1$s: думает…</string>
+    <string name="widget_headline_thinking_generic">Агент думает…</string>
+    <string name="widget_headline_session_one">Открыт: %1$s</string>
+    <string name="widget_headline_session_many">Активно окон: %1$d</string>
+    <string name="widget_headline_installing">Установка Arch…</string>
+    <string name="widget_headline_ready">Arch · Готов</string>
+    <string name="widget_headline_stopped">Arch · На паузе</string>
+    <string name="widget_headline_not_installed">Arch · Установка</string>
+    <string name="widget_setup_cta">Установить Arch Linux и агентов</string>
+    <string name="widget_voice_button">Голос</string>
+    <string name="widget_terminal_button">Терминал</string>
+    <string name="widget_config_title">Выбор ярлыка для виджета</string>
+    <string name="widget_config_agents">ИИ-агенты</string>
+    <string name="widget_config_tools">Быстрые действия</string>
+    <string name="widget_pin_button">На рабочий стол</string>
 </resources>

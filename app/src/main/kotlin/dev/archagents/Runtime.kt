@@ -55,6 +55,7 @@ import dev.archagents.voice.VoiceSession
 import dev.archagents.ui.terminal.TerminalWindows
 import dev.archagents.terminal.TerminalLibrary
 import dev.archagents.ui.WindowManager
+import dev.archagents.ui.widget.WidgetUpdater
 import dev.archagents.upgrade.Provisioner
 import dev.archagents.wayland.AndroidClipboard
 import dev.archagents.wayland.GuestImages
@@ -144,6 +145,7 @@ class Runtime(
     val bootstrap = Bootstrap(context, proot, agents, pacman, provisioner)
 
     val terminalWindows = TerminalWindows(proot, scope)
+    private val widgetUpdater = WidgetUpdater(context, this, scope)
     private var started = false
     private var prepared = false
 
@@ -232,6 +234,7 @@ class Runtime(
     fun start() {
         if (started) return
         started = true
+        widgetUpdater.start()
         scope.launch {
             withContext(Dispatchers.IO) {
                 launcherFiles.sync()
