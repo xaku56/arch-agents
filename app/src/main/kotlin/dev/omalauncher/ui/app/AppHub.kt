@@ -290,6 +290,7 @@ private fun HomeTab(
     onOpenSystem: (SystemSection) -> Unit,
 ) {
     val linuxState by runtime.bootstrap.state.collectAsState()
+    val setupUpdateState by runtime.bootstrap.updates.collectAsState()
     val installed = linuxState == LinuxState.Installed
     val ready = installed && !runtime.linuxStopped
     val builtIn = runtime.style.style[Style.TERMINAL_BUILT_IN]
@@ -380,7 +381,6 @@ private fun HomeTab(
                                 }
                             }
                         }
-                        val setupUpdateState by runtime.bootstrap.updates.collectAsState()
                         if (setupUpdateState is JobState.Working || setupUpdateState is JobState.Failed) {
                             item(key = "setup_updates") {
                                 SetupUpdates(runtime)

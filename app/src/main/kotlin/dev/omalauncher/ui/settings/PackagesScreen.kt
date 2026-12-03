@@ -145,6 +145,8 @@ private fun PackageRow(
                 }
             }
             val confirm = remember { FocusRequester() }
+            var lastAction by remember { mutableStateOf(0) }
+            if (state is JobState.Working) lastAction = state.action
             val actionPhase =
                 when {
                     state is JobState.Working -> 0
@@ -159,7 +161,7 @@ private fun PackageRow(
                 label = "packageAction",
             ) { phase ->
                 when (phase) {
-                    0 -> Text(stringResource(R.string.linux_job_working, stringResource(state.action)), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                    0 -> if (lastAction != 0) Text(stringResource(R.string.linux_job_working, stringResource(lastAction)), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                     1 ->
                         Surface(
                             shape = CircleShape,
