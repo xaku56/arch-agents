@@ -1,10 +1,6 @@
 package dev.omalauncher.theme
 
-import android.app.WallpaperManager
-import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Log
@@ -150,20 +146,7 @@ class ThemeStore(
             .onSuccess { Palette.apply(it) }
     }
 
-    var liveWallpaperActive by mutableStateOf(false)
-        private set
-
-    suspend fun refreshLiveWallpaper() {
-        liveWallpaperActive = WallpaperManager.getInstance(context).wallpaperInfo?.packageName == context.packageName
-        if (!liveWallpaperActive && wallpaper == null) wallpaper = decodeWallpaper(background)
-    }
-
     private suspend fun decodeWallpaper(file: File?) = file?.let { withContext(Dispatchers.IO) { decodeForScreen(it, context)?.asImageBitmap() } }
-
-    /** Android doesn't let apps set a live wallpaper silently. */
-    fun liveWallpaperIntent(): Intent =
-        Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
-            .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, ComponentName(context, OmarchyWallpaperService::class.java))
 
     fun hasCurrentRelease() = release.isCurrent()
 
@@ -191,8 +174,7 @@ class ThemeStore(
         val stale = wallpaper != null && bg != background
         background = bg
         if (bg != null && isLinux()) withContext(Dispatchers.IO) { runCatching { guest.linkBackground(bg) } }
-        refreshLiveWallpaper()
-        if (stale && !liveWallpaperActive) wallpaper = decodeWallpaper(bg)
+        if (stale) wallpaper = decodeWallpaper(bg)
     }
 
     suspend fun reload() {
@@ -276,8 +258,6 @@ class ThemeStore(
             }
         }
 
-    val catalog = ThemeCatalog(context.cacheDir)
-
     var installing by mutableStateOf<ThemeInstall>(ThemeInstall.Idle)
         private set
 
@@ -303,11 +283,6 @@ class ThemeStore(
                     ThemeDirs.colorsOf(staging) ?: throw ThemeFailure(R.string.store_theme_no_colors)
                     File(staging, ThemeDirs.SOURCE_MARKER).writeText(repo.url + "\n")
                     val target = File(dirs.user, name)
-                    val screenshot =
-                        catalog.entryFor(repo)?.let { catalog.image(it) }
-                            ?: File(target, ThemeDirs.CATALOG_PREVIEW).takeIf { it.isFile }
-                    runCatching { screenshot?.copyTo(File(staging, ThemeDirs.CATALOG_PREVIEW), overwrite = true) }
-                        .onFailure { Log.w(TAG, "no catalog preview for $name", it) }
                     dirs.user.mkdirs()
                     LauncherData.deleteTree(target)
                     if (!staging.renameTo(target)) throw ThemeFailure(R.string.store_theme_cant_move)
@@ -393,7 +368,7 @@ class ThemeStore(
 
     private suspend fun showBackground(file: File?) {
         background = file
-        wallpaper = if (liveWallpaperActive) null else decodeWallpaper(file)
+        wallpaper = decodeWallpaper(file)
         if (file != null && isLinux()) withContext(Dispatchers.IO) { guest.linkBackground(file) }
         changeListeners.forEach { it() }
     }

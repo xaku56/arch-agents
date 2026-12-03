@@ -2,7 +2,7 @@ package dev.omalauncher.terminal
 
 import dev.omalauncher.HostNative
 import dev.omalauncher.wayland.Keys
-import dev.omalauncher.widgets.lang.KeyNames
+import dev.omalauncher.core.KeyNames
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.BeforeClass

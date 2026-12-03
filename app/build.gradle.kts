@@ -96,14 +96,11 @@ android {
 }
 
 tasks.withType<Test>().configureEach {
-    inputs.dir("src/main/assets/widgets")
     inputs.dir("src/main/cpp")
     inputs.dir("src/main/assets")
-    inputs.dir(rootProject.file("owl/src"))
     inputs.dir(rootProject.file("scripts"))
     inputs.dir(rootProject.file("patches"))
-    inputs.files(rootProject.file("build.gradle.kts"), rootProject.file("settings.gradle.kts"), rootProject.file("owl/build.gradle.kts"))
-    inputs.files(rootProject.fileTree("store") { include("**/*.py") })
+    inputs.files(rootProject.file("build.gradle.kts"), rootProject.file("settings.gradle.kts"))
 }
 
 tasks.matching { it.name.matches(Regex("pre\\w*ReleaseBuild")) }.configureEach {
@@ -212,8 +209,6 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.commons.compress)
     implementation(libs.androidsvg)
-    implementation(libs.zxing.core)
-    implementation(project(":owl"))
     implementation(files(sherpaAar))
     "playImplementation"(libs.play.app.update)
     // Play's library brings fragment 1.0.0, too old for registerForActivityResult.

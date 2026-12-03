@@ -261,17 +261,6 @@
             android:label="Command Code"
             android:targetActivity=".LinuxWindowActivity" />
 
-        <!-- One task per owl app, named after it; launched with its file name in the intent's data. -->
-        <activity
-            android:name=".OwlAppActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
-            android:documentLaunchMode="intoExisting"
-            android:exported="false"
-            android:label="@string/activity_app"
-            android:resizeableActivity="true"
-            android:theme="@style/Theme.Omalauncher.Window"
-            android:windowSoftInputMode="adjustResize" />
-
         <activity
             android:name=".FilesActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
@@ -294,17 +283,6 @@
             android:resizeableActivity="true"
             android:taskAffinity="${applicationId}.voice"
             android:theme="@style/Theme.Omalauncher.Window" />
-
-        <activity
-            android:name=".SettingsActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
-            android:exported="false"
-            android:label="@string/activity_settings"
-            android:launchMode="singleTask"
-            android:resizeableActivity="true"
-            android:taskAffinity="${applicationId}.settings"
-            android:theme="@style/Theme.Omalauncher.Window"
-            android:windowSoftInputMode="adjustResize" />
 
         <!-- One task per file, named after it; launched with the file in the intent's data. -->
         <activity

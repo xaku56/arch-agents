@@ -7,7 +7,6 @@ import androidx.compose.ui.text.font.FontFamily
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.StyleFile
 import dev.omalauncher.theme.Toml
-import dev.omalauncher.widgets.render.resolveBaseWidgetFont
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -60,14 +59,6 @@ class ThemeMaterialTest {
         val decoded = StyleFile.decode(Toml.parse(defaults))
         assertEquals(emptyList<String>(), decoded.problems)
         assertEquals(style, decoded.style)
-    }
-
-    @Test fun widgetFontSplitsUiAndMono() {
-        LauncherStyle.uiFont = FontFamily.Default
-        LauncherStyle.monoFont = FontFamily.Monospace
-        assertEquals(FontFamily.Default, resolveBaseWidgetFont(null))
-        assertEquals(FontFamily.Monospace, resolveBaseWidgetFont("mono"))
-        assertEquals(FontFamily.SansSerif, resolveBaseWidgetFont("sans"))
     }
 
     @Test fun omarchyColorSchemeProvidesDistinctTonalContainers() {
