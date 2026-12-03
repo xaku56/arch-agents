@@ -141,7 +141,7 @@ internal fun LinuxAppsListContent(
                                 Text(app.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(app.id, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            TonalAction(stringResource(R.string.hub_open)) { runtime.launch(app) }
+                            TonalAction(stringResource(R.string.agents_open)) { runtime.launch(app) }
                         }
                     }
                 }

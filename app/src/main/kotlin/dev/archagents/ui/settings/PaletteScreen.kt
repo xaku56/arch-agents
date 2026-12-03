@@ -134,8 +134,10 @@ fun PaletteScreen(
                             Text(stringResource(R.string.palette_custom_title), color = previewFg, style = MaterialTheme.typography.titleSmall)
                             Text("$customBg · $customAccent", color = previewFg.copy(alpha = 0.72f), style = MaterialTheme.typography.labelSmall)
                         }
-                        TonalAction(stringResource(R.string.palette_apply_custom), enabled = valid) {
-                            store.applyCustom(customBg, customSurface, customFg, customAccent)
+                        if (valid) {
+                            TonalAction(stringResource(R.string.palette_apply_custom)) {
+                                store.applyCustom(customBg, customSurface, customFg, customAccent)
+                            }
                         }
                     }
 
