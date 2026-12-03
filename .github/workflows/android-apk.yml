@@ -6,8 +6,8 @@ on:
       variant:
         description: APK variant
         type: choice
-        options: [foss, preview]
-        default: foss
+        options: [release, foss, preview]
+        default: release
         required: true
 
 permissions:
@@ -112,10 +112,14 @@ jobs:
         run: |
           if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
             printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 -d > ci-upload.keystore
+            resolved_alias=$(keytool -list -keystore ci-upload.keystore -storepass "$SIGNING_KEYSTORE_PASSWORD" 2>/dev/null | sed -n 's/,.*PrivateKeyEntry.*//p' | head -n1 | xargs || true)
+            if [ -z "$resolved_alias" ]; then
+              resolved_alias="$SIGNING_KEY_ALIAS"
+            fi
             cat > keystore.properties <<EOF
           storeFile=ci-upload.keystore
           storePassword=$SIGNING_KEYSTORE_PASSWORD
-          keyAlias=$SIGNING_KEY_ALIAS
+          keyAlias=$resolved_alias
           keyPassword=$SIGNING_KEY_PASSWORD
           EOF
           fi
@@ -137,6 +141,7 @@ jobs:
           APK_VARIANT: ${{ inputs.variant }}
         run: |
           case "$APK_VARIANT" in
+            release) task=assembleFossRelease; build=release ;;
             foss) task=assembleFossDebug; build=debug ;;
             preview) task=assembleFossPreview; build=preview ;;
             *) exit 1 ;;
@@ -145,16 +150,22 @@ jobs:
           echo "apk=app/build/outputs/apk/foss/$build/app-foss-$build.apk" >> "$GITHUB_OUTPUT"
           echo "artifact=omalauncher-foss-$build" >> "$GITHUB_OUTPUT"
 
-      - name: Verify Preview manifest
-        if: inputs.variant == 'preview'
+      - name: Verify APK manifest
+        if: inputs.variant == 'preview' || inputs.variant == 'release'
         env:
           APK_PATH: ${{ steps.build.outputs.apk }}
+          APK_VARIANT: ${{ inputs.variant }}
         run: |
           analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
-          test "$("$analyzer" manifest application-id "$APK_PATH")" = dev.omalauncher.preview
-          "$analyzer" manifest print "$APK_PATH" > "$RUNNER_TEMP/preview-manifest.xml"
-          if grep -Eq 'android\.permission\.(READ_SMS|SEND_SMS|READ_CALL_LOG|WRITE_CALL_LOG|BIND_NOTIFICATION_LISTENER_SERVICE)|widgets\.runtime\.MediaListener' "$RUNNER_TEMP/preview-manifest.xml"; then
-            echo 'Preview contains SMS, call-log, or notification access' >&2
+          if [ "$APK_VARIANT" = "preview" ]; then
+            expected_id="dev.omalauncher.preview"
+          else
+            expected_id="dev.omalauncher"
+          fi
+          test "$("$analyzer" manifest application-id "$APK_PATH")" = "$expected_id"
+          "$analyzer" manifest print "$APK_PATH" > "$RUNNER_TEMP/apk-manifest.xml"
+          if grep -Eq 'android\.permission\.(READ_SMS|SEND_SMS|READ_CALL_LOG|WRITE_CALL_LOG|BIND_NOTIFICATION_LISTENER_SERVICE)|widgets\.runtime\.MediaListener' "$RUNNER_TEMP/apk-manifest.xml"; then
+            echo 'APK contains SMS, call-log, or notification access' >&2
             exit 1
           fi
 

@@ -3,7 +3,10 @@ package dev.omalauncher.ui.settings
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -572,13 +575,19 @@ private fun DynamicSwatch(
     onClick: () -> Unit,
 ) {
     val border by animateColorAsState(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, label = "dynamicSwatch")
+    val borderWidth by animateDpAsState(if (selected) 2.5.dp else 1.dp, animationSpec = spring(stiffness = Spring.StiffnessMediumLow), label = "dynamicBorder")
+    val scale by animateFloatAsState(if (selected) 1f else 0.96f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow), label = "dynamicScale")
     val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier
             .width(120.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
-            .border(if (selected) 2.5.dp else 1.dp, border, shape)
+            .border(borderWidth, border, shape)
             .then(if (selected && picked != null) Modifier.focusRequester(picked) else Modifier)
             .clickable(onClick = onClick)
             .padding(12.dp),
@@ -610,13 +619,19 @@ private fun ThemeSwatch(
     val view = LocalView.current
     fun color(key: String) = hexColor(theme.colors[key]) ?: Color.Gray
     val border by animateColorAsState(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, label = "swatch")
+    val borderWidth by animateDpAsState(if (selected) 2.5.dp else 1.dp, animationSpec = spring(stiffness = Spring.StiffnessMediumLow), label = "swatchBorder")
+    val scale by animateFloatAsState(if (selected) 1f else 0.96f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow), label = "swatchScale")
     val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier
             .width(120.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clip(shape)
             .background(color("background"), shape)
-            .border(if (selected) 2.5.dp else 1.dp, border, shape)
+            .border(borderWidth, border, shape)
             .then(if (selected && picked != null) Modifier.focusRequester(picked) else Modifier)
             .onFocusChanged {
                 if (!pickOnFocus || !it.isFocused || selected) return@onFocusChanged

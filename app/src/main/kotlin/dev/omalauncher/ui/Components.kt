@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
@@ -13,6 +14,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -334,7 +336,6 @@ fun GroupedCard(
             .clip(shape)
             .background(containerColor, shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
             .padding(padding),
         content = content,
     )
@@ -462,7 +463,21 @@ fun <T> ChoicePopup(
         // A popup or dialog is a window of its own, and without supportsRtl Android lays every window out left to right.
         LauncherDirection {
             val selectedFocus = remember { FocusRequester() }
+            val reveal = remember { Animatable(0f) }
+            LaunchedEffect(Unit) {
+                reveal.animateTo(1f, spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMedium))
+            }
             Surface(
+                modifier =
+                    Modifier.graphicsLayer {
+                        val v = reveal.value
+                        alpha = v.coerceIn(0f, 1f)
+                        val s = 0.90f + 0.10f * v
+                        scaleX = s
+                        scaleY = s
+                        translationY = (1f - v) * -10.dp.toPx()
+                        transformOrigin = TransformOrigin(0.5f, 0f)
+                    },
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 shadowElevation = 6.dp,
@@ -644,7 +659,21 @@ fun MenuItems(
     itemPadding: Dp,
     top: @Composable ColumnScope.() -> Unit = {},
 ) {
+    val reveal = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        reveal.animateTo(1f, spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMedium))
+    }
     Surface(
+        modifier =
+            Modifier.graphicsLayer {
+                val v = reveal.value
+                alpha = v.coerceIn(0f, 1f)
+                val s = 0.90f + 0.10f * v
+                scaleX = s
+                scaleY = s
+                translationY = (1f - v) * -10.dp.toPx()
+                transformOrigin = TransformOrigin(0.5f, 0f)
+            },
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = 6.dp,

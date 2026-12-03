@@ -139,7 +139,7 @@ abstract class InstantActivity : ComponentActivity() {
             intent: Intent,
         ) {
             val options = if (Build.VERSION.SDK_INT >= 33) ActivityOptions.makeBasic().setSplashScreenStyle(SplashScreen.SPLASH_SCREEN_STYLE_SOLID_COLOR).toBundle() else null
-            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION), options)
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options)
         }
     }
 }

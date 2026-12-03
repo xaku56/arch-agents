@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An O in Hyprland's cyan-to-green border, open at the corner where a block cursor sits.
-     Master copy: art/app-icon.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -8,17 +6,51 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:pathData="M75,57V44a11,11 0,0 0,-11 -11H44a11,11 0,0 0,-11 11V64a11,11 0,0 0,11 11H57"
-        android:strokeWidth="6"
-        android:strokeLineCap="round">
+        android:pathData="M30,45L46,58L30,71"
+        android:strokeWidth="7.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round">
         <aapt:attr name="android:strokeColor">
-            <gradient android:type="linear" android:startX="30" android:startY="30" android:endX="78" android:endY="78">
-                <item android:offset="0" android:color="#FF33CCFF" />
-                <item android:offset="1" android:color="#FF00FF99" />
+            <gradient
+                android:type="linear"
+                android:startX="30"
+                android:startY="45"
+                android:endX="70"
+                android:endY="71">
+                <item android:offset="0" android:color="#FF7DCFFF" />
+                <item android:offset="1" android:color="#FF7AA2F7" />
             </gradient>
         </aapt:attr>
     </path>
     <path
-        android:fillColor="#FFC0CAF5"
-        android:pathData="M67.5,65h5a2.5,2.5 0,0 1,2.5 2.5v5a2.5,2.5 0,0 1,-2.5 2.5h-5a2.5,2.5 0,0 1,-2.5 -2.5v-5a2.5,2.5 0,0 1,2.5 -2.5z" />
+        android:pathData="M50,71H69"
+        android:strokeWidth="7.5"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="50"
+                android:startY="71"
+                android:endX="69"
+                android:endY="71">
+                <item android:offset="0" android:color="#FF7AA2F7" />
+                <item android:offset="1" android:color="#FFBB9AF7" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M68,32C69.3,39.2 71.8,41.7 79,43C71.8,44.3 69.3,46.8 68,54C66.7,46.8 64.2,44.3 57,43C64.2,41.7 66.7,39.2 68,32Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="57"
+                android:startY="32"
+                android:endX="79"
+                android:endY="54">
+                <item android:offset="0" android:color="#FF9ECE6A" />
+                <item android:offset="0.5" android:color="#FF7DCFFF" />
+                <item android:offset="1" android:color="#FFBB9AF7" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

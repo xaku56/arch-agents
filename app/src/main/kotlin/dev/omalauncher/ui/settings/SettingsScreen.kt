@@ -235,16 +235,32 @@ internal fun UpdatesBox(
     val playScreen = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { launcher.onResult(it.resultCode) }
     if (linux) LaunchedEffect(Unit) { updates.check() }
     LaunchedEffect(Unit) { launcher.check() }
-    val linuxPending = linux && (updates.pending?.count ?: 0) > 0
-    val busy = updates.job is JobState.Working || updates.checking || launcher.checking
+    val pending = updates.pending
+    val working = updates.job is JobState.Working
+    val linuxPending = linux && !working && !updates.checking && (pending?.count ?: 0) > 0
+    val busy = working || updates.checking || launcher.checking
     val launcherShown = launcher.available || launcher.failed
     if (!linux && !launcherShown) return
+    val linuxSummary =
+        when {
+            !linux || linuxPending -> null
+            working -> stringResource(R.string.settings_updating)
+            updates.checking -> stringResource(R.string.settings_checking)
+            pending == null -> stringResource(R.string.settings_not_checked)
+            pending.error != null -> stringResource(pending.error)
+            else -> stringResource(R.string.settings_up_to_date, ago(pending.checkedAt))
+        }
     Column(
         Modifier.padding(bottom = 10.dp).card().animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             val title = if (linux) R.string.settings_system_updates else R.string.settings_launcher_updates
-            Text(stringResource(title), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+            Column(Modifier.weight(1f).padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                if (linuxSummary != null) {
+                    Text(linuxSummary, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+            }
             when {
                 busy -> {}
                 linuxPending || launcher.available -> {}
@@ -255,7 +271,7 @@ internal fun UpdatesBox(
                     }
             }
         }
-        if (linux) LinuxUpdatesRows(runtime)
+        if (linux) LinuxUpdatesRows(runtime, linuxPending)
         if (launcherShown && linux) Text(stringResource(R.string.settings_launcher_updates), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
         if (launcherShown) {
             // Play restarts the launcher, which would cut a running system or widget update off halfway.
@@ -268,22 +284,17 @@ internal fun UpdatesBox(
 }
 
 @Composable
-private fun LinuxUpdatesRows(runtime: Runtime) {
+private fun LinuxUpdatesRows(
+    runtime: Runtime,
+    ready: Boolean,
+) {
     val updates = runtime.updates
     val pending = updates.pending
     val job = updates.job
-    val working = job is JobState.Working
-    val lines =
-        when {
-            working -> listOf(stringResource(R.string.settings_updating))
-            updates.checking -> listOf(stringResource(R.string.settings_checking))
-            pending == null -> listOf(stringResource(R.string.settings_not_checked))
-            pending.error != null -> listOf(stringResource(pending.error))
-            pending.count == 0 -> listOf(stringResource(R.string.settings_up_to_date, ago(pending.checkedAt)))
-            else -> pending.tools.map { "${it.name} ${it.current} → ${it.latest}" } + pending.packages
-        }
-    val ready = (pending?.count ?: 0) > 0 && !working && !updates.checking
-    UpdateLines(lines, ready) { runtime.updateSystem() }
+    if (ready && pending != null) {
+        val lines = pending.tools.map { "${it.name} ${it.current} → ${it.latest}" } + pending.packages
+        UpdateLines(lines, ready = true) { runtime.updateSystem() }
+    }
     JobLog(job)
 }
 

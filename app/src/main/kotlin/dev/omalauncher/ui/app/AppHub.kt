@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -67,6 +68,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -109,6 +111,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
+import dev.omalauncher.linux.JobState
 import dev.omalauncher.linux.LinuxState
 import dev.omalauncher.linux.agentInvocation
 import dev.omalauncher.net.LocalNetwork
@@ -121,6 +124,7 @@ import dev.omalauncher.ui.ChoicePopup
 import dev.omalauncher.ui.ExpressiveSegmentedRow
 import dev.omalauncher.ui.GroupedCard
 import dev.omalauncher.ui.Icons
+import dev.omalauncher.ui.LocalPanelBack
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.TonalAction
@@ -135,13 +139,17 @@ import dev.omalauncher.ui.keysRoot
 import dev.omalauncher.ui.rememberAskPermission
 import dev.omalauncher.ui.settings.AgentsListContent
 import dev.omalauncher.ui.settings.AppearanceAndTerminalSettings
+import dev.omalauncher.ui.settings.LicensesScreen
+import dev.omalauncher.ui.settings.LinkedComputersScreen
 import dev.omalauncher.ui.settings.LinuxProgress
 import dev.omalauncher.ui.settings.LinuxScreenContent
 import dev.omalauncher.ui.settings.PackagesListContent
+import dev.omalauncher.ui.settings.PermissionsScreen
 import dev.omalauncher.ui.settings.PrimaryButton
 import dev.omalauncher.ui.settings.SettingsPage
 import dev.omalauncher.ui.settings.SetupScreen
 import dev.omalauncher.ui.settings.SetupUpdates
+import dev.omalauncher.ui.settings.ThemeCatalogScreen
 import dev.omalauncher.ui.settings.UpdatesBox
 import dev.omalauncher.voice.Speech
 import kotlinx.coroutines.flow.collectLatest
@@ -181,59 +189,93 @@ fun AppHubRoot(runtime: Runtime) {
 private fun AppScaffold(runtime: Runtime) {
     var tab by rememberSaveable { mutableStateOf(HubTab.Home) }
     var sysSection by rememberSaveable { mutableStateOf(SystemSection.Agents) }
+    var subpage by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
 
     LaunchedEffect(Unit) { runtime.announcements.check() }
     AnnouncementDialog(runtime)
 
     fun openSystem(section: SystemSection) {
+        subpage = null
         sysSection = section
         tab = HubTab.System
     }
 
-    BackHandler(enabled = tab != HubTab.Home) {
-        tab = HubTab.Home
+    BackHandler(enabled = subpage != null || tab != HubTab.Home) {
+        if (subpage != null) {
+            subpage = null
+        } else {
+            tab = HubTab.Home
+        }
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets.safeDrawing,
-        bottomBar = {
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ) {
-                for (item in HubTab.entries) {
-                    NavigationBarItem(
-                        selected = tab == item,
-                        onClick = { tab = item },
-                        icon = { Icon(item.icon, contentDescription = null) },
-                        label = { Text(stringResource(item.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    )
-                }
+    AnimatedContent(
+        targetState = subpage,
+        transitionSpec = {
+            val slide = spring<androidx.compose.ui.unit.IntOffset>(stiffness = Spring.StiffnessMediumLow)
+            if (targetState != null) {
+                (slideInHorizontally(slide) { w -> w / 3 } + fadeIn(tween(200)))
+                    .togetherWith(slideOutHorizontally(slide) { w -> -w / 8 } + fadeOut(tween(150)))
+            } else {
+                (slideInHorizontally(slide) { w -> -w / 8 } + fadeIn(tween(200)))
+                    .togetherWith(slideOutHorizontally(slide) { w -> w / 3 } + fadeOut(tween(160)))
             }
         },
-    ) { innerPadding ->
-        Box(
-            Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Box(Modifier.widthIn(max = ReadingWidth).fillMaxSize()) {
-                AnimatedContent(
-                    targetState = tab,
-                    transitionSpec = {
-                        val forward = targetState.ordinal >= initialState.ordinal
-                        val slide = spring<androidx.compose.ui.unit.IntOffset>(stiffness = Spring.StiffnessMediumLow)
-                        (slideInHorizontally(slide) { w -> if (forward) w / 10 else -w / 10 } + fadeIn(tween(180)))
-                            .togetherWith(slideOutHorizontally(slide) { w -> if (forward) -w / 10 else w / 10 } + fadeOut(tween(140)))
-                    },
-                    label = "hubTabTransition",
-                ) { currentTab ->
-                    when (currentTab) {
-                        HubTab.Home -> HomeTab(runtime, onOpenSystem = ::openSystem)
-                        HubTab.System -> SystemTab(runtime, sysSection, onSelectSection = { sysSection = it })
-                        HubTab.Settings -> SettingsTab(runtime)
+        label = "appSubpageTransition",
+    ) { page ->
+        if (page != null) {
+            val closeSubpage = { subpage = null }
+            CompositionLocalProvider(LocalPanelBack provides closeSubpage) {
+                when (page) {
+                    SettingsPage.Themes -> ThemeCatalogScreen(runtime.themes, onDismiss = closeSubpage)
+                    SettingsPage.Permissions -> PermissionsScreen(runtime, onDismiss = closeSubpage)
+                    SettingsPage.Computers -> LinkedComputersScreen(runtime, onDismiss = closeSubpage, onLinux = { openSystem(SystemSection.Linux) })
+                    SettingsPage.Licenses -> LicensesScreen(onDismiss = closeSubpage)
+                    else -> Unit
+                }
+            }
+        } else {
+            Scaffold(
+                containerColor = MaterialTheme.colorScheme.background,
+                contentWindowInsets = WindowInsets.safeDrawing,
+                bottomBar = {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    ) {
+                        for (item in HubTab.entries) {
+                            NavigationBarItem(
+                                selected = tab == item,
+                                onClick = { tab = item },
+                                icon = { Icon(item.icon, contentDescription = null) },
+                                label = { Text(stringResource(item.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            )
+                        }
+                    }
+                },
+            ) { innerPadding ->
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .consumeWindowInsets(innerPadding),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    Box(Modifier.widthIn(max = ReadingWidth).fillMaxSize()) {
+                        AnimatedContent(
+                            targetState = tab,
+                            transitionSpec = {
+                                val forward = targetState.ordinal >= initialState.ordinal
+                                val slide = spring<androidx.compose.ui.unit.IntOffset>(stiffness = Spring.StiffnessMediumLow)
+                                (slideInHorizontally(slide) { w -> if (forward) w / 10 else -w / 10 } + fadeIn(tween(180)))
+                                    .togetherWith(slideOutHorizontally(slide) { w -> if (forward) -w / 10 else w / 10 } + fadeOut(tween(140)))
+                            },
+                            label = "hubTabTransition",
+                        ) { currentTab ->
+                            when (currentTab) {
+                                HubTab.Home -> HomeTab(runtime, onOpenSystem = ::openSystem)
+                                HubTab.System -> SystemTab(runtime, sysSection, onSelectSection = { sysSection = it })
+                                HubTab.Settings -> SettingsTab(runtime, onOpenSubpage = { subpage = it })
+                            }
+                        }
                     }
                 }
             }
@@ -338,8 +380,11 @@ private fun HomeTab(
                                 }
                             }
                         }
-                        item(key = "setup_updates") {
-                            SetupUpdates(runtime)
+                        val setupUpdateState by runtime.bootstrap.updates.collectAsState()
+                        if (setupUpdateState is JobState.Working || setupUpdateState is JobState.Failed) {
+                            item(key = "setup_updates") {
+                                SetupUpdates(runtime)
+                            }
                         }
                         val pendingUpdates = runtime.updates.pending?.count ?: 0
                         if (pendingUpdates > 0) {
@@ -406,7 +451,11 @@ private fun HomeTab(
                                             itemVerticalAlignment = Alignment.CenterVertically,
                                         ) {
                                             Text(agent.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
-                                            if (isDefault) {
+                                            AnimatedVisibility(
+                                                visible = isDefault,
+                                                enter = fadeIn(tween(160)) + scaleIn(initialScale = 0.85f),
+                                                exit = fadeOut(tween(120)) + scaleOut(targetScale = 0.85f),
+                                            ) {
                                                 Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
                                                     Text(
                                                         stringResource(R.string.agents_default_badge),
@@ -423,7 +472,7 @@ private fun HomeTab(
                                             stringResource(agent.description),
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             style = MaterialTheme.typography.bodySmall,
-                                            maxLines = 2,
+                                            maxLines = 3,
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                     }
@@ -474,13 +523,15 @@ private fun HomeTopHeader(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        val dotColor =
+        val dotColor by animateColorAsState(
             when {
                 linuxState == LinuxState.Installed && !runtime.linuxStopped && runtime.linuxRunning -> MaterialTheme.colorScheme.tertiary
                 linuxState is LinuxState.Installing -> MaterialTheme.colorScheme.primary
                 linuxState is LinuxState.Failed -> MaterialTheme.colorScheme.error
                 else -> MaterialTheme.colorScheme.onSurfaceVariant
-            }
+            },
+            label = "hubStatusDot",
+        )
         val label =
             when (linuxState) {
                 LinuxState.Installed ->
@@ -822,7 +873,10 @@ private fun SystemTab(
 }
 
 @Composable
-private fun SettingsTab(runtime: Runtime) {
+private fun SettingsTab(
+    runtime: Runtime,
+    onOpenSubpage: (SettingsPage) -> Unit,
+) {
     val context = LocalContext.current
     var localNetworkMissing by remember { mutableStateOf(LocalNetwork.missing(context)) }
     val askLocalNetwork = rememberAskPermission(LocalNetwork.PERMISSION) { localNetworkMissing = !it }
@@ -850,7 +904,7 @@ private fun SettingsTab(runtime: Runtime) {
         )
         AppearanceAndTerminalSettings(
             runtime = runtime,
-            onBrowse = { runtime.openSettings(SettingsPage.Themes) },
+            onBrowse = { onOpenSubpage(SettingsPage.Themes) },
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(20.dp))
@@ -909,14 +963,14 @@ private fun SettingsTab(runtime: Runtime) {
                 count = total,
                 title = stringResource(R.string.settings_permissions),
                 subtitle = stringResource(R.string.settings_permissions_subtitle),
-                onClick = { runtime.openSettings(SettingsPage.Permissions) },
+                onClick = { onOpenSubpage(SettingsPage.Permissions) },
             )
             SettingsRowCard(
                 index = rowIndex++,
                 count = total,
                 title = stringResource(R.string.link_computers_title),
                 subtitle = linkedComputersSubtitle(runtime),
-                onClick = { runtime.openSettings(SettingsPage.Computers) },
+                onClick = { onOpenSubpage(SettingsPage.Computers) },
             )
             SettingsRowCard(
                 index = rowIndex++,
@@ -930,7 +984,7 @@ private fun SettingsTab(runtime: Runtime) {
                 count = total,
                 title = stringResource(R.string.settings_licenses),
                 subtitle = stringResource(R.string.settings_licenses_subtitle),
-                onClick = { runtime.openSettings(SettingsPage.Licenses) },
+                onClick = { onOpenSubpage(SettingsPage.Licenses) },
             )
         }
         Spacer(Modifier.height(16.dp))

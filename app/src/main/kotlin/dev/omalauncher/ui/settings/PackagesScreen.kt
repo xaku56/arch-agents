@@ -1,5 +1,11 @@
 package dev.omalauncher.ui.settings
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -139,29 +145,43 @@ private fun PackageRow(
                 }
             }
             val confirm = remember { FocusRequester() }
-            when {
-                state is JobState.Working -> Text(stringResource(R.string.linux_job_working, stringResource(state.action)), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
-                pkg.installed && core ->
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    ) {
-                        Text(
-                            stringResource(R.string.packages_required),
-                            Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                pkg.installed && confirming -> TonalAction(
-                    stringResource(R.string.packages_confirm),
-                    Modifier.focusRequester(confirm).passesKeys(),
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    onClick = onRemove,
-                )
-                pkg.installed -> BracketAction(stringResource(R.string.packages_remove), MaterialTheme.colorScheme.error, Modifier.takesPassedKeys().passesKeys(confirm)) { confirming = true }
-                else -> TonalAction(stringResource(R.string.packages_install), Modifier.takesPassedKeys().passesKeys(), onClick = onInstall)
+            val actionPhase =
+                when {
+                    state is JobState.Working -> 0
+                    pkg.installed && core -> 1
+                    pkg.installed && confirming -> 2
+                    pkg.installed -> 3
+                    else -> 4
+                }
+            AnimatedContent(
+                targetState = actionPhase,
+                transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.9f)).togetherWith(fadeOut() + scaleOut(targetScale = 0.9f)) },
+                label = "packageAction",
+            ) { phase ->
+                when (phase) {
+                    0 -> Text(stringResource(R.string.linux_job_working, stringResource(state.action)), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                    1 ->
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        ) {
+                            Text(
+                                stringResource(R.string.packages_required),
+                                Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        }
+                    2 -> TonalAction(
+                        stringResource(R.string.packages_confirm),
+                        Modifier.focusRequester(confirm).passesKeys(),
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        onClick = onRemove,
+                    )
+                    3 -> BracketAction(stringResource(R.string.packages_remove), MaterialTheme.colorScheme.error, Modifier.takesPassedKeys().passesKeys(confirm)) { confirming = true }
+                    else -> TonalAction(stringResource(R.string.packages_install), Modifier.takesPassedKeys().passesKeys(), onClick = onInstall)
+                }
             }
         }
         JobLog(state)
