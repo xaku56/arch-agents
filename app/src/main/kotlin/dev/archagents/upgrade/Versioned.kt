@@ -7,7 +7,7 @@ import org.json.JSONTokener
 import java.io.File
 
 /**
- * Persisted JSON carries its schema version: `{"v": N, "data": вЂ¦}`. Readers
+ * Persisted JSON carries its schema version: `{"v": N, "data": …}`. Readers
  * upgrade older documents step by step through [read]'s `migrate`, so a
  * format change in a new APK never discards what users saved.
  */

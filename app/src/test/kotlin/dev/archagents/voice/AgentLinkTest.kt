@@ -60,8 +60,8 @@ class AgentLinkTest {
     @Test fun claudeFailedTurn() {
         val link = ClaudeLink(write)
         assertEquals(
-            listOf(LinkEvent.Done(error = "Not logged in В· Please run /login")),
-            link.read("""{"type":"result","subtype":"success","is_error":true,"result":"Not logged in В· Please run /login"}"""),
+            listOf(LinkEvent.Done(error = "Not logged in · Please run /login")),
+            link.read("""{"type":"result","subtype":"success","is_error":true,"result":"Not logged in · Please run /login"}"""),
         )
     }
 

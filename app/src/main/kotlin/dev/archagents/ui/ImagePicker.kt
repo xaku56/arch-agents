@@ -42,7 +42,8 @@ class ImagePicker(
             activity.withResumed {
                 val runtime = runtime()
                 if (keyTarget != null && runtime.keyboard.target !== keyTarget) return@withResumed
-                if (window != null && !runtime.terminals.refocus(window)) return@withResumed
+                if (window != null && window !in runtime.wm.appWindows) return@withResumed
+                if (window != null) runtime.wm.focus(window)
                 sink?.takeIf { it.isAttachedToWindow }?.let(::showKeyboard)
                 if (uris.isNotEmpty()) runtime.keyboard.insertImages(uris)
             }

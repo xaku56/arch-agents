@@ -183,7 +183,6 @@ import dev.archagents.ui.TonalAction
 import dev.archagents.ui.card
 import dev.archagents.ui.MicIcon
 import dev.archagents.ui.VoiceIcon
-import dev.archagents.ui.settings.SettingsPage
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -323,7 +322,7 @@ fun VoiceScreen(
                     val name = (installing ?: session.agent)?.name ?: stringResource(R.string.activity_voice)
                     val pickable = many && !session.busy && !speech.listening
                     BasicText(
-                        if (many) "$name в–ѕ" else name,
+                        if (many) "$name ▾" else name,
                         Modifier
                             .clip(LauncherStyle.shape(8.dp))
                             .clickable(enabled = pickable) { picking = true }
@@ -335,7 +334,7 @@ fun VoiceScreen(
                     )
                     if (picking) {
                         val install = stringResource(R.string.agents_install)
-                        val installingNow = stringResource(R.string.linux_job_installing) + "вЂ¦"
+                        val installingNow = stringResource(R.string.linux_job_installing) + "…"
                         ChoicePopup(
                             options = options,
                             selected = installing ?: session.agent,
@@ -362,7 +361,7 @@ fun VoiceScreen(
                         )
                     }
                 }
-                if (ready) Chip((if (session.approveAll) "в—Џ " else "в—‹ ") + stringResource(R.string.voice_allow_all), if (session.approveAll) yellow else Palette.muted) { session.approveEverything(!session.approveAll) }
+                if (ready) Chip((if (session.approveAll) "● " else "○ ") + stringResource(R.string.voice_allow_all), if (session.approveAll) yellow else Palette.muted) { session.approveEverything(!session.approveAll) }
                 if (ready && !session.busy) {
                     if (session.transcript.isNotEmpty()) {
                         TopIcon(Icons.Plus, stringResource(R.string.voice_new)) {
@@ -394,7 +393,7 @@ fun VoiceScreen(
                 ) {
                     Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) { VoiceIcon(Palette.muted) }
                     Column(Modifier.widthIn(max = CONVERSATION)) {
-                        if (state is JobState.Working) BasicText("${stringResource(state.action)}вЂ¦", style = Mono.copy(color = Palette.accent))
+                        if (state is JobState.Working) BasicText("${stringResource(state.action)}…", style = Mono.copy(color = Palette.accent))
                         JobLog(state)
                         if (state is JobState.Failed) BracketAction(stringResource(R.string.home_retry), Palette.accent) { session.install(installing) }
                     }
@@ -405,7 +404,7 @@ fun VoiceScreen(
                     runCatching { context.startActivity(settings) }.onFailure { context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 }
             } else if (session.agent == null) {
-                Missing(Modifier.weight(1f).fillMaxWidth(), stringResource(R.string.voice_no_agent), stringResource(R.string.voice_agents)) { runtime.openSettings(SettingsPage.Agents) }
+                Missing(Modifier.weight(1f).fillMaxWidth(), stringResource(R.string.voice_no_agent), stringResource(R.string.voice_agents)) { runtime.openAgents() }
             } else {
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     val most = if (typing) 96f else 250f
@@ -456,7 +455,7 @@ fun VoiceScreen(
                                 for (s in steps.dropLast(1).takeLast(6)) BasicText("  " + s.trim(), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                BasicText("в—Џ ", style = Mono.copy(color = yellow))
+                                BasicText("● ", style = Mono.copy(color = yellow))
                                 BasicText(steps.lastOrNull()?.trim() ?: stringResource(R.string.voice_thinking), Modifier.weight(1f), style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Small), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 if (steps.size > 1) BasicText(pluralStringResource(R.plurals.voice_steps, steps.size, steps.size), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
                             }
@@ -717,7 +716,7 @@ private fun VoiceSettings(
                         val region = v.locale.getDisplayCountry(launcher).ifEmpty { AppLanguage.name(v.locale.language) }
                         val twin = region + "|" + v.name.substringAfter("-x-", v.name).substringBeforeLast('-')
                         val n = numbers.getOrPut(twin) { (count[region] ?: 0).plus(1).also { count[region] = it } }
-                        v.name to (if (v.isNetworkConnectionRequired) "$region $n В· ${resources.getString(R.string.voice_online)}" else "$region $n")
+                        v.name to (if (v.isNetworkConnectionRequired) "$region $n · ${resources.getString(R.string.voice_online)}" else "$region $n")
                     }
                 }
             val current = voices.firstOrNull { it.name == session.voice }
@@ -750,7 +749,7 @@ private fun VoiceSettings(
         Setting(stringResource(R.string.voice_speed)) {
             Row {
                 for (r in RATES) {
-                    Chip("${r.toString().removeSuffix(".0")}Г—", if (r == session.rate) Palette.accent else Palette.muted) { use(rate = r) }
+                    Chip("${r.toString().removeSuffix(".0")}×", if (r == session.rate) Palette.accent else Palette.muted) { use(rate = r) }
                 }
             }
         }
@@ -908,7 +907,7 @@ private fun Pick(
     text: String,
     onClick: () -> Unit,
 ) = BasicText(
-    "$text в–ѕ",
+    "$text ▾",
     Modifier.clip(LauncherStyle.shape(8.dp)).clickable(onClick = onClick).padding(vertical = 6.dp),
     style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Item),
 )
@@ -982,7 +981,7 @@ private fun Message(
                     style = Mono.copy(color = Palette.foreground),
                 )
             }
-        "note" -> BasicText("В· " + e.text, Modifier.fillMaxWidth(), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        "note" -> BasicText("· " + e.text, Modifier.fillMaxWidth(), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
         "you-image" -> {
             val file = e.text.substringBefore('|')
             val bitmap = rememberBitmap(file, 600, bitmaps)
@@ -1004,7 +1003,7 @@ private fun Message(
                 BasicText(name, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
             }
         }
-        else -> BasicText(e.text.ifBlank { "вЂ¦" }, Modifier.fillMaxWidth(), style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Item))
+        else -> BasicText(e.text.ifBlank { "…" }, Modifier.fillMaxWidth(), style = Mono.copy(color = Palette.foreground, fontSize = TextSize.Item))
     }
 }
 
@@ -1168,7 +1167,7 @@ private fun Orb(
         val fill = max(fill, 0.45f * press)
         val c = Offset(this.size.width / 2, this.size.height / 2)
         val r = min(this.size.width, this.size.height) / 2 - 10.dp.toPx()
-        // A radial gradient of radius в‰¤ 0 throws.
+        // A radial gradient of radius ≤ 0 throws.
         if (r <= 0f) return@Canvas
         val swell = if (waiting) breath else 0f
         val core = r * 0.72f * (1f + 0.035f * swell)

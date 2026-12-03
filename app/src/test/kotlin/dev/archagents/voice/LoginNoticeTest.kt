@@ -8,15 +8,15 @@ import org.junit.Test
 class LoginNoticeTest {
     @Test
     fun hermesWithoutAProviderOffersToLogIn() {
-        val said = "вљ пёЏ Hermes is not connected to any AI provider yet. Run `hermes model` to pick one.\n\nThen ask again."
+        val said = "⚠️ Hermes is not connected to any AI provider yet. Run `hermes model` to pick one.\n\nThen ask again."
         val notice = VoiceSession.failure("admitted_turn_failed", said)
-        assertEquals("вљ пёЏ Hermes is not connected to any AI provider yet.", notice)
+        assertEquals("⚠️ Hermes is not connected to any AI provider yet.", notice)
         assertTrue(VoiceSession.needsLogin(notice))
     }
 
     @Test
     fun anErrorThatSaysSoItselfStays() {
-        assertEquals("Not logged in В· Please run /login", VoiceSession.failure("Not logged in В· Please run /login", "anything"))
+        assertEquals("Not logged in · Please run /login", VoiceSession.failure("Not logged in · Please run /login", "anything"))
     }
 
     @Test

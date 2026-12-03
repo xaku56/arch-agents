@@ -313,7 +313,7 @@ private class Run(
     val background: String? = null,
 )
 
-private val PROMPT = listOf(Run("~", "green"), Run(" "), Run("вќЇ", "blue"), Run(" "))
+private val PROMPT = listOf(Run("~", "green"), Run(" "), Run("❯", "blue"), Run(" "))
 
 private val PREVIEW =
     listOf(

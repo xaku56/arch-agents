@@ -279,8 +279,8 @@ internal class SherpaVoice(
         const val FIRST = 80
         const val FIRST_MIN = 20
 
-        private val SENTENCE_END = setOf('.', '!', '?', 'вЂ¦', 'гЂ‚', 'пјЃ', 'пјџ')
-        private val PAUSES = setOf(',', ';', ':', 'вЂ“', 'вЂ”', 'пјЊ', 'пј›', 'пјљ', 'гЂЃ')
+        private val SENTENCE_END = setOf('.', '!', '?', '…', '。', '！', '？')
+        private val PAUSES = setOf(',', ';', ':', '–', '—', '，', '；', '：', '、')
 
         /** Supertonic reads a text without letters or digits ("...", emoji) as babble or silence. */
         fun parts(

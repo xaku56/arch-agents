@@ -45,7 +45,7 @@ internal fun formatDate(
     millis: Long,
 ): String {
     val sameYear = DateFormat.format("yyyy", millis) == DateFormat.format("yyyy", System.currentTimeMillis())
-    // The order a language writes a date in: "Nov 16" in English, "11жњ€16ж—Ґ" in Japanese.
+    // The order a language writes a date in: "Nov 16" in English, "11月16日" in Japanese.
     val date = DateFormat.format(DateFormat.getBestDateTimePattern(Locale.getDefault(), if (sameYear) "MMMd" else "yMMMd"), millis)
     return "$date, ${DateFormat.getTimeFormat(context).format(millis)}"
 }

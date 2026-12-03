@@ -449,7 +449,7 @@ class WebSocket private constructor(
             return v
         }
 
-        /** Codes a close frame may carry (RFC 6455 7.4): the defined ones and 3000вЂ“4999 for applications. */
+        /** Codes a close frame may carry (RFC 6455 7.4): the defined ones and 3000–4999 for applications. */
         private fun validCloseCode(code: Int) = code in 1000..1003 || code in 1007..1011 || code in 3000..4999
 
         private fun closePayload(

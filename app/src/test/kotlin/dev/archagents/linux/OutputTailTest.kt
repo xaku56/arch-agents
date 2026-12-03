@@ -18,26 +18,26 @@ class OutputTailTest {
     @Test fun miseFramesReplaceEachOther() {
         val output =
             """
-            mise by @jdx вЂ“ installing 2 tools
-            mise в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘ 0/2 В· 3.0s
+            mise by @jdx – installing 2 tools
+            mise ░░░░░░░░░░░░░░░░ 0/2 · 3.0s
               jq@1.7.1  installing  3.0s
               fd@10.2.0  installing  3.0s
-            mise в–€в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘ 0/2 В· 6.0s
-              jq@1.7.1  downloading  6.0s  0.2/1.7 MB В· 154 kB/s
+            mise █░░░░░░░░░░░░░░░ 0/2 · 6.0s
+              jq@1.7.1  downloading  6.0s  0.2/1.7 MB · 154 kB/s
               fd@10.2.0  downloading  6.0s
-            mise вњ“ jq@1.7.1  7.4s  jq-linux-arm64
-            mise в–€в–€в–€в–€в–€в–€в–€в–€в–‘в–‘в–‘в–‘в–‘в–‘в–‘в–‘ 1/2 В· 9.0s
-              fd@10.2.0  downloading  9.0s  0.9/1.7 MB В· 220 kB/s
-            mise вњ“ fd@10.2.0  10.1s
-            mise в–€в–€в–€в–€в–€в–€в–€в–€в–€в–€в–€в–€в–€в–€в–€в–€ 2/2 В· installed 2 tools in 10.2s
+            mise ✓ jq@1.7.1  7.4s  jq-linux-arm64
+            mise ████████░░░░░░░░ 1/2 · 9.0s
+              fd@10.2.0  downloading  9.0s  0.9/1.7 MB · 220 kB/s
+            mise ✓ fd@10.2.0  10.1s
+            mise ████████████████ 2/2 · installed 2 tools in 10.2s
             mise WARN  jq installed but not activated
             """.trimIndent() + "\n"
         assertEquals(
             listOf(
-                "mise by @jdx вЂ“ installing 2 tools",
-                "mise вњ“ jq@1.7.1  7.4s  jq-linux-arm64",
-                "mise вњ“ fd@10.2.0  10.1s",
-                "mise в–€в–€в–€в–€в–€в–€в–€в–€в–€в–€в–€в–€в–€в–€в–€в–€ 2/2 В· installed 2 tools in 10.2s",
+                "mise by @jdx – installing 2 tools",
+                "mise ✓ jq@1.7.1  7.4s  jq-linux-arm64",
+                "mise ✓ fd@10.2.0  10.1s",
+                "mise ████████████████ 2/2 · installed 2 tools in 10.2s",
                 "mise WARN  jq installed but not activated",
             ),
             tail(output),
@@ -46,8 +46,8 @@ class OutputTailTest {
 
     @Test fun framesSurviveTheTailDroppingLines() {
         val t = OutputTail(max = 3)
-        listOf("a", "b", "c", "x в–€в–€в–€в–€ 1", "  tool", "d", "x в–€в–€в–€в–€ 2").forEach { t.add(it) }
-        assertEquals(listOf("d", "x в–€в–€в–€в–€ 2"), t.toList())
+        listOf("a", "b", "c", "x ████ 1", "  tool", "d", "x ████ 2").forEach { t.add(it) }
+        assertEquals(listOf("d", "x ████ 2"), t.toList())
     }
 
     @Test fun windowsLineEndsAreNewlines() {

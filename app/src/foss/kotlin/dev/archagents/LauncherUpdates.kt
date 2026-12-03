@@ -75,7 +75,7 @@ class LauncherUpdates(
 
         private val TAG_VERSION = Regex("""v(\d+(?:\.\d+)*)""")
 
-        /** GitHub releases also hold drafts, pre-releases and tags that aren't the app's, like mesa-zink-вЂ¦; the app's are like v1.5.0. */
+        /** GitHub releases also hold drafts, pre-releases and tags that aren't the app's, like mesa-zink-…; the app's are like v1.5.0. */
         fun newerRelease(
             json: String,
             current: String,

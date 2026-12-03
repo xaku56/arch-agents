@@ -61,7 +61,7 @@ class VtTest {
     }
 
     @Test fun wideCharacters() {
-        write("ж—Ґxрџ™‚eМЃ|")
+        write("日x🙂é|")
         val s = screen()
         assertEquals(0x65e5, s.codepoints[0])
         assertTrue(s.flags[0] and Cells.WIDE != 0)
@@ -168,10 +168,10 @@ class VtTest {
     }
 
     @Test fun utf8SplitAcrossWrites() {
-        val bytes = "ж—Ґжњ¬".encodeToByteArray()
+        val bytes = "日本".encodeToByteArray()
         vt.write(bytes.copyOfRange(0, 2), 2)
         vt.write(bytes.copyOfRange(2, bytes.size))
-        assertEquals("ж—Ґжњ¬", vt.text())
+        assertEquals("日本", vt.text())
         assertArrayEquals(intArrayOf(0x65e5, 0, 0x672c), screen().codepoints.copyOfRange(0, 3))
     }
 
@@ -303,7 +303,7 @@ class VtTest {
         assertEquals(emptyList<VtEvent>(), vt.events())
         write("\u0007\u001b]2;my title\u0007\u001b]52;c;aMOkbGxv\u0007\u001b]777;notify;Done;All passed\u0007")
         assertEquals(
-            listOf(VtEvent.Bell, VtEvent.Copy("hГ¤llo"), VtEvent.Notify("Done", "All passed")),
+            listOf(VtEvent.Bell, VtEvent.Copy("hällo"), VtEvent.Notify("Done", "All passed")),
             vt.events(),
         )
         assertEquals(emptyList<VtEvent>(), vt.events())

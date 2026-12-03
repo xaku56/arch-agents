@@ -453,7 +453,7 @@ class VoiceSession(
         approvals.remove(a)
         if (always) this.always += a.key
         val what = if (a.act.verb == Act.Verb.Run) a.act.what else a.label
-        transcript += Entry("note", (if (allow) "вњ“ " else "вњ— ") + what + if (always) " В· " + str(R.string.voice_always) else "")
+        transcript += Entry("note", (if (allow) "✓ " else "✗ ") + what + if (always) " · " + str(R.string.voice_always) else "")
         saveTranscript()
         val took = link?.answer(id, allow, always, instead) ?: true
         // ACP can't take what to do instead with the refusal.
@@ -474,7 +474,7 @@ class VoiceSession(
         val a = approvals.firstOrNull { it.id == id } ?: return
         approvals.remove(a)
         if (answer == null) {
-            transcript += Entry("note", "вњ— " + str(R.string.voice_skipped))
+            transcript += Entry("note", "✗ " + str(R.string.voice_skipped))
             saveTranscript()
         }
         link?.answerQuestion(id, answer)
@@ -980,7 +980,7 @@ class VoiceSession(
         private val LOGIN = Regex("log ?in|sign ?in|authenticat|api key|credential|not connected to any (ai )?provider", RegexOption.IGNORE_CASE)
 
         /**
-         * Hermes answers "вљ пёЏ Hermes is not connected to any AI provider yet. Run `hermes model`вЂ¦" and then fails with
+         * Hermes answers "⚠️ Hermes is not connected to any AI provider yet. Run `hermes model`…" and then fails with
          * just "admitted_turn_failed".
          */
         internal fun failure(
@@ -1031,7 +1031,7 @@ class VoiceSession(
             val lines = mutableListOf<String>()
             for (a in parts) {
                 when (a) {
-                    is Attachment.Picture -> lines += "[The user attached a picture: ${a.guestPath} вЂ” look at it.]"
+                    is Attachment.Picture -> lines += "[The user attached a picture: ${a.guestPath} — look at it.]"
                     is Attachment.Pasted -> {
                         // Longer than any run of backticks in it, so a code block inside doesn't end the fence.
                         val fence = "`".repeat(maxOf(3, (Regex("`+").findAll(a.text).maxOfOrNull { it.value.length } ?: 0) + 1))
@@ -1070,85 +1070,85 @@ class VoiceSession(
         private const val EDGE = "[\\s\\p{P}]*"
 
         /** How an Arabic word in -an ends, as speech-to-text writes it: a bare alef, or with the tanween before or after it. */
-        private const val AN = "(?:Ш§\\u064B?|\\u064BШ§)"
+        private const val AN = "(?:ا\\u064B?|\\u064Bا)"
 
-        /** Persian ЫЊ and Ъ©, or the Arabic letters speech-to-text may write for them. */
-        private const val Y = "[ЫЊЩЉ]"
-        private const val K = "[Ъ©Щѓ]"
+        /** Persian ی and ک, or the Arabic letters speech-to-text may write for them. */
+        private const val Y = "[یي]"
+        private const val K = "[کك]"
 
-        /** Inside a Persian compound (Щ†Щ…ЫЊвЂЊШ®Щ€Ш§Щ…): a half-space, a space or nothing. */
+        /** Inside a Persian compound (نمی‌خوام): a half-space, a space or nothing. */
         private const val ZW = "[\\u200C ]?"
 
-        /** ШЄШЈЫЊЫЊШЇ as it's spelled: ШЄШЈЫЊЫЊШЇ, ШЄШ§ЫЊЫЊШЇ, ШЄШ§Ш¦ЫЊШЇ. */
-        private const val TAYID = "ШЄ[ШЈШ§][ЫЊЩЉШ¦]${Y}ШЇ"
+        /** تأیید as it's spelled: تأیید, تایید, تائید. */
+        private const val TAYID = "ت[أا][یيئ]${Y}د"
 
         /**
          * After an Arabic yes that is also the first word of Persian sentences: not when a Persian sentence goes on,
-         * told by a letter only Persian has before any punctuation ("ШЄЩ…Ш§Щ… ЩЃШ§ЫЊЩ„вЂЊЩ‡Ш§вЂ¦" is all files, "Щ…Щ€Ш§ЩЃЩ‚ Щ†ЫЊШіШЄЩ…" I don't agree).
+         * told by a letter only Persian has before any punctuation ("تمام فایل‌ها…" is all files, "موافق نیستم" I don't agree).
          */
-        private const val NOT_PERSIAN = "(?!\\s+[^\\p{P}]*[ЩѕЪ†ЪЪЇЪ©ЫЊ\\u200C])"
+        private const val NOT_PERSIAN = "(?!\\s+[^\\p{P}]*[پچژگکی\\u200C])"
         internal val YES =
             Regex(
                 "^$EDGE(?:(?:yes|yeah|yep|sure|ok|okay|allow|allowed|approve|go ahead|do it|go|fine|alright|please do|" +
-                    "ja|klar|si|sГ­|vale|claro|oui|ouais|d'accord|dвЂ™accord|vas-y|vas y|bien sГ»r|sim|pode|ya|iya|boleh|oke|РґР°|РєРѕРЅРµС‡РЅРѕ|РґР°РІР°Р№|С…РѕСЂРѕС€Рѕ|Р»Р°РґРЅРѕ|РјРѕР¶РЅРѕ|" +
-                    "Р·РІС–СЃРЅРѕ|РіР°СЂР°Р·Рґ|РґРѕР±СЂРµ|РјРѕР¶РЅР°|evet|tamam|tamamdД±r|olur|tabii|tabi|elbette|onayla|onaylД±yorum|izin ver|devam et|sГ¬|certo|certamente|va bene|d'accordo|dвЂ™accordo|vai pure|procedi|fallo|consenti|autorizza|" +
+                    "ja|klar|si|sí|vale|claro|oui|ouais|d'accord|d’accord|vas-y|vas y|bien sûr|sim|pode|ya|iya|boleh|oke|да|конечно|давай|хорошо|ладно|можно|" +
+                    "звісно|гаразд|добре|можна|evet|tamam|tamamdır|olur|tabii|tabi|elbette|onayla|onaylıyorum|izin ver|devam et|sì|certo|certamente|va bene|d'accordo|d’accordo|vai pure|procedi|fallo|consenti|autorizza|" +
                     // Vietnamese; capitals listed where speech-to-text may start with one (no UNICODE_CASE).
-                    "vГўng|б»«|б»Є|б»«m|б»Єm|dбєЎ Д‘Ж°б»Јc|Д‘б»“ng ГЅ|Дђб»“ng ГЅ|cho phГ©p|lГ m Д‘i|tiбєїp tб»Ґc|Д‘Ж°б»Јc rб»“i|ДђЖ°б»Јc rб»“i|chбєЇc chбєЇn rб»“i)(?![\\p{L}\\p{N}])" +
-                    // Vietnamese yes, but only alone: "cГі thб»ѓвЂ¦" (can вЂ¦) and "Д‘Ж°б»ЈcвЂ¦" start other sentences.
-                    "|(?:cГі|CГі|Д‘Ж°б»Јc|ДђЖ°б»Јc|dбєЎ|DбєЎ)(?=$EDGE$)" +
-                    // Arabic, with the spellings speech-to-text gives a hamza (ШЈ Ш§ ШҐ). The letter check after it keeps
-                    // "Щ†Ш№Щ…Щ„вЂ¦" (we work вЂ¦) and "ШЄЩ…Ш§Щ…Ш§вЂ¦" from counting as Щ†Ш№Щ… and ШЄЩ…Ш§Щ….
-                    "|(?:Щ†Ш№Щ…|[ШЈШ§ШҐ]ЩЉЩ€[Щ‡Ш©Ш§]|Щ…Щ€Ш§ЩЃЩ‚$NOT_PERSIAN|[ШЈШ§]Щ€Ш§ЩЃЩ‚|ШЄЩ…Ш§Щ…$NOT_PERSIAN|Ш­ШіЩ†$AN|Ш·ЩЉШЁ|Щ…Ш§ШґЩЉ|[ШЈШ§]ЩѓЩЉШЇ|ШЁШ§Щ„ШЄ[ШЈШ§]ЩѓЩЉШЇ|Ш·ШЁШ№$AN|ШЁШ§Щ„Ш·ШЁШ№|ШЄЩЃШ¶Щ„|[ШЈШ§ШҐ]ШіЩ…Ш­|ШіЩ…Ш§Ш­|Ш§Щ„ШіЩ…Ш§Ш­|Щ…ШіЩ…Щ€Ш­|" +
-                    "[ШЈШ§]Щ€ЩѓЩЉ|[ШЈШ§]Щ€ЩѓЩЉЩ‡|[ШЈШ§]Щ€Щѓ|[Ш§ШҐ]ЩЃШ№Щ„Щ‡Ш§|[Ш§ШҐ]ЩЃШ№Щ„ Ш°Щ„Щѓ|[Ш§ШҐ]ЩЃШ№Щ„ Щ‡Ш°Ш§|Щ†ЩЃШ° Ш°Щ„Щѓ|Щ†ЩЃШ°Щ‡|Щ†ЩЃШ°Щ‡Ш§|Щ„Ш§ ШЁ[ШЈШ§]Ші|Щ„Ш§ Щ…Ш§Щ†Ш№|Щ„Ш§ Щ…ШґЩѓЩ„[Ш©Щ‡])(?![\\p{L}\\p{N}])" +
-                    // Arabic yes, but only alone: "ШЈШ¬Щ„ Ш§Щ„Щ…Щ‡Щ…Ш©" (postpone the task), "Щ…Щ…ЩѓЩ†вЂ¦" (could you вЂ¦), "ШЄШ§ШЁШ№вЂ¦" and
-                    // "Ш§ЩЃШ№Щ„вЂ¦" start other sentences.
-                    "|(?:[ШЈШ§]Ш¬Щ„|Щ…Щ…ЩѓЩ†|Ш¬ЩЉШЇ|ШµШ­|ШµШ­ЩЉШ­|ШЄШ§ШЁШ№|[ШЈШ§]ЩѓЩ…Щ„|ЩѓЩ…Щ„|[Ш§ШҐ]ШіШЄЩ…Ш±|[Ш§ШҐ]ЩЃШ№Щ„|Щ†ЩЃШ°|[ШҐШ§ШЈ]ЩЉ|[ШҐШ§]ЩЉЩ‡|[ШўШЈШ§]Щ‡|ЩЉЩ„Ш§|Щ‡ЩЉШ§)(?=$EDGE$)" +
-                    // Persian, with ЫЊ / ЩЉ, Ъ© / Щѓ and the half-space as speech-to-text writes them.
-                    "|(?:ШЁЩ„Щ‡|ШЁЩ„$Y|[ШўШ§]Ш±Щ‡|[ШўШ§]Ш±$Y|ШЁШ§ШґЩ‡|ШЁШ§ШґШЇ|Ш­ШЄЩ…$AN|Ш§Щ€$K$Y|Ш§Щ€$K${Y}Щ‡|Ш§$K$Y|Щ‚ШЁЩ€Щ„Щ‡|Щ‚ШЁЩ€Щ„ ШЇШ§Ш±Щ…|Щ‚ШЁЩ€Щ„ Щ…$Y$ZW${K}Щ†Щ…|Щ…Щ€Ш§ЩЃЩ‚Щ…|" +
-                    "$TAYID Щ…$Y$ZW${K}Щ†Щ…|$TAYID ШґШЇ|$TAYID${K}Щ†|$TAYID ${K}Щ†|Ш§Ш¬Ш§ШІЩ‡ ШЁШЇЩ‡|Ш§Ш¬Ш§ШІЩ‡ Щ…$Y${ZW}ШЇЩ‡?Щ…|Ш§Ш¬Ш§ШІЩ‡ ШЇШ§ШЇЩ…|Щ…Ш¬Ш§ШІЩ‡|Щ…Ш¬Ш§ШІ Ш§ШіШЄ|" +
-                    "Ш§Щ†Ш¬Ш§Щ… ШЁШЇЩ‡|Ш§Щ†Ш¬Ш§Щ…Шґ ШЁШЇЩ‡|Ш§Ш¬Ш±Ш§ ${K}Щ†|Ш§Ш¬Ш±Ш§Шґ ${K}Щ†|Ш§ШЇШ§Щ…Щ‡ ШЁШЇЩ‡|ШґШ±Щ€Ш№ ${K}Щ†|ШЁШІЩ† ШЁШ±${Y}Щ…|ШЁЩЃШ±Щ…Ш§|ШЁЩЃШ±Щ…Ш§[ЫЊЩЉШ¦]${Y}ШЇ|" +
-                    "ШЇШ±ШіШЄЩ‡|Ш®Щ€ШЁЩ‡|Ш№Ш§Щ„${Y}Щ‡|Ш­Щ„Щ‡|Щ…Шґ${K}Щ„$Y Щ†${Y}ШіШЄ|Ш§Шґ${K}Ш§Щ„$Y Щ†ШЇШ§Ш±[Щ‡ШЇ]|Ш№${Y}ШЁ$Y Щ†ШЇШ§Ш±[Щ‡ШЇ]|Щ…Ш§Щ†Ш№$Y Щ†ШЇШ§Ш±[Щ‡ШЇ]|Ъ†Ш±Ш§ ${K}Щ‡ Щ†Щ‡)(?![\\p{L}\\p{N}])" +
-                    // Persian yes, but only alone: the "not" comes after these ("Ш§Ш¬Ш§ШІЩ‡ Щ†ШЇЩ‡" don't allow, "Щ‚ШЁЩ€Щ„ Щ†Щ…ЫЊвЂЊЪ©Щ†Щ…",
-                    // "ШЄШ§ЫЊЫЊШЇ Щ†Ъ©Щ†"), "Ш§Щ„ШЁШЄЩ‡ Ъ©Щ‡ Щ†Щ‡" is of course not, and "ШЁШ±Щ€ ШЁЩ‡вЂ¦" (go to вЂ¦) starts another sentence.
-                    "|(?:Ш§Ш¬Ш§ШІЩ‡|Щ…Ш¬Ш§ШІ|Щ‚ШЁЩ€Щ„|$TAYID|Ш§Щ„ШЁШЄЩ‡|Ш§Щ†Ш¬Ш§Щ…|Ш§ШЇШ§Щ…Щ‡|Ш§Ш¬Ш±Ш§|ШЇШ±ШіШЄ|Ш®Щ€ШЁ|Ш№Ш§Щ„$Y|ШЁШ±Щ€|ШЁ${K}Щ†)(?=$EDGE$)" +
-                    // Ukrainian yes, but only alone: a Russian sentence often starts with it ("so, вЂ¦").
-                    "|С‚Р°Рє(?=$EDGE$)" +
-                    "|жЇ|еҐЅ|еЏЇд»Ґ|иЎЊ|еЇ№|е—Ї|гЃЇгЃ„|гЃ€гЃ€|гЃ†г‚“|гЃ„гЃ„г‚€|гЃ©гЃ†гЃћ|гЃЉйЎгЃ„)",
+                    "vâng|ừ|Ừ|ừm|Ừm|dạ được|đồng ý|Đồng ý|cho phép|làm đi|tiếp tục|được rồi|Được rồi|chắc chắn rồi)(?![\\p{L}\\p{N}])" +
+                    // Vietnamese yes, but only alone: "có thể…" (can …) and "được…" start other sentences.
+                    "|(?:có|Có|được|Được|dạ|Dạ)(?=$EDGE$)" +
+                    // Arabic, with the spellings speech-to-text gives a hamza (أ ا إ). The letter check after it keeps
+                    // "نعمل…" (we work …) and "تماما…" from counting as نعم and تمام.
+                    "|(?:نعم|[أاإ]يو[هةا]|موافق$NOT_PERSIAN|[أا]وافق|تمام$NOT_PERSIAN|حسن$AN|طيب|ماشي|[أا]كيد|بالت[أا]كيد|طبع$AN|بالطبع|تفضل|[أاإ]سمح|سماح|السماح|مسموح|" +
+                    "[أا]وكي|[أا]وكيه|[أا]وك|[اإ]فعلها|[اإ]فعل ذلك|[اإ]فعل هذا|نفذ ذلك|نفذه|نفذها|لا ب[أا]س|لا مانع|لا مشكل[ةه])(?![\\p{L}\\p{N}])" +
+                    // Arabic yes, but only alone: "أجل المهمة" (postpone the task), "ممكن…" (could you …), "تابع…" and
+                    // "افعل…" start other sentences.
+                    "|(?:[أا]جل|ممكن|جيد|صح|صحيح|تابع|[أا]كمل|كمل|[اإ]ستمر|[اإ]فعل|نفذ|[إاأ]ي|[إا]يه|[آأا]ه|يلا|هيا)(?=$EDGE$)" +
+                    // Persian, with ی / ي, ک / ك and the half-space as speech-to-text writes them.
+                    "|(?:بله|بل$Y|[آا]ره|[آا]ر$Y|باشه|باشد|حتم$AN|او$K$Y|او$K${Y}ه|ا$K$Y|قبوله|قبول دارم|قبول م$Y$ZW${K}نم|موافقم|" +
+                    "$TAYID م$Y$ZW${K}نم|$TAYID شد|$TAYID${K}ن|$TAYID ${K}ن|اجازه بده|اجازه م$Y${ZW}ده?م|اجازه دادم|مجازه|مجاز است|" +
+                    "انجام بده|انجامش بده|اجرا ${K}ن|اجراش ${K}ن|ادامه بده|شروع ${K}ن|بزن بر${Y}م|بفرما|بفرما[یيئ]${Y}د|" +
+                    "درسته|خوبه|عال${Y}ه|حله|مش${K}ل$Y ن${Y}ست|اش${K}ال$Y ندار[هد]|ع${Y}ب$Y ندار[هد]|مانع$Y ندار[هد]|چرا ${K}ه نه)(?![\\p{L}\\p{N}])" +
+                    // Persian yes, but only alone: the "not" comes after these ("اجازه نده" don't allow, "قبول نمی‌کنم",
+                    // "تایید نکن"), "البته که نه" is of course not, and "برو به…" (go to …) starts another sentence.
+                    "|(?:اجازه|مجاز|قبول|$TAYID|البته|انجام|ادامه|اجرا|درست|خوب|عال$Y|برو|ب${K}ن)(?=$EDGE$)" +
+                    // Ukrainian yes, but only alone: a Russian sentence often starts with it ("so, …").
+                    "|так(?=$EDGE$)" +
+                    "|是|好|可以|行|对|嗯|はい|ええ|うん|いいよ|どうぞ|お願い)",
                 RegexOption.IGNORE_CASE,
             )
         internal val NO =
             Regex(
-                "^$EDGE(?:no|nope|deny|don't|do not|stop|cancel|never mind|nevermind|nein|non|nГЈo|nao|tidak|jangan|" +
-                    "non merci|annule|arrГЄte|laisse tomber|pas question|" +
-                    // Turkish Д° has no lower case match without UNICODE_CASE, so both are listed.
+                "^$EDGE(?:no|nope|deny|don't|do not|stop|cancel|never mind|nevermind|nein|non|não|nao|tidak|jangan|" +
+                    "non merci|annule|arrête|laisse tomber|pas question|" +
+                    // Turkish İ has no lower case match without UNICODE_CASE, so both are listed.
                     "no grazie|annulla|lascia perdere|lascia stare|non farlo|fermati|assolutamente no|" +
-                    "hayД±r|hayД±r teЕџekkГјrler|yok|olmaz|istemiyorum|Д°stemiyorum|gerek yok|iptal|iptal et|Д°ptal|Д°ptal et|dur|vazgeГ§|boЕџ ver|yapma|" +
-                    "khГґng|khГґng cбє§n|khГґng Д‘Ж°б»Јc|khГґng, cбєЈm ЖЎn|thГґi|thГґi khб»Џi|khб»Џi|hб»§y|hб»§y bб»Џ|Д‘б»«ng|Дђб»«ng|Д‘б»«ng lГ m|Дђб»«ng lГ m|dб»«ng lбєЎi|bб»Џ qua|" +
-                    "nggak|gak|enggak|РЅРµС‚|РЅРµ РЅР°РґРѕ|РЅРµ РЅСѓР¶РЅРѕ|СЃС‚РѕРї|РѕС‚РјРµРЅР°|РЅС–|РЅРµ С‚СЂРµР±Р°|СЃРєР°СЃСѓР№|" +
-                    // Arabic, with the spellings speech-to-text gives a hamza (ШЈ Ш§ ШҐ), Ш© / Щ‡ and Щ‰ / ЩЉ.
-                    "Щ„Ш§|Щ„[ШЈШ§]ШЎ?|ЩѓЩ„Ш§|Щ„Ш§ШЊ? ШґЩѓШ±$AN|[ШҐШ§ШЈ]Щ„ШєШ§ШЎ|[ШЈШ§]Щ„Шє[ЩЉЩ‡]?|[ШЈШ§]Щ„ШєЩ‡Ш§|ШЄЩ€Щ‚ЩЃ|Щ‚ЩЃ|Щ€Щ‚ЩЃ|[ШЈШ§]Щ€Щ‚ЩЃ|[ШЈШ§]Щ€Щ‚ЩЃЩ‡|[ШЈШ§]Щ€Щ‚ЩЃЩ‡Ш§|ЩѓЩЃ[Щ‰ЩЉ]|ЩѓЩЃШ§ЩЉ[Ш©Щ‡]|" +
-                    "Щ„Ш§ ШЄЩЃШ№Щ„|Щ„Ш§ ШЄЩЃШ№Щ„ Ш°Щ„Щѓ|Щ„Ш§ ШЄЩЃШ№Щ„ Щ‡Ш°Ш§|Щ„Ш§ ШЄЩЃШ№Щ„Щ‡Ш§|Щ„Ш§ ШЄЩ†ЩЃШ°|Щ„Ш§ ШЄЩ†ЩЃШ°Щ‡|Щ„Ш§ ШЄЩ†ЩЃШ°Щ‡Ш§|Щ„Ш§ ШЄШіЩ…Ш­|Щ„Ш§ [ШЈШ§]Ш±ЩЉШЇ|Щ„Ш§ [ШЈШ§]Щ€Ш§ЩЃЩ‚|ШєЩЉШ± Щ…Щ€Ш§ЩЃЩ‚|[ШЈШ§]Ш±ЩЃШ¶|Ш±ЩЃШ¶|Щ…Ш±ЩЃЩ€Ш¶|Щ…Щ…Щ†Щ€Ш№|" +
-                    "Щ„Ш§ ШЇШ§Ш№ЩЉ|Щ„Ш§ ЩЉЩ‡Щ…|[Ш§ШҐ]Щ†Ші[Щ‰ЩЉ]?|[Ш§ШҐ]Щ†Ші[Щ‰ЩЉ]? Ш§Щ„[ШЈШ§]Щ…Ш±|ШЇШ№Щѓ Щ…Щ† Ш°Щ„Щѓ|ШЇШ№Щѓ Щ…Щ† Щ‡Ш°Ш§|Ш®Щ„Ш§Шµ|ШЁЩ„Ш§Шґ|" +
-                    // Persian, with ЫЊ / ЩЉ, Ъ© / Щѓ and the half-space as speech-to-text writes them. ШЄЩ€Щ‚ЩЃ is in the Arabic.
-                    "Щ†Щ‡|Щ†Щ‡ Щ†Щ‡|Щ†Щ‡[ШЊ,]? Щ…Щ…Щ†Щ€Щ†|Щ†Щ‡[ШЊ,]? Щ…Ш±Ші$Y|Щ†Щ‡[ШЊ,]? Щ…ШЄШґ${K}Ш±Щ…|Щ†Ш®${Y}Ш±|Щ†Щ‡ Ш®${Y}Ш±|Щ„ШєЩ€|Щ„ШєЩ€ ${K}Щ†|Щ„ШєЩ€Шґ ${K}Щ†|${K}Щ†ШіЩ„|${K}Щ†ШіЩ„ ${K}Щ†|${K}Щ†ШіЩ„Шґ ${K}Щ†|" +
-                    "Щ…ШЄЩ€Щ‚ЩЃ ${K}Щ†|Щ…ШЄЩ€Щ‚ЩЃШґ ${K}Щ†|Щ…ШЄЩ€Щ‚ЩЃ ШґЩ€|Щ€Ш§${Y}ШіШ§|Щ€Ш§${Y}ШіШЄШ§|Ш§${Y}ШіШЄ|ШЁ[Ш§ЫЊЩЉ]?${Y}ШіШЄ|ШЁШі ${K}Щ†|ШЁШіЩ‡|ШЁШі Ш§ШіШЄ|${K}Ш§ЩЃ${Y}Щ‡|${K}Ш§ЩЃ$Y Ш§ШіШЄ|" +
-                    "Щ†${K}Щ†|Ш§${Y}Щ† ${K}Ш§Ш± Ш±Щ€ Щ†${K}Щ†|Ш§${Y}Щ† ${K}Ш§Ш± Ш±Ш§ Щ†${K}Щ†|Ш§Щ†Ш¬Ш§Щ… Щ†ШЇЩ‡|Ш§Щ†Ш¬Ш§Щ…Шґ Щ†ШЇЩ‡|Ш§Ш¬Ш±Ш§ Щ†${K}Щ†|Ш§Ш¬Ш±Ш§Шґ Щ†${K}Щ†|Ш§ШЇШ§Щ…Щ‡ Щ†ШЇЩ‡|Ш§Ш¬Ш§ШІЩ‡ Щ†ШЇЩ‡|Ш§Ш¬Ш§ШІЩ‡ Щ†Щ…$Y${ZW}ШЇЩ‡?Щ…|Ш§Ш¬Ш§ШІЩ‡ Щ†${Y}ШіШЄ|Щ…Ш¬Ш§ШІ Щ†${Y}ШіШЄ|" +
-                    "Щ†Щ…$Y${ZW}Ш®Щ€Ш§Щ‡?Щ…|Щ„Ш§ШІЩ… Щ†${Y}ШіШЄ|Щ†${Y}Ш§ШІ$Y? Щ†${Y}ШіШЄ|Щ…Щ€Ш§ЩЃЩ‚ Щ†${Y}ШіШЄЩ…|Щ…Ш®Ш§Щ„ЩЃЩ…|Щ‚ШЁЩ€Щ„ Щ†${Y}ШіШЄ|Щ‚ШЁЩ€Щ„ Щ†${K}Щ†|Щ‚ШЁЩ€Щ„ Щ†Щ…$Y$ZW${K}Щ†Щ…|$TAYID Щ†${K}Щ†|$TAYID Щ†Щ…$Y$ZW${K}Щ†Щ…|" +
-                    "Ш±ШЇ|Ш±ШЇ ${K}Щ†|Ш±ШЇШґ ${K}Щ†|Ш±ШЇ Щ…$Y$ZW${K}Щ†Щ…|ШЁ$Y${ZW}Ш®${Y}Ш§Щ„|ШЁ$Y${ZW}Ш®${Y}Ш§Щ„Шґ|ШЁ$Y${ZW}Ш®${Y}Ш§Щ„ ШґЩ€|ШЁ$Y${ZW}Ш®${Y}Ш§Щ„Шґ ШґЩ€|Щ€Щ„Шґ|Щ€Щ„Шґ ${K}Щ†|Щ…Щ‡Щ… Щ†${Y}ШіШЄ|ЩЃШ±Ш§Щ…Щ€ШґШґ ${K}Щ†|ЩЃШ±Ш§Щ…Щ€Шґ ${K}Щ†|" +
-                    "Щ‡${Y}Ъ†$Y|Ш§ШµЩ„$AN|Ш§ШЁШЇ$AN|Щ‡Ш±ЪЇШІ|ШЁЩ‡ Щ‡${Y}Ъ† Щ€Ш¬Щ‡|" +
-                    "дёЌи¦Ѓ|дёЌз”Ё|дёЌиЎЊ|дёЌ|е€«|з®—дє†|гЃ„гЃ„гЃ€|гЃ„г‚„|гЃ г‚Ѓ|гѓЂгѓЎ|г‚„г‚ЃгЃ¦|г‚­гѓЈгѓіг‚»гѓ«)$EDGE$",
+                    "hayır|hayır teşekkürler|yok|olmaz|istemiyorum|İstemiyorum|gerek yok|iptal|iptal et|İptal|İptal et|dur|vazgeç|boş ver|yapma|" +
+                    "không|không cần|không được|không, cảm ơn|thôi|thôi khỏi|khỏi|hủy|hủy bỏ|đừng|Đừng|đừng làm|Đừng làm|dừng lại|bỏ qua|" +
+                    "nggak|gak|enggak|нет|не надо|не нужно|стоп|отмена|ні|не треба|скасуй|" +
+                    // Arabic, with the spellings speech-to-text gives a hamza (أ ا إ), ة / ه and ى / ي.
+                    "لا|ل[أا]ء?|كلا|لا،? شكر$AN|[إاأ]لغاء|[أا]لغ[يه]?|[أا]لغها|توقف|قف|وقف|[أا]وقف|[أا]وقفه|[أا]وقفها|كف[ىي]|كفاي[ةه]|" +
+                    "لا تفعل|لا تفعل ذلك|لا تفعل هذا|لا تفعلها|لا تنفذ|لا تنفذه|لا تنفذها|لا تسمح|لا [أا]ريد|لا [أا]وافق|غير موافق|[أا]رفض|رفض|مرفوض|ممنوع|" +
+                    "لا داعي|لا يهم|[اإ]نس[ىي]?|[اإ]نس[ىي]? ال[أا]مر|دعك من ذلك|دعك من هذا|خلاص|بلاش|" +
+                    // Persian, with ی / ي, ک / ك and the half-space as speech-to-text writes them. توقف is in the Arabic.
+                    "نه|نه نه|نه[،,]? ممنون|نه[،,]? مرس$Y|نه[،,]? متش${K}رم|نخ${Y}ر|نه خ${Y}ر|لغو|لغو ${K}ن|لغوش ${K}ن|${K}نسل|${K}نسل ${K}ن|${K}نسلش ${K}ن|" +
+                    "متوقف ${K}ن|متوقفش ${K}ن|متوقف شو|وا${Y}سا|وا${Y}ستا|ا${Y}ست|ب[ایي]?${Y}ست|بس ${K}ن|بسه|بس است|${K}اف${Y}ه|${K}اف$Y است|" +
+                    "ن${K}ن|ا${Y}ن ${K}ار رو ن${K}ن|ا${Y}ن ${K}ار را ن${K}ن|انجام نده|انجامش نده|اجرا ن${K}ن|اجراش ن${K}ن|ادامه نده|اجازه نده|اجازه نم$Y${ZW}ده?م|اجازه ن${Y}ست|مجاز ن${Y}ست|" +
+                    "نم$Y${ZW}خواه?م|لازم ن${Y}ست|ن${Y}از$Y? ن${Y}ست|موافق ن${Y}ستم|مخالفم|قبول ن${Y}ست|قبول ن${K}ن|قبول نم$Y$ZW${K}نم|$TAYID ن${K}ن|$TAYID نم$Y$ZW${K}نم|" +
+                    "رد|رد ${K}ن|ردش ${K}ن|رد م$Y$ZW${K}نم|ب$Y${ZW}خ${Y}ال|ب$Y${ZW}خ${Y}الش|ب$Y${ZW}خ${Y}ال شو|ب$Y${ZW}خ${Y}الش شو|ولش|ولش ${K}ن|مهم ن${Y}ست|فراموشش ${K}ن|فراموش ${K}ن|" +
+                    "ه${Y}چ$Y|اصل$AN|ابد$AN|هرگز|به ه${Y}چ وجه|" +
+                    "不要|不用|不行|不|别|算了|いいえ|いや|だめ|ダメ|やめて|キャンセル)$EDGE$",
                 RegexOption.IGNORE_CASE,
             )
 
         internal val ALWAYS =
             Regex(
-                "^$EDGE(?:(?:yes|yeah|yep|sure|ok|okay|ja|si|sГ­|sГ¬|certo|oui|sim|ya|iya|РґР°|С‚Р°Рє|evet|tamam|cГі|CГі|vГўng|б»«|б»Є|Д‘Ж°б»Јc|ДђЖ°б»Јc|Щ†Ш№Щ…|[ШЈШ§]Ш¬Щ„|[ШЈШ§ШҐ]ЩЉЩ€[Щ‡Ш©Ш§]|Щ…Щ€Ш§ЩЃЩ‚|ШЄЩ…Ш§Щ…|Ш·ЩЉШЁ|[ШЈШ§]Щ€ЩѓЩЉ|ШЁЩ„Щ‡|[ШўШ§]Ш±Щ‡|ШЁШ§ШґЩ‡|Ш­ШЄЩ…$AN|Ш§Щ„ШЁШЄЩ‡|Ш§Щ€$K$Y)$EDGE|(?:жЇ|еҐЅ|гЃЇгЃ„)$EDGE)?" +
-                    "(?:allow always|always|immer|siempre|toujours|sempre|selalu|РІСЃРµРіРґР°|Р·Р°РІР¶РґРё|жЂ»жЇ|е§‹з»€|дёЂз›ґ|ж°ёиїњ|гЃ„гЃ¤г‚‚|еёёгЃ«|гЃљгЃЈгЃЁ|her zaman|hep|daima|consenti sempre|luГґn luГґn|luГґn cho phГ©p|cho phГ©p luГґn|luГґn|" +
-                    // Arabic: ШЇШ§Ш¦Щ…Ш§ with Ш¦ or ЩЉ, and "allow always" in the orders it is said.
-                    "(?:(?:[ШЈШ§ШҐ]ШіЩ…Ш­|[ШЈШ§ШҐ]ШіЩ…Ш­ ШЁЩ‡|[ШЈШ§ШҐ]ШіЩ…Ш­ ШЁШ°Щ„Щѓ|Ш§Щ„ШіЩ…Ш§Ш­|ШіЩ…Ш§Ш­)$EDGE)?ШЇШ§[Ш¦ЩЉ]Щ…$AN|ШіЩ…Ш§Ш­ ШЇШ§Ш¦Щ…|ШЇЩ€Щ…$AN|Ш№Щ„Щ‰ Ш§Щ„ШЇЩ€Ш§Щ…|ЩЃЩЉ ЩѓЩ„ Щ…Ш±[Ш©Щ‡]|ЩѓЩ„ Щ…Ш±[Ш©Щ‡]|" +
-                    // Persian: Щ‡Щ…ЫЊШґЩ‡, the card's word, and "allow always" in the orders it is said. ШЇШ§Ш¦Щ…Ш§ is in the Arabic.
-                    "(?:(?:Ш§Ш¬Ш§ШІЩ‡ ШЁШЇЩ‡|Ш§Ш¬Ш§ШІЩ‡|Щ…Ш¬Ш§ШІ)$EDGE)?(?:ШЁШ±Ш§$Y )?Щ‡Щ…${Y}ШґЩ‡|Ш§Ш¬Ш§ШІЩ‡ Щ‡Щ…${Y}ШґЪЇ$Y|Щ‡Щ…${Y}ШґЪЇ$Y|Щ‡Щ…Щ€Ш§Ш±Щ‡|Щ‡Ш± ШЁШ§Ш±|Щ‡Ш± ШЇЩЃШ№Щ‡|ШЇШ§\\u06CCЩ…$AN)" +
-                    "(?:$EDGE(?:allow it|allow|erlauben|autoriser|izin ver|consenti|autorizza|cho phГ©p|[ШЈШ§ШҐ]ШіЩ…Ш­|[ШЈШ§ШҐ]ШіЩ…Ш­ ШЁЩ‡|[ШЈШ§ШҐ]ШіЩ…Ш­ ШЁШ°Щ„Щѓ|Ш§Щ„ШіЩ…Ш§Ш­|ШіЩ…Ш§Ш­|Щ…ШіЩ…Щ€Ш­|Ш§Ш¬Ш§ШІЩ‡ ШЁШЇЩ‡|Ш§Ш¬Ш§ШІЩ‡ Щ…$Y${ZW}ШЇЩ‡?Щ…|Ш§Ш¬Ш§ШІЩ‡|Щ…Ш¬Ш§ШІ|Щ…Ш¬Ш§ШІЩ‡|Щ…Ш¬Ш§ШІ Ш§ШіШЄ|Щ…Ш¬Ш§ШІ ШЁШ§ШґЩ‡|Щ…Ш¬Ш§ШІ ШЁШ§ШґШЇ|е…Ѓи®ё|иЁ±еЏЇ))?$EDGE$",
+                "^$EDGE(?:(?:yes|yeah|yep|sure|ok|okay|ja|si|sí|sì|certo|oui|sim|ya|iya|да|так|evet|tamam|có|Có|vâng|ừ|Ừ|được|Được|نعم|[أا]جل|[أاإ]يو[هةا]|موافق|تمام|طيب|[أا]وكي|بله|[آا]ره|باشه|حتم$AN|البته|او$K$Y)$EDGE|(?:是|好|はい)$EDGE)?" +
+                    "(?:allow always|always|immer|siempre|toujours|sempre|selalu|всегда|завжди|总是|始终|一直|永远|いつも|常に|ずっと|her zaman|hep|daima|consenti sempre|luôn luôn|luôn cho phép|cho phép luôn|luôn|" +
+                    // Arabic: دائما with ئ or ي, and "allow always" in the orders it is said.
+                    "(?:(?:[أاإ]سمح|[أاإ]سمح به|[أاإ]سمح بذلك|السماح|سماح)$EDGE)?دا[ئي]م$AN|سماح دائم|دوم$AN|على الدوام|في كل مر[ةه]|كل مر[ةه]|" +
+                    // Persian: همیشه, the card's word, and "allow always" in the orders it is said. دائما is in the Arabic.
+                    "(?:(?:اجازه بده|اجازه|مجاز)$EDGE)?(?:برا$Y )?هم${Y}شه|اجازه هم${Y}شگ$Y|هم${Y}شگ$Y|همواره|هر بار|هر دفعه|دا\\u06CCم$AN)" +
+                    "(?:$EDGE(?:allow it|allow|erlauben|autoriser|izin ver|consenti|autorizza|cho phép|[أاإ]سمح|[أاإ]سمح به|[أاإ]سمح بذلك|السماح|سماح|مسموح|اجازه بده|اجازه م$Y${ZW}ده?م|اجازه|مجاز|مجازه|مجاز است|مجاز باشه|مجاز باشد|允许|許可))?$EDGE$",
                 RegexOption.IGNORE_CASE,
             )
 

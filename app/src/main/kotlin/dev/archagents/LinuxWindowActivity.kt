@@ -266,7 +266,7 @@ internal fun taskIcon(
         when {
             words.size >= 2 -> "${words[0][0]}${words[1][0]}".uppercase()
             words.isNotEmpty() -> words[0].take(2).replaceFirstChar(Char::uppercase)
-            else -> "в—†"
+            else -> "◆"
         }
     val paint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -342,7 +342,7 @@ private fun KeyboardButton(
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        BasicText("вЊЁ", style = Mono.copy(color = Palette.foreground))
+        BasicText("⌨", style = Mono.copy(color = Palette.foreground))
     }
 }
 

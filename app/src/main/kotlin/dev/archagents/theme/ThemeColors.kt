@@ -85,7 +85,7 @@ object ThemeColors {
             if (key.isEmpty() || key.startsWith("#")) continue
             val m = HEX_VALUE.find(line.substring(eq + 1).trim()) ?: continue
             val hex = "#" + (m.groupValues[1].ifEmpty { m.groupValues[2] }).lowercase()
-            // `normal.black = вЂ¦` under [colors] is colors.normal.black, below the section form.
+            // `normal.black = …` under [colors] is colors.normal.black, below the section form.
             if (section == "colors" && '.' in key) dotted.putIfAbsent("$section.$key", hex) else direct.putIfAbsent("$section.$key", hex)
         }
         val all = dotted + direct

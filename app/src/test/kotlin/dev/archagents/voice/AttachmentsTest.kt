@@ -24,7 +24,7 @@ class AttachmentsTest {
     fun picturesAndTextComeBeforeWhatWasSaid() {
         val parts = listOf(Attachment.Picture(File("/x/a.png"), "/root/.cache/omalauncher/voice-images/a.png"), Attachment.Pasted("error: boom"))
         assertEquals(
-            "[The user attached a picture: /root/.cache/omalauncher/voice-images/a.png вЂ” look at it.]\n\n" +
+            "[The user attached a picture: /root/.cache/omalauncher/voice-images/a.png — look at it.]\n\n" +
                 "[The user pasted this:]\n```\nerror: boom\n```\n\n" +
                 "what's wrong here?",
             VoiceSession.withAttachments("what's wrong here?", parts),

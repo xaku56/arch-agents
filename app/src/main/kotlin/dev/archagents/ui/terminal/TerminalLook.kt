@@ -11,7 +11,7 @@ import dev.archagents.linux.run
 import dev.archagents.linux.shellQuote
 import java.io.File
 
-/** foot finds Claude Code's вЏµ and Nerd Font icons in fontconfig's fallback list for the family. */
+/** foot finds Claude Code's ⏵ and Nerd Font icons in fontconfig's fallback list for the family. */
 class TerminalFaces(
     val regular: Typeface,
     val bold: Typeface,

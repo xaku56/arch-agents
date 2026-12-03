@@ -176,7 +176,7 @@ class PhoneFolders(
         if (child(dir, name) != null) throw IOException("$name already exists")
         val uri = DocumentsContract.createDocument(resolver, dir.uri, mime, name) ?: throw IOException("cannot create $name")
         val doc = doc(dir.tree, DocumentsContract.getDocumentId(uri), dir.path)
-        // Some providers give a new file the extension of its type (notes в†’ notes.txt): it keeps the name it was given.
+        // Some providers give a new file the extension of its type (notes → notes.txt): it keeps the name it was given.
         return if (doc.name != name && !doc.isDir) rename(doc, name) else doc
     }
 

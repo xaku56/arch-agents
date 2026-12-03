@@ -426,7 +426,7 @@ fun CodeBlock(text: String) =
 private const val MAX_CODE_LINE = 10_000
 
 private fun String.cutLongLines(): String =
-    if (lineSequence().none { it.length > MAX_CODE_LINE }) this else lineSequence().joinToString("\n") { if (it.length > MAX_CODE_LINE) it.take(MAX_CODE_LINE) + "вЂ¦" else it }
+    if (lineSequence().none { it.length > MAX_CODE_LINE }) this else lineSequence().joinToString("\n") { if (it.length > MAX_CODE_LINE) it.take(MAX_CODE_LINE) + "…" else it }
 
 val BelowAnchorStart: PopupPositionProvider = BelowAnchor(end = false)
 
@@ -610,8 +610,8 @@ fun ActionsRow(
     }
 }
 
-/** pacman's and mise's errors, mise's вњ—, a shell's "not found". */
-private val ERROR_LINE = Regex("""(?i)\berror\b|вњ—|\bfailed\b|not found|no space left|permission denied""")
+/** pacman's and mise's errors, mise's ✗, a shell's "not found". */
+private val ERROR_LINE = Regex("""(?i)\berror\b|✗|\bfailed\b|not found|no space left|permission denied""")
 
 @Composable
 fun JobLog(

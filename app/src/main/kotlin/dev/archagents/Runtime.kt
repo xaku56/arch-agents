@@ -538,6 +538,10 @@ class Runtime(
         context.startActivity(MainActivity.launchIntent(context, tab = "system", section = "linux"))
     }
 
+    fun openAgents() {
+        context.startActivity(MainActivity.launchIntent(context, tab = "system", section = "agents"))
+    }
+
     fun openVoice() {
         InstantActivity.startInstantly(context, Intent(context, VoiceActivity::class.java))
     }

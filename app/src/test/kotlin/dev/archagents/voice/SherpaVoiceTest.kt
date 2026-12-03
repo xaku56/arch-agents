@@ -42,8 +42,8 @@ class SherpaVoiceTest {
 
     @Test
     fun nothingToSayIsNoParts() {
-        for (text in listOf("", "   ", ".", "...", "рџ‘ЌрџЋ‰", "вЂ”")) assertEquals(text, emptyList<String>(), SherpaVoice.parts(text, first = true))
-        assertEquals(listOf("Done рџ‘Ќ all good."), SherpaVoice.parts("Done рџ‘Ќ all good.", first = true))
+        for (text in listOf("", "   ", ".", "...", "👍🎉", "—")) assertEquals(text, emptyList<String>(), SherpaVoice.parts(text, first = true))
+        assertEquals(listOf("Done 👍 all good."), SherpaVoice.parts("Done 👍 all good.", first = true))
     }
 
     @Test

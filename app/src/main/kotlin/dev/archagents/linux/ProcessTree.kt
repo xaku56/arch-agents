@@ -55,7 +55,7 @@ private fun pidOf(process: Process): Int? = Regex("""pid=(\d+)""").find(process.
 
 /**
  * The fields of a /proc/<pid>/stat after the process name, from its state on, so ppid is [1] and utime/stime are
- * [11]/[12]; null for a process we can't read. "pid (comm) state ppid вЂ¦": the name may hold spaces and parentheses,
+ * [11]/[12]; null for a process we can't read. "pid (comm) state ppid …": the name may hold spaces and parentheses,
  * so this reads after its last ')'.
  */
 internal fun statFields(proc: File): List<String>? =

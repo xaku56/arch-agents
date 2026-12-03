@@ -144,7 +144,7 @@ internal object BoxDrawing {
         p.strokeWidth = light
         val path = android.graphics.Path()
         when (cp) {
-            // в•­ down and right
+            // ╭ down and right
             0x256d -> {
                 path.moveTo(cx, y + h)
                 path.lineTo(cx, cy + r)
@@ -152,7 +152,7 @@ internal object BoxDrawing {
                 path.arcTo(oval, 180f, 90f)
                 path.lineTo(x + w, cy)
             }
-            // в•® down and left
+            // ╮ down and left
             0x256e -> {
                 path.moveTo(cx, y + h)
                 path.lineTo(cx, cy + r)
@@ -160,7 +160,7 @@ internal object BoxDrawing {
                 path.arcTo(oval, 0f, -90f)
                 path.lineTo(x, cy)
             }
-            // в•Ї up and left
+            // ╯ up and left
             0x256f -> {
                 path.moveTo(cx, y)
                 path.lineTo(cx, cy - r)
@@ -168,7 +168,7 @@ internal object BoxDrawing {
                 path.arcTo(oval, 0f, 90f)
                 path.lineTo(x, cy)
             }
-            // в•° up and right
+            // ╰ up and right
             else -> {
                 path.moveTo(cx, y)
                 path.lineTo(cx, cy - r)

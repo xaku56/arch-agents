@@ -7,7 +7,7 @@ import java.io.File
 
 /**
  * Android shows an app without the storage permission only the files it made in shared storage itself, and lets it
- * make them only where they belong (any file in Download and Documents, pictures in Pictures and DCIM, вЂ¦). Android 10
+ * make them only where they belong (any file in Download and Documents, pictures in Pictures and DCIM, …). Android 10
  * gives it no path into it at all.
  */
 object PhoneStorage {

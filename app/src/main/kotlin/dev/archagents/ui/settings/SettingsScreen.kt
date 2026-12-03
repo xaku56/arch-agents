@@ -13,6 +13,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -25,6 +27,28 @@ import dev.archagents.linux.JobState
 import dev.archagents.ui.JobLog
 import dev.archagents.ui.TonalAction
 import dev.archagents.ui.card
+
+@Composable
+internal fun SetupUpdates(runtime: Runtime) {
+    val state by runtime.bootstrap.updates.collectAsState()
+    val failed = state as? JobState.Failed
+    val working = state as? JobState.Working
+    if (failed == null && working == null) return
+    Column(
+        Modifier.padding(bottom = 10.dp).card(),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (working != null) stringResource(R.string.settings_system_updating, stringResource(working.action).lowercase()) else stringResource(R.string.settings_system_update_failed),
+                Modifier.weight(1f),
+                color = if (failed != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleSmall,
+            )
+            if (failed != null) TonalAction(stringResource(R.string.settings_retry), onClick = runtime::retryUpdates)
+        }
+        JobLog(state)
+    }
+}
 
 @Composable
 internal fun UpdatesBox(
@@ -94,7 +118,7 @@ private fun LinuxUpdatesRows(
     val pending = updates.pending
     val job = updates.job
     if (ready && pending != null) {
-        val lines = pending.tools.map { "${it.name} ${it.current} в†’ ${it.latest}" } + pending.packages
+        val lines = pending.tools.map { "${it.name} ${it.current} → ${it.latest}" } + pending.packages
         UpdateLines(lines, ready = true) { runtime.updateSystem() }
     }
     JobLog(job)

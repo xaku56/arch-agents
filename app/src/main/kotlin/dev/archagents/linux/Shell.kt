@@ -105,7 +105,7 @@ class OutputTail(
     override fun toString() = lines.joinToString("\n")
 
     private companion object {
-        val PROGRESS_BAR = Regex("[в–‘в–’в–“в–€в–Џв–Ћв–Ќв–Њв–‹в–Љв–‰в”Ѓ]{4,}")
+        val PROGRESS_BAR = Regex("[░▒▓█▏▎▍▌▋▊▉━]{4,}")
     }
 }
 

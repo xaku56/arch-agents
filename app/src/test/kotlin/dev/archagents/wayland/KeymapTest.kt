@@ -41,7 +41,7 @@ class KeymapTest {
 
     @Test fun bindsACharacterToASlotPastKeyMax() {
         val keymap = Keymap(base, dir)
-        val (code, changed) = keymap.slotFor('Г¦'.code)
+        val (code, changed) = keymap.slotFor('æ'.code)
         assertEquals(0x300, code)
         assertTrue(changed)
         val text = keymap.text()
@@ -55,9 +55,9 @@ class KeymapTest {
 
     @Test fun reusesASlotWithoutANewKeymap() {
         val keymap = Keymap(base, dir)
-        keymap.slotFor('дЅ '.code)
+        keymap.slotFor('你'.code)
         val file = keymap.file
-        assertEquals(0x300 to false, keymap.slotFor('дЅ '.code))
+        assertEquals(0x300 to false, keymap.slotFor('你'.code))
         assertEquals(file, keymap.file)
     }
 
@@ -80,7 +80,7 @@ class KeymapTest {
 
     @Test fun keepsOnlyTheCurrentFile() {
         val keymap = Keymap(base, dir)
-        for (c in "Г¦ГёГҐ") keymap.slotFor(c.code)
+        for (c in "æøå") keymap.slotFor(c.code)
         assertEquals(setOf("keymap-3.xkb"), dir.list()!!.toSet())
     }
 }

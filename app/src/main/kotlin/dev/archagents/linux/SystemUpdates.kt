@@ -29,7 +29,7 @@ data class ToolUpdate(
 )
 
 data class PendingUpdates(
-    /** Each as "name old в†’ new"; a result saved before versions were kept has just names. */
+    /** Each as "name old → new"; a result saved before versions were kept has just names. */
     val packages: List<String>,
     val tools: List<ToolUpdate>,
     val checkedAt: Long,
@@ -106,7 +106,7 @@ class SystemUpdates(
                 .lines()
                 .map { it.trim() }
                 .filter { it.contains(" -> ") }
-                .map { it.replace(" -> ", " в†’ ") }
+                .map { it.replace(" -> ", " → ") }
         return PendingUpdates(packages, parseMise(text.substringAfter("#mise\n", "")), now)
     }
 

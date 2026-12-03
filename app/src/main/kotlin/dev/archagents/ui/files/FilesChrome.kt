@@ -167,7 +167,7 @@ internal fun FileRow(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                entry.name + if (entry.isLink) " в†—" else "",
+                entry.name + if (entry.isLink) " ↗" else "",
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
@@ -177,7 +177,7 @@ internal fun FileRow(
                 if (entry.isDir) {
                     entry.children?.let { pluralStringResource(R.plurals.files_items, it, it) } ?: stringResource(R.string.files_folder)
                 } else {
-                    Formatter.formatShortFileSize(context, entry.size) + " В· " + formatDate(context, entry.modified)
+                    Formatter.formatShortFileSize(context, entry.size) + " · " + formatDate(context, entry.modified)
                 }
             Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1)
         }

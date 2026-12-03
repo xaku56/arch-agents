@@ -76,7 +76,7 @@ sealed class Setting<T>(
         override fun decode(value: Any): String {
             val v = (value as? String)?.trim()?.lowercase()
             require(v != null && ColorSpec.isValid(v, noneAllowed)) {
-                "takes \"theme\"${if (noneAllowed) ", \"none\"" else ""}, a theme color (accent, red, color4, вЂ¦) or \"#rrggbb\""
+                "takes \"theme\"${if (noneAllowed) ", \"none\"" else ""}, a theme color (accent, red, color4, …) or \"#rrggbb\""
             }
             return v
         }
@@ -353,7 +353,7 @@ object StyleFile {
                 append("# ").append(setting.doc).append('\n')
                 val name = setting.key.substringAfter('.')
                 val default = setting.default
-                if (default == null) append("# ").append(name).append(" = \"вЂ¦\"\n") else append(name).append(" = ").append(Toml.format(default)).append('\n')
+                if (default == null) append("# ").append(name).append(" = \"…\"\n") else append(name).append(" = ").append(Toml.format(default)).append('\n')
             }
         }
 }

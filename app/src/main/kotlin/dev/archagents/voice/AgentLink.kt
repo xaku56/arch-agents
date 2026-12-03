@@ -410,7 +410,7 @@ class AcpLink(
             "session/update" -> if (loading) emptyList() else update(params.optJSONObject("update") ?: JSONObject())
             "session/request_permission" -> if (id == null) emptyList() else listOf(permission(id, params))
             "elicitation/create" -> if (id == null) emptyList() else question(id, params)
-            // fs/вЂ¦ or terminal/вЂ¦, which we said we don't offer; notifications (_x.ai/вЂ¦) need nothing.
+            // fs/… or terminal/…, which we said we don't offer; notifications (_x.ai/…) need nothing.
             else -> null
         }
 
@@ -477,7 +477,7 @@ class AcpLink(
         /** A chunk that's a whole "Info: /path" line, Copilot's after an approved file change. */
         private val NOTICE = Regex("Info: /\\S+\\s*")
 
-        /** omp's "Internal error" has the details in its data ("No model selected.\n\nUse /login, вЂ¦"). */
+        /** omp's "Internal error" has the details in its data ("No model selected.\n\nUse /login, …"). */
         fun reason(error: JSONObject) =
             error.optJSONObject("data")?.optString("details")?.trim()?.takeIf { it.isNotEmpty() }?.replace(Regex("\\s*\\n\\s*"), " ")
                 ?: error.optString("message")
@@ -717,7 +717,7 @@ class PiLink(
         error = null
         call(json("type" to "prompt", "message" to queue.removeFirst())) { r ->
             when {
-                // "No API key found for the selected model.\n\nUse /loginвЂ¦" and where its docs are: the first part.
+                // "No API key found for the selected model.\n\nUse /login…" and where its docs are: the first part.
                 !r.optBoolean("success") -> finished(LinkEvent.Done(error = r.optString("error").substringBefore("\n\n").trim()))
                 // A command of an extension's that took it: no run follows.
                 r.optJSONObject("data")?.optString("disposition") == "handled" -> finished(LinkEvent.Done())

@@ -96,7 +96,7 @@ class LauncherFont(
     private fun load(faces: List<Face>): FontFamily? = withSymbols(faces, guestPaths = true)
 
     /**
-     * noto_symbols.ttf is Noto Sans Symbols 2's Miscellaneous Technical and Dingbats (U+2300вЂ“23FF, U+2700вЂ“27BF) without
+     * noto_symbols.ttf is Noto Sans Symbols 2's Miscellaneous Technical and Dingbats (U+2300–23FF, U+2700–27BF) without
      * the characters that default to emoji, with Android monospace's ascent and descent (928/-244 of 1000); made with
      * fontTools; SIL OFL 1.1. Compose's FontFamily picks a face by weight and never falls back per character, so it's
      * one Android Typeface with fallbacks.
