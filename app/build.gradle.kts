@@ -24,8 +24,8 @@ android {
         applicationId = "dev.archagents"
         minSdk = 29
         targetSdk = 37
-        versionCode = 51
-        versionName = "1.15.0"
+        versionCode = 52
+        versionName = "1.15.1"
         ndk { abiFilters += "arm64-v8a" }
     }
 
@@ -205,6 +205,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
+    implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.compose.runtime)
     implementation(libs.compose.foundation)
     implementation(libs.compose.ui)
