@@ -3,11 +3,15 @@ package dev.omalauncher.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -16,15 +20,18 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -327,6 +334,7 @@ fun GroupedCard(
             .clip(shape)
             .background(containerColor, shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
             .padding(padding),
         content = content,
     )
@@ -339,40 +347,56 @@ fun ExpressiveSegmentedRow(
     modifier: Modifier = Modifier,
     onSelect: (Int) -> Unit,
 ) {
-    Row(
+    if (options.isEmpty()) return
+    BoxWithConstraints(
         modifier
             .fillMaxWidth()
+            .height(48.dp)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        options.forEachIndexed { index, option ->
-            val active = index == selected
-            val bg by animateColorAsState(
-                if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                label = "segBg",
-            )
-            val fg by animateColorAsState(
-                if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                label = "segFg",
+        val slotWidth = maxWidth / options.size
+        if (selected in options.indices) {
+            val indicatorOffset by animateDpAsState(
+                targetValue = slotWidth * selected,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
+                label = "segIndicator",
             )
             Box(
                 Modifier
-                    .weight(1f)
+                    .offset(x = indicatorOffset)
+                    .width(slotWidth)
+                    .fillMaxHeight()
                     .clip(CircleShape)
-                    .background(bg)
-                    .clickable(role = Role.Tab) { onSelect(index) }
-                    .padding(horizontal = 10.dp, vertical = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    option,
-                    color = fg,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
+            )
+        }
+        Row(Modifier.fillMaxSize()) {
+            options.forEachIndexed { index, option ->
+                val active = index == selected
+                val fg by animateColorAsState(
+                    if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    animationSpec = tween(180),
+                    label = "segFg",
                 )
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .clickable(role = Role.Tab) { onSelect(index) }
+                        .padding(horizontal = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        option,
+                        color = fg,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
@@ -589,7 +613,7 @@ fun JobLog(
     Spacer(Modifier.height(6.dp))
     val style = Mono.copy(color = if (state is JobState.Failed) Palette.red else Palette.muted, fontSize = TextSize.Small)
     val toggle = stringResource(if (expanded) R.string.home_job_less else R.string.home_job_whole_log)
-    Column(Modifier.fillMaxWidth().clickable(onClickLabel = toggle) { expanded = !expanded }) {
+    Column(Modifier.fillMaxWidth().animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)).clickable(onClickLabel = toggle) { expanded = !expanded }) {
         if (expanded) {
             val muted = style.copy(color = Palette.muted)
             log.forEachIndexed { i, line ->

@@ -7,7 +7,23 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,6 +31,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -62,6 +80,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -201,16 +220,28 @@ private fun AppScaffold(runtime: Runtime) {
             contentAlignment = Alignment.TopCenter,
         ) {
             Box(Modifier.widthIn(max = ReadingWidth).fillMaxSize()) {
-                when (tab) {
-                    HubTab.Home -> HomeTab(runtime, onOpenSystem = ::openSystem)
-                    HubTab.System -> SystemTab(runtime, sysSection, onSelectSection = { sysSection = it })
-                    HubTab.Settings -> SettingsTab(runtime)
+                AnimatedContent(
+                    targetState = tab,
+                    transitionSpec = {
+                        val forward = targetState.ordinal >= initialState.ordinal
+                        val slide = spring<androidx.compose.ui.unit.IntOffset>(stiffness = Spring.StiffnessMediumLow)
+                        (slideInHorizontally(slide) { w -> if (forward) w / 10 else -w / 10 } + fadeIn(tween(180)))
+                            .togetherWith(slideOutHorizontally(slide) { w -> if (forward) -w / 10 else w / 10 } + fadeOut(tween(140)))
+                    },
+                    label = "hubTabTransition",
+                ) { currentTab ->
+                    when (currentTab) {
+                        HubTab.Home -> HomeTab(runtime, onOpenSystem = ::openSystem)
+                        HubTab.System -> SystemTab(runtime, sysSection, onSelectSection = { sysSection = it })
+                        HubTab.Settings -> SettingsTab(runtime)
+                    }
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HomeTab(
     runtime: Runtime,
@@ -284,7 +315,7 @@ private fun HomeTab(
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Button(
                                     onClick = { runtime.terminal(null, terminalTitle) },
-                                    modifier = Modifier.weight(1.45f).heightIn(min = 66.dp),
+                                    modifier = Modifier.weight(1f).heightIn(min = 66.dp),
                                     shape = RoundedCornerShape(22.dp),
                                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
                                 ) {
@@ -297,13 +328,13 @@ private fun HomeTab(
                                 }
                                 FilledTonalButton(
                                     onClick = { runtime.openFiles() },
-                                    modifier = Modifier.weight(0.95f).heightIn(min = 66.dp),
+                                    modifier = Modifier.heightIn(min = 66.dp),
                                     shape = RoundedCornerShape(22.dp),
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
                                 ) {
                                     Icon(Icons.Folder, contentDescription = null, modifier = Modifier.size(20.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    Text(stringResource(R.string.activity_files), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(stringResource(R.string.activity_files), style = MaterialTheme.typography.titleMedium, maxLines = 1)
                                 }
                             }
                         }
@@ -369,9 +400,12 @@ private fun HomeTab(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     AgentAvatar(agent, 42.dp)
                                     Spacer(Modifier.width(12.dp))
-                                    Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            Text(agent.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Column(Modifier.weight(1f).padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        FlowRow(
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            itemVerticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Text(agent.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
                                             if (isDefault) {
                                                 Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
                                                     Text(
@@ -379,6 +413,8 @@ private fun HomeTab(
                                                         Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                                                         style = MaterialTheme.typography.labelSmall,
+                                                        maxLines = 1,
+                                                        softWrap = false,
                                                     )
                                                 }
                                             }
@@ -387,7 +423,7 @@ private fun HomeTab(
                                             stringResource(agent.description),
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             style = MaterialTheme.typography.bodySmall,
-                                            maxLines = 1,
+                                            maxLines = 2,
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                     }
@@ -602,6 +638,11 @@ private fun QuickAskBar(
             ) {
                 val chipBg = if (agent == null) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.secondaryContainer
                 val chipFg = if (agent == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSecondaryContainer
+                val chipAngle by animateFloatAsState(
+                    targetValue = if (agentsOpen) 180f else 0f,
+                    animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                    label = "agentChipChevron",
+                )
                 Row(
                     Modifier
                         .clip(CircleShape)
@@ -619,9 +660,9 @@ private fun QuickAskBar(
                 ) {
                     Text(agent?.bin ?: stringResource(R.string.prompt_agent), color = chipFg, style = MaterialTheme.typography.labelLarge)
                     Icon(
-                        if (agentsOpen) Icons.Chevron else Icons.ChevronDown,
+                        Icons.ChevronDown,
                         contentDescription = null,
-                        modifier = Modifier.padding(start = 2.dp).size(16.dp),
+                        modifier = Modifier.padding(start = 2.dp).size(16.dp).rotate(chipAngle),
                         tint = chipFg,
                     )
                 }
@@ -671,7 +712,11 @@ private fun QuickAskBar(
                         }
                     },
                 )
-                if (text.isNotBlank() && !listening) {
+                AnimatedVisibility(
+                    visible = text.isNotBlank() && !listening,
+                    enter = fadeIn(tween(150)) + scaleIn(initialScale = 0.8f),
+                    exit = fadeOut(tween(120)) + scaleOut(targetScale = 0.8f),
+                ) {
                     Box(
                         Modifier
                             .padding(end = 4.dp)
@@ -735,31 +780,43 @@ private fun SystemTab(
             onSelect = { onSelectSection(SystemSection.entries[it]) },
         )
         Spacer(Modifier.height(12.dp))
-        when (section) {
-            SystemSection.Agents ->
-                if (ready) {
-                    AgentsListContent(
-                        runtime = runtime,
-                        onOpen = { agent -> runtime.terminal(agent.command, agent.name, agent) },
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                    )
-                } else {
-                    LinuxScreenContent(runtime, Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 16.dp))
-                }
-            SystemSection.Packages ->
-                if (ready) {
-                    PackagesListContent(runtime, Modifier.weight(1f).fillMaxWidth())
-                } else {
-                    LinuxScreenContent(runtime, Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 16.dp))
-                }
-            SystemSection.Linux ->
-                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 20.dp)) {
+        AnimatedContent(
+            targetState = section,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            transitionSpec = {
+                val forward = targetState.ordinal >= initialState.ordinal
+                val slide = spring<androidx.compose.ui.unit.IntOffset>(stiffness = Spring.StiffnessMediumLow)
+                (slideInHorizontally(slide) { w -> if (forward) w / 8 else -w / 8 } + fadeIn(tween(180)))
+                    .togetherWith(slideOutHorizontally(slide) { w -> if (forward) -w / 8 else w / 8 } + fadeOut(tween(140)))
+            },
+            label = "sysSectionTransition",
+        ) { currentSection ->
+            when (currentSection) {
+                SystemSection.Agents ->
                     if (ready) {
-                        SetupUpdates(runtime)
-                        UpdatesBox(runtime, linux = true)
+                        AgentsListContent(
+                            runtime = runtime,
+                            onOpen = { agent -> runtime.terminal(agent.command, agent.name, agent) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        LinuxScreenContent(runtime, Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp))
                     }
-                    LinuxScreenContent(runtime, Modifier.fillMaxWidth())
-                }
+                SystemSection.Packages ->
+                    if (ready) {
+                        PackagesListContent(runtime, Modifier.fillMaxSize())
+                    } else {
+                        LinuxScreenContent(runtime, Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp))
+                    }
+                SystemSection.Linux ->
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 20.dp)) {
+                        if (ready) {
+                            SetupUpdates(runtime)
+                            UpdatesBox(runtime, linux = true)
+                        }
+                        LinuxScreenContent(runtime, Modifier.fillMaxWidth())
+                    }
+            }
         }
     }
 }
@@ -782,6 +839,7 @@ private fun SettingsTab(runtime: Runtime) {
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Text(
@@ -806,6 +864,11 @@ private fun SettingsTab(runtime: Runtime) {
         val total = 5 + extraNetwork
         var rowIndex = 0
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            val languageChevronAngle by animateFloatAsState(
+                targetValue = if (languageOpen) 180f else 0f,
+                animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                label = "langChevron",
+            )
             GroupedCard(rowIndex++, total, onClick = { languageOpen = !languageOpen }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -814,9 +877,9 @@ private fun SettingsTab(runtime: Runtime) {
                     }
                     Box {
                         Icon(
-                            if (languageOpen) Icons.Chevron else Icons.ChevronDown,
+                            Icons.ChevronDown,
                             contentDescription = null,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(20.dp).rotate(languageChevronAngle),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         if (languageOpen) {

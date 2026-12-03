@@ -4,9 +4,15 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,10 +21,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -155,9 +165,31 @@ private fun Installed(runtime: Runtime) {
     Spacer(Modifier.height(16.dp))
     val ask = remember { FocusRequester() }
     val cancel = remember { FocusRequester() }
-    if (!confirm) {
-        BracketAction(stringResource(R.string.linux_remove), MaterialTheme.colorScheme.error, Modifier.focusRequester(ask).passesKeys(cancel)) { confirm = true }
-    } else {
+    AnimatedVisibility(
+        visible = !confirm,
+        enter = expandVertically() + fadeIn(),
+        exit = shrinkVertically() + fadeOut(),
+    ) {
+        FilledTonalButton(
+            onClick = { confirm = true },
+            modifier = Modifier.fillMaxWidth().focusRequester(ask).passesKeys(cancel),
+            shape = CircleShape,
+            colors = ButtonDefaults.filledTonalButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                contentColor = MaterialTheme.colorScheme.error,
+            ),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+        ) {
+            Icon(Icons.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.linux_remove), style = MaterialTheme.typography.labelLarge)
+        }
+    }
+    AnimatedVisibility(
+        visible = confirm,
+        enter = expandVertically() + fadeIn(),
+        exit = shrinkVertically() + fadeOut(),
+    ) {
         Column(
             Modifier.card(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -194,47 +226,59 @@ private fun RunningRow(
     val confirm = asked && running && !stopped
     GroupedCard(index, count) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.linux_session_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
-                val status =
-                    when {
-                        stopped -> R.string.linux_session_stopped
-                        running -> R.string.linux_session_running
-                        else -> R.string.linux_session_starting
-                    }
-                Text(
-                    stringResource(status),
-                    color = if (running) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            val passed = Modifier.takesPassedKeys().passesKeys()
-            when {
-                stopped -> TonalAction(stringResource(R.string.linux_start), passed, onClick = runtime::startLinux)
-                running && !confirm -> BracketAction(stringResource(R.string.linux_stop), MaterialTheme.colorScheme.error, passed) { asked = true }
-            }
-        }
-        if (confirm) {
-            Text(stringResource(R.string.linux_stop_ask), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall)
-            Text(
-                stringResource(R.string.linux_stop_body),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TonalAction(
-                    stringResource(R.string.linux_stop_confirm),
-                    Modifier.takesPassedKeys().passesKeys(),
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                ) {
-                    asked = false
-                    runtime.stopLinux()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.linux_session_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                    val status =
+                        when {
+                            stopped -> R.string.linux_session_stopped
+                            running -> R.string.linux_session_running
+                            else -> R.string.linux_session_starting
+                        }
+                    Text(
+                        stringResource(status),
+                        color = if (running) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
-                BracketAction(stringResource(R.string.linux_cancel), MaterialTheme.colorScheme.onSurfaceVariant, Modifier.passesKeys()) { asked = false }
+                val passed = Modifier.takesPassedKeys().passesKeys()
+                when {
+                    stopped -> TonalAction(stringResource(R.string.linux_start), passed, onClick = runtime::startLinux)
+                    running && !confirm ->
+                        TonalAction(
+                            stringResource(R.string.linux_stop),
+                            passed,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            contentColor = MaterialTheme.colorScheme.error,
+                        ) { asked = true }
+                }
             }
-        }
+            AnimatedVisibility(
+                visible = confirm,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.linux_stop_ask), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        stringResource(R.string.linux_stop_body),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        TonalAction(
+                            stringResource(R.string.linux_stop_confirm),
+                            Modifier.takesPassedKeys().passesKeys(),
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        ) {
+                            asked = false
+                            runtime.stopLinux()
+                        }
+                        BracketAction(stringResource(R.string.linux_cancel), MaterialTheme.colorScheme.onSurfaceVariant, Modifier.passesKeys()) { asked = false }
+                    }
+                }
+            }
         }
     }
 }
@@ -258,7 +302,7 @@ private fun GpuRow(
         }
     GroupedCard(index, count) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f).padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.linux_gpu_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
                 Text(
                     status,
@@ -271,7 +315,12 @@ private fun GpuRow(
                 state is JobState.Working -> {}
                 gpu.wanted -> {
                     if (state is JobState.Failed) TonalAction(stringResource(R.string.linux_retry), passed) { runtime.setGpu(true) }
-                    BracketAction(stringResource(R.string.linux_gpu_turn_off), MaterialTheme.colorScheme.error, passed) { runtime.setGpu(false) }
+                    TonalAction(
+                        stringResource(R.string.linux_gpu_turn_off),
+                        passed,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ) { runtime.setGpu(false) }
                 }
                 else -> TonalAction(stringResource(R.string.linux_gpu_turn_on), passed) { runtime.setGpu(true) }
             }
@@ -288,9 +337,9 @@ private fun CpuPinningRow(
 ) {
     val proot = runtime.proot
     val on = proot.cpuPinning
-    GroupedCard(index, count) {
+    GroupedCard(index, count, onClick = { proot.changeCpuPinning(!on) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.linux_cpu_pinning_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
                 Text(
                     stringResource(if (on) R.string.linux_cpu_pinning_on else R.string.linux_cpu_pinning_off),
@@ -298,12 +347,7 @@ private fun CpuPinningRow(
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            val passed = Modifier.takesPassedKeys().passesKeys()
-            if (on) {
-                BracketAction(stringResource(R.string.linux_gpu_turn_off), MaterialTheme.colorScheme.error, passed) { proot.changeCpuPinning(false) }
-            } else {
-                TonalAction(stringResource(R.string.linux_gpu_turn_on), passed) { proot.changeCpuPinning(true) }
-            }
+            Switch(checked = on, onCheckedChange = { proot.changeCpuPinning(it) })
         }
     }
 }

@@ -5,6 +5,9 @@ import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,11 +46,6 @@ import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.JobState
 import dev.omalauncher.linux.LinuxState
-import dev.omalauncher.widgets.Market
-import dev.omalauncher.widgets.WidgetEngine
-import dev.omalauncher.widgets.market.CatalogEntry
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import dev.omalauncher.ui.BelowAnchorEnd
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.ChoicePopup
@@ -112,12 +110,6 @@ fun SettingsScreen(
         val rows =
             listOfNotNull(
                 SettingsRow(R.string.settings_style, styleSubtitle, onStyle),
-                SettingsRow(R.string.settings_pages, pluralStringResource(R.plurals.settings_pages_subtitle, runtime.widgets.pages.size, runtime.widgets.pages.size), onPages),
-                SettingsRow(
-                    R.string.settings_gestures,
-                    stringResource(R.string.settings_gestures_subtitle, runtime.gestureLabel(runtime.gestures.swipeUp), runtime.gestureLabel(runtime.gestures.swipeDown)),
-                    onGestures,
-                ),
                 languageRow(),
                 SettingsRow(R.string.settings_linux, linuxStatus, onLinux),
                 if (installed) {
@@ -238,55 +230,33 @@ internal fun UpdatesBox(
     linux: Boolean,
 ) {
     val updates = runtime.updates
-    val engine = runtime.widgets
-    val markets = engine.markets
     val launcher = runtime.launcherUpdates
     // Out here: Play's screen answers after the launcher section may have gone.
     val playScreen = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { launcher.onResult(it.resultCode) }
     if (linux) LaunchedEffect(Unit) { updates.check() }
     LaunchedEffect(Unit) { launcher.check() }
-    LaunchedEffect(Unit) {
-        withContext(Dispatchers.IO) { markets.forEach { it.load() } }
-        markets.forEach { it.refreshIfStale() }
-    }
     val linuxPending = linux && (updates.pending?.count ?: 0) > 0
-    val pending = markets.flatMap { m -> m.updates.map { m to it } }
-    val (held, ready) = pending.partition { (m, e) -> m.edited(e) }
-    val busy = updates.job is JobState.Working || updates.checking || engine.updating || markets.any { it.loading } || launcher.checking
-    val widgets = pending.isNotEmpty() || engine.updating || engine.updateError != null
+    val busy = updates.job is JobState.Working || updates.checking || launcher.checking
     val launcherShown = launcher.available || launcher.failed
-    if (!linux && !widgets && !launcherShown) return
+    if (!linux && !launcherShown) return
     Column(
-        Modifier.padding(bottom = 8.dp).card(),
+        Modifier.padding(bottom = 10.dp).card().animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            val title =
-                when {
-                    linux -> R.string.settings_system_updates
-                    widgets -> R.string.settings_widget_updates
-                    else -> R.string.settings_launcher_updates
-                }
+            val title = if (linux) R.string.settings_system_updates else R.string.settings_launcher_updates
             Text(stringResource(title), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
             when {
                 busy -> {}
-                linuxPending && ready.isNotEmpty() ->
-                    TonalAction(stringResource(R.string.settings_update_all)) {
-                        runtime.updateSystem()
-                        engine.updateAll()
-                    }
-                linuxPending || ready.isNotEmpty() || launcher.available -> {}
+                linuxPending || launcher.available -> {}
                 // A composition scope would cancel the check: this branch leaves composition as soon as checking starts.
                 else ->
-                    BracketAction(stringResource(R.string.settings_check), MaterialTheme.colorScheme.primary) {
+                    TonalAction(stringResource(R.string.settings_check)) {
                         runtime.checkUpdates()
-                        engine.checkUpdates()
                     }
             }
         }
         if (linux) LinuxUpdatesRows(runtime)
-        if (linux && widgets) Text(stringResource(R.string.settings_widget_updates), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
-        if (widgets) WidgetUpdatesRows(engine, markets, ready, held)
-        if (launcherShown && (linux || widgets)) Text(stringResource(R.string.settings_launcher_updates), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+        if (launcherShown && linux) Text(stringResource(R.string.settings_launcher_updates), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
         if (launcherShown) {
             // Play restarts the launcher, which would cut a running system or widget update off halfway.
             val launcherReady = launcher.available && !busy
@@ -315,31 +285,6 @@ private fun LinuxUpdatesRows(runtime: Runtime) {
     val ready = (pending?.count ?: 0) > 0 && !working && !updates.checking
     UpdateLines(lines, ready) { runtime.updateSystem() }
     JobLog(job)
-}
-
-@Composable
-private fun WidgetUpdatesRows(
-    engine: WidgetEngine,
-    markets: List<Market>,
-    ready: List<Pair<Market, CatalogEntry>>,
-    held: List<Pair<Market, CatalogEntry>>,
-) {
-    val checking = markets.any { it.loading }
-    val lines =
-        when {
-            engine.updating -> listOf(stringResource(R.string.settings_updating))
-            checking -> listOf(stringResource(R.string.settings_checking))
-            ready.isNotEmpty() || held.isNotEmpty() -> ready.map { (m, e) -> "${e.name} ${m.installedVersion(e)?.version} → ${e.version}" }
-            markets.any { it.error != null } -> listOf(stringResource(R.string.settings_store_unreachable))
-            markets.any { it.refreshedAt == 0L } -> listOf(stringResource(R.string.settings_not_checked))
-            else -> listOf(stringResource(R.string.settings_up_to_date, ago(markets.minOf { it.refreshedAt })))
-        }
-    UpdateLines(lines, ready.isNotEmpty() && !engine.updating && !checking, engine::updateAll)
-    if (!engine.updating && !checking && held.isNotEmpty()) {
-        val names = held.joinToString { (m, e) -> "${e.name} ${m.installedVersion(e)?.version} → ${e.version}" }
-        Text(stringResource(R.string.settings_updates_held, names), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-    }
-    engine.updateError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, maxLines = 3) }
 }
 
 @Composable

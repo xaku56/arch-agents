@@ -1,15 +1,27 @@
 package dev.omalauncher.ui.settings
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,9 +40,9 @@ import dev.omalauncher.Runtime
 import dev.omalauncher.linux.AGENTS
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.JobState
-import dev.omalauncher.ui.ActionsRow
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.GroupedCard
+import dev.omalauncher.ui.Icons
 import dev.omalauncher.ui.JobLog
 import dev.omalauncher.ui.OverlayPanel
 import dev.omalauncher.ui.ReadingWidth
@@ -98,6 +110,7 @@ internal fun AgentsListContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AgentRow(
     agent: Agent,
@@ -111,45 +124,78 @@ private fun AgentRow(
     onMakeDefault: () -> Unit,
     onOpen: () -> Unit,
 ) {
+    var confirmingRemove by remember(installed, state) { mutableStateOf(false) }
     GroupedCard(
         index = index,
         count = count,
         onClick = if (installed && !isDefault) onMakeDefault else null,
     ) {
-        ActionsRow(
-            actions = {
-                when {
-                    state is JobState.Working -> Text("${stringResource(state.action)}…", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
-                    installed -> {
-                        TonalAction(stringResource(R.string.agents_open), Modifier.takesPassedKeys(), onClick = onOpen)
-                        BracketAction(stringResource(R.string.agents_remove), MaterialTheme.colorScheme.error, Modifier.passesKeys(), onRemove)
-                    }
-                    else -> TonalAction(stringResource(R.string.agents_install), Modifier.takesPassedKeys().passesKeys(), onClick = onInstall)
-                }
-            },
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AgentAvatar(agent, 38.dp)
-                Spacer(Modifier.width(12.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(agent.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
-                        if (isDefault) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                            ) {
-                                Text(
-                                    stringResource(R.string.agents_default_badge),
-                                    Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    style = MaterialTheme.typography.labelSmall,
-                                )
-                            }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AgentAvatar(agent, 38.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(agent.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                    if (isDefault) {
+                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                            Text(
+                                stringResource(R.string.agents_default_badge),
+                                Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
                         }
                     }
-                    Text(stringResource(agent.description), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
+                Text(
+                    stringResource(agent.description),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 2,
+                )
+            }
+            when {
+                state is JobState.Working ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        Text("${stringResource(state.action)}…", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                    }
+                installed ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        TonalAction(stringResource(R.string.agents_open), Modifier.takesPassedKeys(), onClick = onOpen)
+                        IconButton(onClick = { confirmingRemove = !confirmingRemove }, modifier = Modifier.size(38.dp)) {
+                            Icon(Icons.Delete, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                else -> TonalAction(stringResource(R.string.agents_install), Modifier.takesPassedKeys().passesKeys(), onClick = onInstall)
+            }
+        }
+        AnimatedVisibility(
+            visible = confirmingRemove && installed && state !is JobState.Working,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(top = 10.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BracketAction(stringResource(R.string.linux_cancel), MaterialTheme.colorScheme.onSurfaceVariant) { confirmingRemove = false }
+                Spacer(Modifier.width(6.dp))
+                TonalAction(
+                    stringResource(R.string.agents_remove),
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    onClick = {
+                        confirmingRemove = false
+                        onRemove()
+                    },
+                )
             }
         }
         JobLog(state)

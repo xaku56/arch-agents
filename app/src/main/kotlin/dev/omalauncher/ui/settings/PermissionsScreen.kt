@@ -7,6 +7,9 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
@@ -32,17 +35,10 @@ import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.system.declares
 import dev.omalauncher.system.hasPermission
-import dev.omalauncher.ui.ActionsRow
-import dev.omalauncher.ui.BracketAction
-import dev.omalauncher.ui.Mono
+import dev.omalauncher.ui.GroupedCard
 import dev.omalauncher.ui.OverlayPanel
-import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.ReadingWidth
-import dev.omalauncher.ui.TextSize
-import dev.omalauncher.ui.appDetails
-import dev.omalauncher.ui.card
 import dev.omalauncher.ui.rememberAskPermission
-import dev.omalauncher.widgets.runtime.PhoneCalls
 import dev.omalauncher.widgets.runtime.VoipCalls
 
 private class Permission(
@@ -109,20 +105,28 @@ fun PermissionsScreen(
                     askMic,
                     appDetails,
                 ),
-                Permission(
-                    R.string.permissions_location,
-                    stringResource(R.string.permissions_location_uses),
-                    context.hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION),
-                    askLocation,
-                    appDetails,
-                ),
-                Permission(
-                    R.string.permissions_calendar,
-                    stringResource(R.string.permissions_calendar_uses),
-                    context.hasPermission(Manifest.permission.READ_CALENDAR),
-                    askCalendar,
-                    appDetails,
-                ),
+                if (context.declares(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+                    Permission(
+                        R.string.permissions_location,
+                        stringResource(R.string.permissions_location_uses),
+                        context.hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION),
+                        askLocation,
+                        appDetails,
+                    )
+                } else {
+                    null
+                },
+                if (context.declares(Manifest.permission.READ_CALENDAR)) {
+                    Permission(
+                        R.string.permissions_calendar,
+                        stringResource(R.string.permissions_calendar_uses),
+                        context.hasPermission(Manifest.permission.READ_CALENDAR),
+                        askCalendar,
+                        appDetails,
+                    )
+                } else {
+                    null
+                },
                 if (context.declares(Manifest.permission.READ_CALL_LOG)) {
                     Permission(
                         R.string.permissions_call_log,
@@ -145,20 +149,28 @@ fun PermissionsScreen(
                 } else {
                     null
                 },
-                Permission(
-                    R.string.permissions_contacts,
-                    stringResource(R.string.permissions_contacts_uses),
-                    context.hasPermission(Manifest.permission.READ_CONTACTS),
-                    askContacts,
-                    appDetails,
-                ),
-                Permission(
-                    R.string.permissions_phone,
-                    stringResource(R.string.permissions_phone_uses),
-                    context.hasPermission(Manifest.permission.CALL_PHONE),
-                    askCalling,
-                    appDetails,
-                ),
+                if (context.declares(Manifest.permission.READ_CONTACTS)) {
+                    Permission(
+                        R.string.permissions_contacts,
+                        stringResource(R.string.permissions_contacts_uses),
+                        context.hasPermission(Manifest.permission.READ_CONTACTS),
+                        askContacts,
+                        appDetails,
+                    )
+                } else {
+                    null
+                },
+                if (context.declares(Manifest.permission.CALL_PHONE)) {
+                    Permission(
+                        R.string.permissions_phone,
+                        stringResource(R.string.permissions_phone_uses),
+                        context.hasPermission(Manifest.permission.CALL_PHONE),
+                        askCalling,
+                        appDetails,
+                    )
+                } else {
+                    null
+                },
                 if (VoipCalls.asked(context)) {
                     Permission(
                         R.string.permissions_kept_calls,
@@ -177,7 +189,7 @@ fun PermissionsScreen(
                     null
                 },
                 // Before Android 12, Bluetooth is an install-time permission without a switch.
-                if (sdk >= Build.VERSION_CODES.S) {
+                if (sdk >= Build.VERSION_CODES.S && context.declares(Manifest.permission.BLUETOOTH_CONNECT)) {
                     Permission(
                         R.string.permissions_bluetooth,
                         stringResource(R.string.permissions_bluetooth_uses),
@@ -211,25 +223,40 @@ fun PermissionsScreen(
                 } else {
                     null
                 },
-                Permission(
-                    R.string.permissions_notification_access,
-                    stringResource(R.string.permissions_notification_access_uses),
-                    runtime.widgets.media.granted,
-                    runtime.widgets.media::openAccessSettings,
-                    runtime.widgets.media::openAccessSettings,
-                ),
             )
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             if (runtime.bootstrap.wanted) PhoneFoldersRow(runtime.phoneFolders)
             Text(stringResource(R.string.permissions_note), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            for (row in rows) PermissionRow(row)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                rows.forEachIndexed { index, row ->
+                    PermissionRow(row, index, rows.size)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun PermissionRow(row: Permission) {
-    SwitchRow(stringResource(row.title), stringResource(if (row.granted) R.string.permissions_on else R.string.permissions_off, row.uses), row.granted, row.turnOn, row.turnOff)
+private fun PermissionRow(
+    row: Permission,
+    index: Int,
+    count: Int,
+) {
+    val on = row.granted
+    val title = stringResource(row.title)
+    val status = stringResource(if (on) R.string.permissions_on else R.string.permissions_off, row.uses)
+    GroupedCard(index, count, onClick = { if (on) row.turnOff() else row.turnOn() }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                Text(status, color = if (on) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            }
+            Switch(checked = on, onCheckedChange = { checked -> if (checked) row.turnOn() else row.turnOff() })
+        }
+    }
 }
 
 @Composable

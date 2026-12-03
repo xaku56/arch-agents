@@ -5,6 +5,17 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.StringRes
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,7 +42,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -462,8 +475,14 @@ internal fun AppearanceAndTerminalSettings(
                 }
             }
         }
-        if (installed) {
-            TerminalSection(runtime.terminalFont, runtime.launcherFont, style)
+        AnimatedVisibility(
+            visible = installed,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
+            Column(Modifier.animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))) {
+                TerminalSection(runtime.terminalFont, runtime.launcherFont, style)
+            }
         }
     }
     if (installOpen) {
@@ -927,6 +946,11 @@ private fun DropdownOption(
     popup: @Composable (close: () -> Unit) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
+    val chevronAngle by animateFloatAsState(
+        targetValue = if (open) 180f else 0f,
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+        label = "dropdownChevron",
+    )
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f).padding(end = 12.dp), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
         Box {
@@ -940,9 +964,9 @@ private fun DropdownOption(
             ) {
                 value()
                 Icon(
-                    if (open) Icons.Chevron else Icons.ChevronDown,
+                    Icons.ChevronDown,
                     contentDescription = null,
-                    modifier = Modifier.padding(start = 6.dp).size(18.dp),
+                    modifier = Modifier.padding(start = 6.dp).size(18.dp).rotate(chevronAngle),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -1179,11 +1203,29 @@ private fun ThemeCard(
 ) {
     val bg = theme.colors["background"].toColor()
     val cardShape = RoundedCornerShape(16.dp)
+    val borderColor by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        label = "themeBorderColor",
+    )
+    val borderWidth by animateDpAsState(
+        if (selected) 2.5.dp else 1.dp,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "themeBorderWidth",
+    )
+    val scale by animateFloatAsState(
+        if (selected) 1f else 0.96f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow),
+        label = "themeScale",
+    )
     Column(
         modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clip(cardShape)
             .background(bg, cardShape)
-            .border(if (selected) 2.5.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, cardShape)
+            .border(borderWidth, borderColor, cardShape)
             .clickable(onClick = onClick),
     ) {
         Thumbnail(theme.preview, selected = false, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 10f), onClick = null)

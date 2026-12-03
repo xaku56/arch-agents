@@ -229,14 +229,6 @@ class Runtime(
         scope.launch {
             snapshotFlow { style.style[Style.FONT] }.drop(1).collect { launcherFont.apply() }
         }
-        androidApps.iconsFirst = {
-            usage.recent.take(20).filter { it.startsWith("a:") }.mapTo(HashSet()) { it.substringAfter(':') } + widgets.shortcuts.items.mapNotNull(::androidKeyOf)
-        }
-        androidApps.iconPack = style.style[Style.ICON_PACK]
-        scope.launch {
-            snapshotFlow { style.style[Style.ICON_PACK] }.drop(1).collect { androidApps.iconPack = it }
-        }
-        androidApps.start()
         keyboard.onShortcut = { code ->
             when (code) {
                 KeyEvent.KEYCODE_ENTER -> true.also { terminal(null, "Terminal") }
@@ -283,7 +275,6 @@ class Runtime(
                 agents.load()
             }
             if (bootstrap.wanted) scope.launch { linuxApps.refresh() } else linuxApps.listed = true
-            widgets.start()
             themes.load()
             style.start()
             if (launcherReady) scope.launch { themes.ensureRelease() }

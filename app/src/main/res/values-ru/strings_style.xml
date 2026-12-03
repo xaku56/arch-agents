@@ -165,7 +165,7 @@
 
     <string name="agents_title">ИИ-агенты</string>
     <string name="agents_search">Поиск агента</string>
-    <string name="agents_default_badge">По умолчанию</string>
+    <string name="agents_default_badge">Основной</string>
     <string name="agents_intro">Устанавливаются через mise (как в Omarchy). Нажмите на карточку установленного агента, чтобы выбрать его для быстрого запроса.</string>
     <string name="agents_open">Открыть</string>
     <string name="agents_remove">Удалить</string>

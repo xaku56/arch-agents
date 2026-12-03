@@ -1,31 +1,46 @@
 package dev.omalauncher.ui.settings
 
-import dev.omalauncher.widgets.lang.OwlKind
-import dev.omalauncher.widgets.checkSecretsCommand
-import dev.omalauncher.widgets.publishWidgetCommand
-import dev.omalauncher.widgets.WidgetSpec
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.collectAsState
-import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.key
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.linux.LinuxState
 import dev.omalauncher.ui.LocalPanelBack
+import dev.omalauncher.ui.OverlayPanel
 import dev.omalauncher.ui.Palette
+import dev.omalauncher.ui.ReadingWidth
 import dev.omalauncher.ui.home.GesturesScreen
 import dev.omalauncher.ui.home.PagesScreen
 import dev.omalauncher.ui.store.ShareWidgetScreen
 import dev.omalauncher.ui.store.StoreScreen
+import dev.omalauncher.widgets.WidgetSpec
+import dev.omalauncher.widgets.checkSecretsCommand
+import dev.omalauncher.widgets.lang.OwlKind
+import dev.omalauncher.widgets.publishWidgetCommand
 
 enum class SettingsPage {
     Settings,
@@ -71,12 +86,24 @@ fun SettingsPages(
     val close = { page: SettingsPage -> if (stack.indexOf(page) == 0) onClose() else stack.pop(page) }
     // Compose runs the back handlers added later first: the screens' own (a store page, a license).
     BackHandler(enabled = stack.isNotEmpty()) { close(stack.last()) }
+    var lastDepth by remember { mutableIntStateOf(stack.size) }
+    val depth = stack.size
+    val forward = depth >= lastDepth
+    lastDepth = depth
+    val current = stack.lastOrNull() ?: return
     Box(Modifier.fillMaxSize().background(Palette.background)) {
-        stack.toList().forEachIndexed { i, page ->
-            key(page) {
-                CompositionLocalProvider(LocalPanelBack provides if (i == 0) null else ({ close(page) })) {
-                    SettingsPage(runtime, page, stack, homePage, onDismiss = { close(page) })
-                }
+        AnimatedContent(
+            targetState = current,
+            transitionSpec = {
+                val slide = spring<androidx.compose.ui.unit.IntOffset>(stiffness = Spring.StiffnessMediumLow)
+                (slideInHorizontally(slide) { w -> if (forward) w / 4 else -w / 4 } + fadeIn(tween(200)))
+                    .togetherWith(slideOutHorizontally(slide) { w -> if (forward) -w / 4 else w / 4 } + fadeOut(tween(150)))
+            },
+            label = "settingsStackTransition",
+        ) { page ->
+            val index = stack.indexOf(page)
+            CompositionLocalProvider(LocalPanelBack provides if (index <= 0) null else ({ close(page) })) {
+                SettingsPage(runtime, page, stack, homePage, onDismiss = { close(page) })
             }
         }
     }
@@ -116,7 +143,12 @@ private fun SettingsPage(
                 onPermissions = { stack.push(SettingsPage.Permissions) },
                 onComputers = { stack.push(SettingsPage.Computers) },
             )
-        SettingsPage.Style -> StyleScreen(runtime, onDismiss = close, onBrowse = { stack.push(SettingsPage.Themes) }, onAgent = ::agent)
+        SettingsPage.Style ->
+            OverlayPanel(stringResource(R.string.style_title), close, contentWidth = ReadingWidth) {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    AppearanceAndTerminalSettings(runtime, onBrowse = { stack.push(SettingsPage.Themes) })
+                }
+            }
         SettingsPage.Pages -> {
             var sharing by remember { mutableStateOf<WidgetSpec?>(null) }
             PagesScreen(runtime, onDismiss = close, onAgent = ::agent, onShare = { sharing = it })
