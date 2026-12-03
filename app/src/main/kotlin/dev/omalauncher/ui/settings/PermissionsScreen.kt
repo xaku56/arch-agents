@@ -38,6 +38,8 @@ import dev.omalauncher.system.hasPermission
 import dev.omalauncher.ui.GroupedCard
 import dev.omalauncher.ui.OverlayPanel
 import dev.omalauncher.ui.ReadingWidth
+import dev.omalauncher.ui.appDetails
+import dev.omalauncher.ui.card
 import dev.omalauncher.ui.rememberAskPermission
 import dev.omalauncher.widgets.runtime.VoipCalls
 
