@@ -252,7 +252,7 @@
     <!-- Settings › licenses. -->
     <string name="licenses_title">Licenses</string>
     <!-- %1$s: the app's version. -->
-    <string name="licenses_header">Arch Agents %1$s · © 2026 Simon Schubert\n\nIt includes the open source software below.</string>
+    <string name="licenses_header">Arch Agents %1$s · Based on Omalauncher (© 2026 Simon Schubert)\n\nIt includes the open source software below.</string>
     <string name="licenses_website">Website</string>
     <string name="licenses_source">Source code</string>
     <!-- What each open source component does in the app, after its license. -->
@@ -359,4 +359,11 @@
     <string name="widget_config_agents">CLI Agents</string>
     <string name="widget_config_tools">Quick tools</string>
     <string name="widget_pin_button">Pin widget</string>
+    <string name="widget_agent_status_approval">Needs approval</string>
+    <string name="widget_agent_status_working">Working…</string>
+    <string name="widget_agent_status_thinking">Thinking…</string>
+    <string name="widget_agent_status_open">Active</string>
+    <string name="widget_agent_status_ready">Ready</string>
+    <string name="widget_agent_status_stopped">Arch paused</string>
+    <string name="widget_agent_status_setup">Set up Arch</string>
 </resources>

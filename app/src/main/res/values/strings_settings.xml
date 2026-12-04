@@ -41,26 +41,26 @@
     <string name="settings_permissions_subtitle">Microphone, notifications, shared phone folders</string>
 
     <!-- The permissions screen (ui/settings/PermissionsScreen.kt). Its rows reuse settings_local_network. -->
-    <string name="permissions_title">permissions</string>
+    <string name="permissions_title">Permissions</string>
     <!-- The phone folders Linux reaches (PhoneFoldersRow, on top of this screen); Files is the app's name. -->
-    <string name="permissions_folders_title">phone folders</string>
-    <string name="permissions_folders_about">folders of your photos, downloads and documents for linux: in Files, and for agents and scripts through omalauncher</string>
+    <string name="permissions_folders_title">Phone folders</string>
+    <string name="permissions_folders_about">Folders of your photos, downloads and documents for Linux: available in Files, and for agents and scripts via archagents</string>
     <!-- After permissions_folders_about, on Android 11 and newer; %1$s: where Linux sees the phone's storage, /sdcard. -->
-    <string name="permissions_folders_sdcard">what linux saves in %1$s/Download or %1$s/Documents, other apps see too</string>
-    <string name="permissions_folders_add">add folder</string>
-    <string name="permissions_folders_remove">remove</string>
-    <string name="permissions_folders_cant_keep">android didn\'t let the launcher keep that folder</string>
-    <string name="permissions_folders_no_picker">this phone has no folder picker</string>
-    <string name="permissions_note">widgets and agents can use whatever is on here. android keeps the switches: turn on asks, turn off opens android\'s settings for it</string>
+    <string name="permissions_folders_sdcard">What Linux saves in %1$s/Download or %1$s/Documents is visible to other apps too</string>
+    <string name="permissions_folders_add">Add folder</string>
+    <string name="permissions_folders_remove">Remove</string>
+    <string name="permissions_folders_cant_keep">Android didn\'t let the app keep access to that folder</string>
+    <string name="permissions_folders_no_picker">This phone has no folder picker</string>
+    <string name="permissions_note">Agents and terminal tools can use whatever is enabled here. Android manages the switches: turning one on requests permission, turning one off opens system settings.</string>
     <!-- %1$s is what uses the permission, like "the prompt bar's mic". -->
-    <string name="permissions_on">on · %1$s</string>
-    <string name="permissions_off">off · %1$s</string>
+    <string name="permissions_on">On · %1$s</string>
+    <string name="permissions_off">Off · %1$s</string>
     <string name="permissions_mic">Microphone</string>
     <string name="permissions_mic_uses">Microphone in the quick prompt bar and Voice</string>
     <string name="permissions_location">Location</string>
-    <string name="permissions_location_uses">Approximate · scripts with omalauncher location</string>
+    <string name="permissions_location_uses">Approximate · scripts with archagents location</string>
     <string name="permissions_calendar">Calendar</string>
-    <string name="permissions_calendar_uses">Your events, read only · scripts with omalauncher calendar</string>
+    <string name="permissions_calendar_uses">Your events, read only · scripts with archagents calendar</string>
     <string name="permissions_call_log">Call history</string>
     <string name="permissions_call_log_uses">Your calls</string>
     <string name="permissions_sms">Text messages</string>
@@ -74,7 +74,7 @@
     <string name="permissions_kept_calls">Kept calls</string>
     <string name="permissions_kept_calls_uses">Kept locally</string>
     <string name="permissions_bluetooth">Bluetooth</string>
-    <string name="permissions_bluetooth_uses">AirPods batteries and settings · with omalauncher airpods</string>
+    <string name="permissions_bluetooth_uses">AirPods batteries and settings · with archagents airpods</string>
     <string name="permissions_notifications">Notifications</string>
     <string name="permissions_notifications_uses">Keeps Linux running in the background and shows agent alerts</string>
     <string name="permissions_notification_access">Notification access</string>

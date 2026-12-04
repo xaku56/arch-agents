@@ -387,13 +387,13 @@ fun ExpressiveSegmentedRow(
                         .fillMaxHeight()
                         .clip(CircleShape)
                         .clickable(role = Role.Tab) { onSelect(index) }
-                        .padding(horizontal = 8.dp),
+                        .padding(horizontal = if (options.size >= 4) 4.dp else 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         option,
                         color = fg,
-                        style = MaterialTheme.typography.labelLarge,
+                        style = if (options.size >= 4) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

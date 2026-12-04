@@ -228,12 +228,11 @@ private fun PermissionRow(
 ) {
     val on = row.granted
     val title = stringResource(row.title)
-    val status = stringResource(if (on) R.string.permissions_on else R.string.permissions_off, row.uses)
     GroupedCard(index, count, onClick = { if (on) row.turnOff() else row.turnOn() }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
-                Text(status, color = if (on) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Text(row.uses, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
             Switch(checked = on, onCheckedChange = { checked -> if (checked) row.turnOn() else row.turnOff() })
         }

@@ -206,7 +206,7 @@
     <string name="hub_prompt_no_agent">Спросить агента…</string>
 
     <string name="licenses_title">Лицензии</string>
-    <string name="licenses_header">Arch Agents %1$s · © 2026 Simon Schubert\n\nВ приложение входит открытое ПО, перечисленное ниже.</string>
+    <string name="licenses_header">Arch Agents %1$s · Основано на Omalauncher (© 2026 Simon Schubert)\n\nВ приложение входит открытое ПО, перечисленное ниже.</string>
     <string name="licenses_website">Сайт</string>
     <string name="licenses_source">Исходный код</string>
     <string name="licenses_use_proot">запускает необязательную систему Linux</string>
@@ -315,4 +315,11 @@
     <string name="widget_config_agents">ИИ-агенты</string>
     <string name="widget_config_tools">Быстрые действия</string>
     <string name="widget_pin_button">На рабочий стол</string>
+    <string name="widget_agent_status_approval">Ждёт ответа</string>
+    <string name="widget_agent_status_working">Работает…</string>
+    <string name="widget_agent_status_thinking">Думает…</string>
+    <string name="widget_agent_status_open">Открыт</string>
+    <string name="widget_agent_status_ready">Готов</string>
+    <string name="widget_agent_status_stopped">Arch на паузе</string>
+    <string name="widget_agent_status_setup">Настроить Arch</string>
 </resources>
