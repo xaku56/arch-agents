@@ -100,7 +100,7 @@ class ThemeDirsTest {
         val theme = dirs.load("old")!!
         assertEquals("#0a0b0c", theme.colors["background"])
         assertTrue("alacritty.toml" !in theme.guestFiles())
-        assertEquals("github.com/a/omarchy-old-theme", ThemeDirs.sourceOf(theme)!!.label)
+        assertTrue(theme.fromRepo)
         assertTrue(dirs.hasColors("old"))
     }
 

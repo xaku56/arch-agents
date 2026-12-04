@@ -130,9 +130,6 @@ class ThemeDirs(
             return null
         }
 
-        fun sourceOf(theme: OmarchyTheme): ThemeRepo? =
-            theme.own?.let { runCatching { File(it, SOURCE_MARKER).readText() }.getOrNull() }?.let(ThemeRepo::parse)
-
         /** Written by the launcher into a theme it installed, with the URL it came from. */
         const val SOURCE_MARKER = ".omalauncher-source"
 
