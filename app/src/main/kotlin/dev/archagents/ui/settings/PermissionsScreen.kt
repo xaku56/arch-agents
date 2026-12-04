@@ -238,23 +238,3 @@ private fun PermissionRow(
         }
     }
 }
-
-@Composable
-internal fun SwitchRow(
-    title: String,
-    status: String,
-    on: Boolean,
-    turnOn: () -> Unit,
-    turnOff: () -> Unit,
-) {
-    Row(
-        Modifier.card(onClick = { if (on) turnOff() else turnOn() }),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
-            Text(status, color = if (on) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-        }
-        Switch(checked = on, onCheckedChange = { checked -> if (checked) turnOn() else turnOff() })
-    }
-}

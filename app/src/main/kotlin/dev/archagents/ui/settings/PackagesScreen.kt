@@ -49,16 +49,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun PackagesScreen(
-    runtime: Runtime,
-    onDismiss: () -> Unit,
-) {
-    OverlayPanel(stringResource(R.string.packages_title), onDismiss, contentWidth = ReadingWidth) {
-        PackagesListContent(runtime)
-    }
-}
-
-@Composable
 internal fun PackagesListContent(
     runtime: Runtime,
     modifier: Modifier = Modifier,

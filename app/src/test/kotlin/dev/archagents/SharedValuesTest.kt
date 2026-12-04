@@ -60,16 +60,6 @@ class SharedValuesTest {
         )
     }
 
-    @Test
-    fun nativeTestsBuildTheCAsTheAppDoes() {
-        val cmake = text("app/src/main/cpp/CMakeLists.txt")
-        val hostNative = text("app/src/test/kotlin/dev/archagents/HostNative.kt")
-        for (target in listOf("pixels")) {
-            assertEquals("CMakeLists.txt builds $target without fused multiply-adds", true, Regex("""target_compile_options\($target [^)]*-ffp-contract=off""").containsMatchIn(cmake))
-        }
-        assertEquals("HostNative builds without fused multiply-adds, as CMakeLists.txt does", true, hostNative.contains("\"-ffp-contract=off\""))
-    }
-
     private companion object {
         val PACKAGES_STEP = "packages-2" to "32d4464d9d77b779"
     }

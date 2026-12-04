@@ -1,23 +1,15 @@
 package dev.archagents.theme
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.net.Uri
 import android.util.Log
-import androidx.annotation.StringRes
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import dev.archagents.storage.LauncherData
-import dev.archagents.R
 import dev.archagents.linux.Proot
+import dev.archagents.storage.LauncherData
 import dev.archagents.system.assetText
 import dev.archagents.ui.Palette
-import dev.archagents.ui.decodeForScreen
 import dev.archagents.upgrade.appStamp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -30,8 +22,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileNotFoundException
-import java.util.concurrent.CopyOnWriteArraySet
 
 private const val TAG = "themes"
 
@@ -40,40 +30,6 @@ class BundledTheme(
     val colors: Map<String, String>,
 ) {
     val title get() = titleOf(name)
-}
-
-sealed interface ThemeInstall {
-    data object Idle : ThemeInstall
-
-    data class Running(
-        val name: String,
-        val megabytes: Int,
-    ) : ThemeInstall
-
-    data class Failed(
-        val error: ThemeError,
-    ) : ThemeInstall
-}
-
-data class ThemeError(
-    @StringRes val reason: Int?,
-    val detail: String = "",
-)
-
-internal class ThemeFailure(
-    @StringRes val reason: Int,
-) : Exception()
-
-sealed interface ThemeDownload {
-    data object Idle : ThemeDownload
-
-    data class Running(
-        val megabytes: Int,
-    ) : ThemeDownload
-
-    data class Failed(
-        val message: String,
-    ) : ThemeDownload
 }
 
 /** The guest sees the themes where Omarchy keeps them (~/.local/share/omarchy/themes). */
@@ -97,10 +53,6 @@ class ThemeStore(
         private set
     var background by mutableStateOf<File?>(null)
         private set
-    var wallpaper by mutableStateOf<ImageBitmap?>(null)
-        private set
-    var download by mutableStateOf<ThemeDownload>(ThemeDownload.Idle)
-        private set
 
     /** Written by scripts/fetch-theme-colors.sh. */
     val bundled: List<BundledTheme> by lazy {
@@ -118,9 +70,9 @@ class ThemeStore(
 
     /*
      * style.toml is the one record of the theme and background. What the user
-     * does here ([pick], [apply], [setBackground]) changes the style, then shows
-     * it; showing ([applyPicked], [show], [showBackground]) never writes it, so
-     * following an edit of the file can't write over that edit.
+     * does here ([pick], [apply], [applyCustom]) changes the style, then shows
+     * it; showing ([applyPicked], [show]) never writes it, so following an
+     * edit of the file can't write over that edit.
      */
 
     val picked get() = style.style[Style.THEME] ?: DEFAULT_THEME
@@ -134,18 +86,7 @@ class ThemeStore(
             scope.launch { show(installed, installed.backgrounds().firstOrNull()) }
         } else {
             current = null
-            if (isLinux()) {
-                scope.launch {
-                    withContext(Dispatchers.IO) {
-                        runCatching {
-                            guest.renderColors(theme.name, theme.colors)
-                            prefs.edit().putString(RENDERED_BY, appStamp(context)).apply()
-                            onConfigChanged()
-                            guest.recolorColors(theme.colors)
-                        }.onFailure { Log.e(TAG, "theme ${theme.name} not written to the guest", it) }
-                    }
-                }
-            }
+            if (isLinux()) scope.launch { renderGuestColors(theme.name, theme.colors) }
         }
     }
 
@@ -183,17 +124,20 @@ class ThemeStore(
                 .with(Style.BACKGROUND, null)
                 .with(Style.DYNAMIC_COLOR, false)
         }
-        if (isLinux()) {
-            scope.launch {
-                withContext(Dispatchers.IO) {
-                    runCatching {
-                        guest.renderColors(CUSTOM_THEME, colors)
-                        prefs.edit().putString(RENDERED_BY, appStamp(context)).apply()
-                        onConfigChanged()
-                        guest.recolorColors(colors)
-                    }.onFailure { Log.e(TAG, "custom theme not written to the guest", it) }
-                }
-            }
+        if (isLinux()) scope.launch { renderGuestColors(CUSTOM_THEME, colors) }
+    }
+
+    private suspend fun renderGuestColors(
+        name: String,
+        colors: Map<String, String>,
+    ) {
+        withContext(Dispatchers.IO) {
+            runCatching {
+                guest.renderColors(name, colors)
+                prefs.edit().putString(RENDERED_BY, appStamp(context)).apply()
+                onConfigChanged()
+                guest.recolorColors(colors)
+            }.onFailure { Log.e(TAG, "theme $name not written to the guest", it) }
         }
     }
 
@@ -226,8 +170,6 @@ class ThemeStore(
             }
     }
 
-    private suspend fun decodeWallpaper(file: File?) = file?.let { withContext(Dispatchers.IO) { decodeForScreen(it, context)?.asImageBitmap() } }
-
     fun hasCurrentRelease() = release.isCurrent()
 
     var loaded by mutableStateOf(false)
@@ -259,10 +201,8 @@ class ThemeStore(
             prefs.edit().putString(RENDERED_BY, appStamp(context)).apply()
         }
         val bg = style.style[Style.BACKGROUND]?.let(theme::backgroundNamed) ?: theme.backgrounds().firstOrNull()
-        val stale = wallpaper != null && bg != background
         background = bg
         if (bg != null && isLinux()) withContext(Dispatchers.IO) { runCatching { guest.linkBackground(bg) } }
-        if (stale) wallpaper = decodeWallpaper(bg)
     }
 
     suspend fun reload() {
@@ -279,8 +219,7 @@ class ThemeStore(
 
     private val downloading = Mutex()
 
-    var complete by mutableStateOf(release.isCurrent())
-        private set
+    private var complete by mutableStateOf(release.isCurrent())
 
     /** Bundled by scripts/fetch-theme-colors.sh. */
     private val firstBackgrounds: Map<String, String> by lazy {
@@ -330,91 +269,18 @@ class ThemeStore(
 
     private suspend fun downloadThemes(): Boolean =
         withContext(Dispatchers.IO) {
-            download = ThemeDownload.Running(0)
             try {
                 val files = ReleaseFiles.parse(context.assetText(RELEASE_FILES))
                 check(files.ref == OMARCHY_REF) { "$RELEASE_FILES is for ${files.ref}, rerun scripts/fetch-theme-colors.sh" }
-                release.download(files, picked, dirs.user) { download = ThemeDownload.Running(it) }
+                release.download(files, picked, dirs.user) {}
                 themes = scan()
                 complete = true
-                download = ThemeDownload.Idle
                 true
             } catch (e: Exception) {
                 Log.e(TAG, "download failed", e)
-                download = ThemeDownload.Failed(e.message ?: e.toString())
                 false
             }
         }
-
-    var installing by mutableStateOf<ThemeInstall>(ThemeInstall.Idle)
-        private set
-
-    /** Like omarchy-theme-install. What it may hand to Linux is limited; see [ThemeDirs.isFromRepo]. */
-    suspend fun install(url: String) {
-        if (installing is ThemeInstall.Running) return
-        val repo = ThemeRepo.parse(url)
-        if (repo == null) {
-            installing = ThemeInstall.Failed(ThemeError(R.string.store_theme_not_github, url.trim()))
-            return
-        }
-        val name = repo.themeName
-        installing = ThemeInstall.Running(name, 0)
-        val staging = File(dirs.user.parentFile, ".theme-install")
-        val done =
-            withContext(Dispatchers.IO) {
-                runCatching {
-                    LauncherData.deleteTree(staging)
-                    unpackTarball(repo.tarball, staging, { installing = ThemeInstall.Running(name, it) }, maxMegabytes = 200) { path ->
-                        val depth = path.count { it == '/' }
-                        (depth == 0 || depth == 1 && path.startsWith("backgrounds/")) && path != "unlock.png"
-                    }
-                    ThemeDirs.colorsOf(staging) ?: throw ThemeFailure(R.string.store_theme_no_colors)
-                    File(staging, ThemeDirs.SOURCE_MARKER).writeText(repo.url + "\n")
-                    val target = File(dirs.user, name)
-                    dirs.user.mkdirs()
-                    LauncherData.deleteTree(target)
-                    if (!staging.renameTo(target)) throw ThemeFailure(R.string.store_theme_cant_move)
-                }.onFailure { runCatching { LauncherData.deleteTree(staging) } }
-            }
-        done.exceptionOrNull()?.let { e ->
-            Log.e(TAG, "installing $url failed", e)
-            installing =
-                ThemeInstall.Failed(
-                    when (e) {
-                        is FileNotFoundException -> ThemeError(R.string.store_theme_not_on_github, repo.label)
-                        is ThemeFailure -> ThemeError(e.reason)
-                        else -> ThemeError(null, e.message ?: e.toString())
-                    },
-                )
-            return
-        }
-        rescan()
-        themes.firstOrNull { it.name == name }?.let { apply(it) }
-        installing = ThemeInstall.Idle
-    }
-
-    suspend fun update(theme: OmarchyTheme) {
-        ThemeDirs.sourceOf(theme)?.let { install(it.url) }
-    }
-
-    fun clearInstallError() {
-        if (installing is ThemeInstall.Failed) installing = ThemeInstall.Idle
-    }
-
-    /** Like omarchy-theme-remove. */
-    suspend fun remove(theme: OmarchyTheme) {
-        val own = theme.own ?: return
-        withContext(Dispatchers.IO) { LauncherData.deleteTree(own) }
-        rescan()
-        if (current?.name != theme.name) return
-        val next = themes.firstOrNull { it.name == theme.name } ?: themes.firstOrNull { it.name == DEFAULT_THEME } ?: themes.firstOrNull()
-        if (next != null) {
-            apply(next)
-        } else {
-            current = null
-            bundled.firstOrNull { it.name == DEFAULT_THEME }?.let(::pick)
-        }
-    }
 
     suspend fun apply(theme: OmarchyTheme) {
         style.update { it.with(Style.THEME, theme.name).with(Style.BACKGROUND, null).with(Style.DYNAMIC_COLOR, false) }
@@ -459,16 +325,9 @@ class ThemeStore(
         prefs.edit().putString(RENDERED_BY, appStamp(context)).apply()
     }
 
-    suspend fun setBackground(file: File?) {
-        style.update { it.with(Style.BACKGROUND, file?.name) }
-        showBackground(file)
-    }
-
     private suspend fun showBackground(file: File?) {
         background = file
-        wallpaper = decodeWallpaper(file)
         if (file != null && isLinux()) withContext(Dispatchers.IO) { guest.linkBackground(file) }
-        changeListeners.forEach { it() }
     }
 
     suspend fun followStyle() {
@@ -477,15 +336,7 @@ class ThemeStore(
             current = null
             activeColors = colors
             Palette.apply(colors)
-            if (isLinux()) {
-                withContext(Dispatchers.IO) {
-                    runCatching {
-                        guest.renderColors(CUSTOM_THEME, colors)
-                        onConfigChanged()
-                        guest.recolorColors(colors)
-                    }.onFailure { Log.e(TAG, "custom theme not written to the guest", it) }
-                }
-            }
+            if (isLinux()) renderGuestColors(CUSTOM_THEME, colors)
             return
         }
         rescan()
@@ -496,48 +347,9 @@ class ThemeStore(
             style.report("theme: no theme named \"$name\" in ~/.local/share/omarchy/themes or ~/.config/omarchy/themes")
             return
         }
+        activeColors = bundledTheme.colors
         Palette.apply(bundledTheme.colors)
         fetchPicked()?.let { style.report("theme: \"$name\" couldn't be downloaded: $it") }
-    }
-
-    /** Like omarchy-theme-bg-install, into ~/.config/omarchy/backgrounds/<theme>. Linux can't read HEIC or GIF. */
-    suspend fun addBackground(uri: Uri) {
-        val theme = current ?: return
-        val file = withContext(Dispatchers.IO) {
-            val dir = File(dirs.backgrounds, theme.name)
-            val type = context.contentResolver.getType(uri)
-            val ext = when (type) {
-                "image/png" -> "png"
-                "image/webp" -> "webp"
-                else -> "jpg"
-            }
-            val out = File(dir, "image-${System.currentTimeMillis()}.$ext")
-            runCatching {
-                dir.mkdirs()
-                val input = context.contentResolver.openInputStream(uri) ?: throw FileNotFoundException(uri.toString())
-                if (type in listOf("image/png", "image/webp", "image/jpeg")) {
-                    input.use { i -> out.outputStream().use { i.copyTo(it) } }
-                } else {
-                    val bmp = input.use(BitmapFactory::decodeStream) ?: error("can't decode $type")
-                    out.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 92, it) }
-                }
-                out
-            }.onFailure {
-                out.delete()
-                Log.e(TAG, "background not added", it)
-            }.getOrNull()
-        } ?: return
-        setBackground(file)
-    }
-
-    /** If it was showing, the theme's first takes its place, as on Omarchy. */
-    suspend fun removeBackground(file: File) {
-        val theme = current ?: return
-        if (!theme.isExtraBackground(file)) return
-        withContext(Dispatchers.IO) { file.delete() }
-        if (file != background) return
-        style.update { it.with(Style.BACKGROUND, null) }
-        showBackground(theme.backgrounds().firstOrNull())
     }
 
     /**
@@ -562,8 +374,6 @@ class ThemeStore(
         private const val DEFAULT_THEME = "tokyo-night"
         const val CUSTOM_THEME = "custom"
 
-        val changeListeners = CopyOnWriteArraySet<() -> Unit>()
-
         fun prefs(context: Context) = context.getSharedPreferences("themes", Context.MODE_PRIVATE)
 
         private fun themeDirs(context: Context) =
@@ -572,15 +382,5 @@ class ThemeStore(
                 LauncherData.userThemesDir(context),
                 LauncherData.userBackgroundsDir(context),
             )
-
-        /** Android can run the wallpaper service without the launcher (e.g. after a reboot). */
-        fun savedSelection(context: Context): Pair<Map<String, String>, File?>? {
-            val saved = StyleStore.read(context)
-            // Unset is the default theme: first run leaves the one it showed unsaved.
-            val name = saved[Style.THEME] ?: DEFAULT_THEME
-            val theme = runCatching { themeDirs(context).load(name) }.getOrNull() ?: return null
-            val bg = saved[Style.BACKGROUND]?.let(theme::backgroundNamed) ?: theme.backgrounds().firstOrNull()
-            return theme.colors to bg
-        }
     }
 }

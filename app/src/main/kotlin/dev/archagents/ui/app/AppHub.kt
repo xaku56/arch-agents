@@ -118,6 +118,7 @@ import dev.archagents.linux.agentInvocation
 import dev.archagents.net.LocalNetwork
 import dev.archagents.system.AppLanguage
 import dev.archagents.system.hasPermission
+import dev.archagents.terminal.TerminalLibrary
 import dev.archagents.theme.Style
 import dev.archagents.ui.BelowAnchorEnd
 import dev.archagents.ui.BracketAction
@@ -327,7 +328,7 @@ private fun HomeTab(
     val setupUpdateState by runtime.bootstrap.updates.collectAsState()
     val installed = linuxState == LinuxState.Installed
     val ready = installed && !runtime.linuxStopped
-    val builtIn = runtime.style.style[Style.TERMINAL_BUILT_IN]
+    val builtIn = runtime.style.style[Style.TERMINAL_BUILT_IN] && TerminalLibrary.available
     val terminalEngine = stringResource(if (builtIn) R.string.style_terminal_omaterminal else R.string.style_terminal_foot)
     val terminalTitle = stringResource(R.string.activity_terminal)
     val myAgents = runtime.agents.installed
@@ -466,56 +467,56 @@ private fun HomeTab(
                         }
                     }
                 } else {
-                    itemsIndexed(myAgents, key = { _, agent -> agent.bin }) { index, agent ->
-                        val isDefault = defaultAgent?.bin == agent.bin
-                        val isLast = index == myAgents.lastIndex
-                        Column {
-                            GroupedCard(
-                                index = index,
-                                count = myAgents.size,
-                                padding = 14.dp,
-                                onClick = { runtime.agents.choose(agent) },
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    AgentAvatar(agent, 42.dp)
-                                    Spacer(Modifier.width(12.dp))
-                                    Column(Modifier.weight(1f).padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        FlowRow(
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                            itemVerticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            Text(agent.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
-                                            AnimatedVisibility(
-                                                visible = isDefault,
-                                                enter = fadeIn(tween(160)) + scaleIn(initialScale = 0.85f),
-                                                exit = fadeOut(tween(120)) + scaleOut(targetScale = 0.85f),
+                    item(key = "agents_group") {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            myAgents.forEachIndexed { index, agent ->
+                                val isDefault = defaultAgent?.bin == agent.bin
+                                GroupedCard(
+                                    index = index,
+                                    count = myAgents.size,
+                                    padding = 14.dp,
+                                    onClick = { runtime.agents.choose(agent) },
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        AgentAvatar(agent, 42.dp)
+                                        Spacer(Modifier.width(12.dp))
+                                        Column(Modifier.weight(1f).padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            FlowRow(
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                itemVerticalAlignment = Alignment.CenterVertically,
                                             ) {
-                                                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-                                                    Text(
-                                                        stringResource(R.string.agents_default_badge),
-                                                        Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        maxLines = 1,
-                                                        softWrap = false,
-                                                    )
+                                                Text(agent.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                                                AnimatedVisibility(
+                                                    visible = isDefault,
+                                                    enter = fadeIn(tween(160)) + scaleIn(initialScale = 0.85f),
+                                                    exit = fadeOut(tween(120)) + scaleOut(targetScale = 0.85f),
+                                                ) {
+                                                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                                                        Text(
+                                                            stringResource(R.string.agents_default_badge),
+                                                            Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            maxLines = 1,
+                                                            softWrap = false,
+                                                        )
+                                                    }
                                                 }
                                             }
+                                            Text(
+                                                stringResource(agent.description),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                maxLines = 3,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
                                         }
-                                        Text(
-                                            stringResource(agent.description),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            maxLines = 3,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                    TonalAction(stringResource(R.string.agents_open)) {
-                                        runtime.terminal(agent.command, agent.name, agent)
+                                        TonalAction(stringResource(R.string.agents_open)) {
+                                            runtime.terminal(agent.command, agent.name, agent)
+                                        }
                                     }
                                 }
                             }
-                            if (!isLast) Spacer(Modifier.height(2.dp))
                         }
                     }
                 }
@@ -876,37 +877,29 @@ private fun SystemTab(
             },
             label = "sysSectionTransition",
         ) { currentSection ->
-            when (currentSection) {
-                SystemSection.Agents ->
-                    if (ready) {
+            if (!ready && currentSection != SystemSection.Linux) {
+                LinuxScreenContent(runtime, Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp))
+            } else {
+                when (currentSection) {
+                    SystemSection.Agents ->
                         AgentsListContent(
                             runtime = runtime,
                             onOpen = { agent -> runtime.terminal(agent.command, agent.name, agent) },
                             modifier = Modifier.fillMaxSize(),
                         )
-                    } else {
-                        LinuxScreenContent(runtime, Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp))
-                    }
-                SystemSection.Apps ->
-                    if (ready) {
+                    SystemSection.Apps ->
                         LinuxAppsListContent(runtime, Modifier.fillMaxSize())
-                    } else {
-                        LinuxScreenContent(runtime, Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp))
-                    }
-                SystemSection.Packages ->
-                    if (ready) {
+                    SystemSection.Packages ->
                         PackagesListContent(runtime, Modifier.fillMaxSize())
-                    } else {
-                        LinuxScreenContent(runtime, Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp))
-                    }
-                SystemSection.Linux ->
-                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 20.dp)) {
-                        if (ready) {
-                            SetupUpdates(runtime)
-                            UpdatesBox(runtime, linux = true)
+                    SystemSection.Linux ->
+                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 20.dp)) {
+                            if (ready) {
+                                SetupUpdates(runtime)
+                                UpdatesBox(runtime, linux = true)
+                            }
+                            LinuxScreenContent(runtime, Modifier.fillMaxWidth())
                         }
-                        LinuxScreenContent(runtime, Modifier.fillMaxWidth())
-                    }
+                }
             }
         }
     }

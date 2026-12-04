@@ -8,14 +8,6 @@ fun ByteArray.hex(): String = joinToString("") { "%02x".format(it) }
 
 fun shQuote(s: String) = "'" + s.replace("'", "'\\''") + "'"
 
-object Pins {
-    private val HEX = Regex("[0-9a-f]{64}")
-
-    fun normalize(pin: String): String? = pin.lowercase().filter { it != ':' && !it.isWhitespace() }.takeIf { HEX.matches(it) }
-
-    fun of(der: ByteArray): String = sha256Hex(der)
-}
-
 object KeyNames {
     data class Combo(
         val code: Int,

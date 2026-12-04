@@ -73,16 +73,6 @@ import dev.archagents.ui.passesKeys
 import dev.archagents.ui.takesPassedKeys
 
 @Composable
-fun LinuxScreen(
-    runtime: Runtime,
-    onDismiss: () -> Unit,
-) {
-    OverlayPanel(stringResource(R.string.linux_title), onDismiss, contentWidth = ReadingWidth) {
-        LinuxScreenContent(runtime, Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 4.dp))
-    }
-}
-
-@Composable
 internal fun LinuxScreenContent(
     runtime: Runtime,
     modifier: Modifier = Modifier,

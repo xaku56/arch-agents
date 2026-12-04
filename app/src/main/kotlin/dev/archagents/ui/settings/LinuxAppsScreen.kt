@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,7 +67,7 @@ internal fun LinuxAppsListContent(
         if (runtime.linuxRunning) catalog.refresh()
     }
 
-    val shown = remember(catalog.apps.toList(), query) { filterLinuxApps(catalog.apps.toList(), query) }
+    val shown by remember { derivedStateOf { filterLinuxApps(catalog.apps, query) } }
 
     Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -102,11 +103,13 @@ internal fun LinuxAppsListContent(
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleMedium,
                 )
-                Text(
-                    stringResource(R.string.linux_apps_empty_body),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                if (query.isBlank()) {
+                    Text(
+                        stringResource(R.string.linux_apps_empty_body),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
         } else {
             LazyColumn(

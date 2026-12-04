@@ -8,11 +8,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import dev.archagents.linux.LinuxApp
-import dev.archagents.linux.Proot
-import dev.archagents.linux.loadLinuxApps
-import dev.archagents.linux.resolveLinuxIcon
-import dev.archagents.ui.bitmapMask
 import dev.archagents.ui.decodeIcon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -26,8 +21,6 @@ class LinuxAppCatalog(
     val apps = mutableStateListOf<LinuxApp>()
 
     val icons = mutableStateMapOf<String, ImageBitmap>()
-
-    val masks = mutableStateMapOf<String, ImageBitmap>()
 
     private val iconNames = HashMap<String, String>()
 
@@ -50,12 +43,10 @@ class LinuxAppCatalog(
         for (app in loaded) {
             if (iconNames[app.id].let { it != null && it != app.icon }) {
                 icons -= app.id
-                masks -= app.id
                 iconNames -= app.id
             }
         }
         icons.keys.retainAll(ids)
-        masks.keys.retainAll(ids)
         iconNames.keys.retainAll(ids)
         val missing = loaded.filter { it.icon != null && it.id !in icons }
         if (missing.isEmpty()) return
@@ -63,10 +54,9 @@ class LinuxAppCatalog(
         for (app in missing) {
             val decoded =
                 withContext(Dispatchers.IO) {
-                    resolveLinuxIcon(proot.rootfs, app.icon!!)?.let { decodeIcon(it, size) }?.let { it.asImageBitmap() to bitmapMask(it).asImageBitmap() }
+                    resolveLinuxIcon(proot.rootfs, app.icon!!)?.let { decodeIcon(it, size) }?.asImageBitmap()
                 } ?: continue
-            icons[app.id] = decoded.first
-            masks[app.id] = decoded.second
+            icons[app.id] = decoded
             iconNames[app.id] = app.icon!!
         }
     }
@@ -74,7 +64,6 @@ class LinuxAppCatalog(
     fun clear() {
         apps.clear()
         icons.clear()
-        masks.clear()
         iconNames.clear()
     }
 }

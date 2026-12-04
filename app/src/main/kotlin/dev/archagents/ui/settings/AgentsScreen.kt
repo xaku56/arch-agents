@@ -58,17 +58,6 @@ import dev.archagents.ui.takesPassedKeys
 import kotlinx.coroutines.launch
 
 @Composable
-fun AgentsScreen(
-    runtime: Runtime,
-    onDismiss: () -> Unit,
-    onOpen: (Agent) -> Unit,
-) {
-    OverlayPanel(stringResource(R.string.agents_title), onDismiss, contentWidth = ReadingWidth) {
-        AgentsListContent(runtime, onOpen = onOpen)
-    }
-}
-
-@Composable
 internal fun AgentsListContent(
     runtime: Runtime,
     onOpen: (Agent) -> Unit,
@@ -79,7 +68,7 @@ internal fun AgentsListContent(
     val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
     val filtered =
-        remember(query, store.installed) {
+        remember(query) {
             val q = query.trim().lowercase()
             if (q.isEmpty()) AGENTS else AGENTS.filter { q in it.name.lowercase() || q in it.bin.lowercase() }
         }
@@ -181,7 +170,7 @@ private fun AgentRow(
                             }
                         }
                         IconButton(onClick = { confirmingRemove = !confirmingRemove }, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.Delete, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(Icons.Delete, contentDescription = stringResource(R.string.agents_remove), modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }

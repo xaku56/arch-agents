@@ -4,9 +4,14 @@ All notable changes to **Arch Agents** are documented here.
 
 Arch Agents is based on [Omalauncher](https://github.com/SimonSchubert/omalauncher) (MIT).
 
-## [Unreleased]
+## [1.16.0] - 2026-12-04
 
-- Removed legacy Play Store (`fastlane/`, `Gemfile*`), old store promo assets (`store/`, promo images/scripts), and unused code.
+- Updated app icon to the new Figma blue-lavender Adaptive Icon (`#151E30` background, `#72C5FF` prompt, `#B7A8F5` star).
+- Implemented Figma widget designs (`Выбранные виджеты · состояния`):
+  - Status panel (`2×1`, `4×1`, `4×2`) with `#20283B` surface, semantic status colors (`#78DBA5` working, `#FFD288` approval, `#8290A6` inactive), quick action pills (`Терминал`, `Голос`, `Агенты`), and Arch Linux session footer.
+  - `1×1` monogram shortcut widget (`#B9C9FF` / `#8090B4` squircle with ringed status dot) plus `2×1` status card expansion and matching picker/pin previews.
+- Removed legacy Play Store (`fastlane/`, `Gemfile*`), old store promo assets (`store/`, promo images/scripts), dead WebSocket/ZoomableImage/IconMask/`pixels.c`/ThemeRepo/Tarball/ZXing code, and unused string resource files.
+- Polished `AppHub` grouped agent card spacing, `PaletteScreen` Android 10–11 selection & state preservation, `LinuxAppsScreen` search filtering, `AgentsScreen` accessibility, and `ThemeStore` guest recoloring deduplication.
 - Updated `AGENTS.md`, `CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/RELEASING.md`, and GitHub release workflow for Arch Agents.
 
 ## [1.15.2] - 2026-12-04

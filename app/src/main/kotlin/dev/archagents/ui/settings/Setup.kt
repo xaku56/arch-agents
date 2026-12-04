@@ -134,7 +134,6 @@ internal fun SetupScreen(runtime: Runtime) {
                         },
                         onPickTheme = { theme ->
                             dynamic = false
-                            runtime.style.update { it.with(Style.DYNAMIC_COLOR, false) }
                             themes.pick(theme)
                         },
                         picked = picked,
@@ -515,7 +514,6 @@ internal fun ThemeStrip(
     themes: ThemeStore,
     gutter: Dp = Gutter,
     onPick: (BundledTheme) -> Unit = themes::pick,
-    onBrowse: (() -> Unit)? = null,
     pickOnFocus: Boolean = false,
     pickedFocus: FocusRequester? = null,
     dynamicSelected: Boolean = LauncherStyle.usesSystemWallpaper,
@@ -563,7 +561,6 @@ internal fun ThemeStrip(
                 val selected = !(hasDynamic && dynamicSelected) && theme.name == themes.picked
                 ThemeSwatch(theme, selected, pickOnFocus, pickedFocus) { onPick(theme) }
             }
-            if (onBrowse != null) item(key = "browse") { BrowseSwatch(onBrowse) }
         }
     }
 }
@@ -652,26 +649,6 @@ private fun ThemeSwatch(
 }
 
 @Composable
-private fun BrowseSwatch(onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
-    Column(
-        Modifier
-            .width(120.dp)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow, shape)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .clickable(onClick = onClick)
-            .padding(12.dp),
-    ) {
-        Text(stringResource(R.string.linux_more_themes), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            repeat(5) { Box(Modifier.size(width = 14.dp, height = 6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outlineVariant)) }
-        }
-    }
-}
-
-@Composable
 internal fun Label(text: String) {
     Text(text, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall)
 }
@@ -693,9 +670,6 @@ private fun Appear(
         },
     ) { content() }
 }
-
-/** Some Omarchy themes' dim colors match their surfaces: white's dark_foreground is its lighter_background. */
-private val Subtle get() = Palette.foreground.copy(alpha = 0.6f)
 
 private val Gutter = 24.dp
 

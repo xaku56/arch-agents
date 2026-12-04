@@ -26,7 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +41,7 @@ import dev.archagents.theme.ThemeStore
 import dev.archagents.theme.isLightHex
 import dev.archagents.theme.parsePaletteHex
 import dev.archagents.ui.GroupedCard
+import dev.archagents.ui.LauncherStyle
 import dev.archagents.ui.OverlayPanel
 import dev.archagents.ui.ReadingWidth
 import dev.archagents.ui.TonalAction
@@ -81,12 +82,13 @@ fun PaletteScreen(
 ) {
     val store = runtime.themes
     val style = runtime.style
-    var customBg by remember { mutableStateOf(style.style[Style.CUSTOM_BG]) }
-    var customSurface by remember { mutableStateOf(style.style[Style.CUSTOM_SURFACE]) }
-    var customFg by remember { mutableStateOf(style.style[Style.CUSTOM_FG]) }
-    var customAccent by remember { mutableStateOf(style.style[Style.CUSTOM_ACCENT]) }
+    var customBg by rememberSaveable { mutableStateOf(style.style[Style.CUSTOM_BG]) }
+    var customSurface by rememberSaveable { mutableStateOf(style.style[Style.CUSTOM_SURFACE]) }
+    var customFg by rememberSaveable { mutableStateOf(style.style[Style.CUSTOM_FG]) }
+    var customAccent by rememberSaveable { mutableStateOf(style.style[Style.CUSTOM_ACCENT]) }
     val valid = parsePaletteHex(customBg) != null && parsePaletteHex(customSurface) != null && parsePaletteHex(customFg) != null && parsePaletteHex(customAccent) != null
-    val customActive = store.picked == ThemeStore.CUSTOM_THEME && !style.style[Style.DYNAMIC_COLOR]
+    val dynamicOn = LauncherStyle.usesSystemWallpaper
+    val customActive = store.picked == ThemeStore.CUSTOM_THEME && !dynamicOn
 
     OverlayPanel(stringResource(R.string.palette_screen_title), onDismiss, contentWidth = ReadingWidth) {
         Column(
@@ -220,7 +222,7 @@ fun PaletteScreen(
                 for (pair in rows) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         for (theme in pair) {
-                            val selected = !style.style[Style.DYNAMIC_COLOR] && store.picked == theme.name
+                            val selected = !dynamicOn && store.picked == theme.name
                             ThemePaletteCard(theme, selected = selected, modifier = Modifier.weight(1f)) {
                                 store.pick(theme)
                             }

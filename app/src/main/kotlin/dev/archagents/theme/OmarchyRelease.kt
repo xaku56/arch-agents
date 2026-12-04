@@ -9,6 +9,9 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 
+internal fun File.inside(path: String): File? =
+    File(this, path).takeIf { it.canonicalPath.startsWith(this.path + File.separator) }
+
 data class ReleaseFile(
     val path: String,
     val size: Long,

@@ -24,8 +24,8 @@ android {
         applicationId = "dev.archagents"
         minSdk = 29
         targetSdk = 37
-        versionCode = 53
-        versionName = "1.15.2"
+        versionCode = 54
+        versionName = "1.16.0"
         ndk { abiFilters += "arm64-v8a" }
     }
 

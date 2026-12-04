@@ -4,7 +4,6 @@
 2 app/src/main/assets/bwrap-shim.sh
 14 app/src/main/assets/omalauncher.sh
 2 app/src/main/cpp/noterminal.c
-6 app/src/main/cpp/pixels.c
 4 app/src/main/cpp/procstat.c
 18 app/src/main/cpp/pty.c
 48 app/src/main/cpp/vt.c
@@ -44,8 +43,6 @@
 6 app/src/main/kotlin/dev/archagents/LinuxWindowActivity.kt
 4 app/src/main/kotlin/dev/archagents/LogText.kt
 3 app/src/main/kotlin/dev/archagents/MainActivity.kt
-7 app/src/main/kotlin/dev/archagents/net/Http.kt
-8 app/src/main/kotlin/dev/archagents/net/WebSocket.kt
 8 app/src/main/kotlin/dev/archagents/Runtime.kt
 3 app/src/main/kotlin/dev/archagents/ShareInActivity.kt
 1 app/src/main/kotlin/dev/archagents/SpeakNowActivity.kt
@@ -63,11 +60,9 @@
 24 app/src/main/kotlin/dev/archagents/theme/OmarchyTheme.kt
 17 app/src/main/kotlin/dev/archagents/theme/Style.kt
 8 app/src/main/kotlin/dev/archagents/theme/StyleStore.kt
-3 app/src/main/kotlin/dev/archagents/theme/Tarball.kt
 2 app/src/main/kotlin/dev/archagents/theme/Templates.kt
 5 app/src/main/kotlin/dev/archagents/theme/ThemeColors.kt
-6 app/src/main/kotlin/dev/archagents/theme/ThemeRepo.kt
-25 app/src/main/kotlin/dev/archagents/theme/ThemeStore.kt
+20 app/src/main/kotlin/dev/archagents/theme/ThemeStore.kt
 9 app/src/main/kotlin/dev/archagents/theme/Toml.kt
 10 app/src/main/kotlin/dev/archagents/ui/AskPermission.kt
 1 app/src/main/kotlin/dev/archagents/ui/Components.kt
@@ -78,17 +73,15 @@
 4 app/src/main/kotlin/dev/archagents/ui/files/FilesFs.kt
 3 app/src/main/kotlin/dev/archagents/ui/files/FilesScreen.kt
 1 app/src/main/kotlin/dev/archagents/ui/files/FileTypes.kt
-3 app/src/main/kotlin/dev/archagents/ui/IconMask.kt
 1 app/src/main/kotlin/dev/archagents/ui/Icons.kt
 3 app/src/main/kotlin/dev/archagents/ui/Images.kt
 24 app/src/main/kotlin/dev/archagents/ui/Keyboard.kt
 17 app/src/main/kotlin/dev/archagents/ui/KeyFocus.kt
-1 app/src/main/kotlin/dev/archagents/ui/PixelsNative.kt
 5 app/src/main/kotlin/dev/archagents/ui/settings/LicensesScreen.kt
 1 app/src/main/kotlin/dev/archagents/ui/settings/LinuxScreen.kt
 2 app/src/main/kotlin/dev/archagents/ui/settings/PermissionsScreen.kt
 2 app/src/main/kotlin/dev/archagents/ui/settings/SettingsScreen.kt
-3 app/src/main/kotlin/dev/archagents/ui/settings/Setup.kt
+2 app/src/main/kotlin/dev/archagents/ui/settings/Setup.kt
 14 app/src/main/kotlin/dev/archagents/ui/terminal/BoxDrawing.kt
 3 app/src/main/kotlin/dev/archagents/ui/terminal/GlyphAtlas.kt
 9 app/src/main/kotlin/dev/archagents/ui/terminal/NativeTerminalView.kt
@@ -98,7 +91,6 @@
 14 app/src/main/kotlin/dev/archagents/ui/voice/VoiceScreen.kt
 1 app/src/main/kotlin/dev/archagents/ui/WindowInput.kt
 6 app/src/main/kotlin/dev/archagents/ui/WindowManager.kt
-1 app/src/main/kotlin/dev/archagents/ui/ZoomableImage.kt
 4 app/src/main/kotlin/dev/archagents/upgrade/AppVersion.kt
 22 app/src/main/kotlin/dev/archagents/upgrade/ManagedFiles.kt
 3 app/src/main/kotlin/dev/archagents/upgrade/Provisioner.kt
@@ -134,8 +126,6 @@
 1 app/src/test/kotlin/dev/archagents/linux/ProcStatNativeTest.kt
 1 app/src/test/kotlin/dev/archagents/linux/SystemUpdatesTest.kt
 2 app/src/test/kotlin/dev/archagents/linux/TerminalFontTest.kt
-3 app/src/test/kotlin/dev/archagents/net/WebSocketAutobahnTest.kt
-2 app/src/test/kotlin/dev/archagents/net/WebSocketConnectTest.kt
 3 app/src/test/kotlin/dev/archagents/terminal/TerminalKeyboardTest.kt
 3 app/src/test/kotlin/dev/archagents/terminal/TerminalSessionTest.kt
 6 app/src/test/kotlin/dev/archagents/terminal/VtTest.kt
