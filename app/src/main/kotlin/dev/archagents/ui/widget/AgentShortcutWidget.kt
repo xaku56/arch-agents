@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -50,12 +49,10 @@ import androidx.glance.layout.width
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
-import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import dev.archagents.R
 import dev.archagents.WidgetLaunchActivity
 import dev.archagents.linux.AGENTS
-import dev.archagents.ui.app.agentIconRes
 import dev.archagents.voice.VoiceSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -84,6 +81,9 @@ fun shortcutTierFor(size: DpSize): ShortcutLayoutTier =
         size.height >= 72.dp -> ShortcutLayoutTier.Tile
         else -> ShortcutLayoutTier.IconOnly
     }
+
+fun monogramFor(label: String): String =
+    label.trim().firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "A"
 
 fun resolveShortcutTarget(
     configuredId: String?,
@@ -140,14 +140,7 @@ internal fun buildPinPreview(
             WidgetActions.VOICE -> context.getString(R.string.widget_voice_button)
             else -> AGENTS.firstOrNull { it.bin == target }?.name ?: context.getString(R.string.app_name)
         }
-    val iconRes =
-        when (target) {
-            WidgetActions.TERMINAL -> R.drawable.ic_widget_terminal
-            WidgetActions.VOICE -> R.drawable.ic_widget_voice
-            else -> agentIconRes(target) ?: R.drawable.ic_widget_terminal
-        }
-    views.setTextViewText(R.id.widget_preview_shortcut_label, label)
-    views.setImageViewResource(R.id.widget_preview_shortcut_icon, iconRes)
+    views.setTextViewText(R.id.widget_preview_shortcut_monogram, monogramFor(label))
     return views
 }
 
@@ -199,9 +192,9 @@ class AgentShortcutWidget : GlanceAppWidget() {
 
     companion object {
         val KEY_TARGET = stringPreferencesKey("target")
-        val SMALL_TILE = DpSize(48.dp, 48.dp)
-        val REGULAR_TILE = DpSize(80.dp, 80.dp)
-        val WIDE_CARD = DpSize(160.dp, 80.dp)
+        val SMALL_TILE = DpSize(56.dp, 56.dp)
+        val REGULAR_TILE = DpSize(76.dp, 76.dp)
+        val WIDE_CARD = DpSize(160.dp, 76.dp)
     }
 }
 
@@ -239,13 +232,15 @@ private fun shortcutStatusLabel(
     status: ShortcutStatus,
 ): String =
     when (status) {
-        ShortcutStatus.Approval -> context.getString(R.string.widget_agent_status_approval)
-        ShortcutStatus.Working -> context.getString(R.string.widget_agent_status_working)
-        ShortcutStatus.Thinking -> context.getString(R.string.widget_agent_status_thinking)
-        ShortcutStatus.Open -> context.getString(R.string.widget_agent_status_open)
-        ShortcutStatus.Ready -> context.getString(R.string.widget_agent_status_ready)
-        ShortcutStatus.Stopped -> context.getString(R.string.widget_agent_status_stopped)
-        ShortcutStatus.Setup -> context.getString(R.string.widget_agent_status_setup)
+        ShortcutStatus.Approval -> context.getString(R.string.widget_status_approval)
+        ShortcutStatus.Working,
+        ShortcutStatus.Thinking,
+        ShortcutStatus.Open,
+        -> context.getString(R.string.widget_status_working)
+        ShortcutStatus.Ready,
+        ShortcutStatus.Stopped,
+        ShortcutStatus.Setup,
+        -> context.getString(R.string.widget_status_inactive)
     }
 
 @Composable
@@ -262,17 +257,13 @@ private fun AgentShortcutContent(
         when (resolved) {
             WidgetActions.TERMINAL ->
                 ShortcutVisual(
-                    iconRes = R.drawable.ic_widget_terminal,
                     label = context.getString(R.string.widget_terminal_button),
-                    tint = true,
                     targetBin = null,
                     intent = WidgetLaunchActivity.intent(context, WidgetActions.TERMINAL),
                 )
             WidgetActions.VOICE ->
                 ShortcutVisual(
-                    iconRes = R.drawable.ic_widget_voice,
                     label = context.getString(R.string.widget_voice_button),
-                    tint = true,
                     targetBin = null,
                     intent = WidgetLaunchActivity.intent(context, WidgetActions.VOICE),
                 )
@@ -283,11 +274,8 @@ private fun AgentShortcutContent(
                         ?: snapshot.installedAgents.firstOrNull()
                 val bin = item?.bin ?: configured?.takeIf { it != SHORTCUT_DEFAULT }
                 val fallbackName = bin?.let { b -> AGENTS.firstOrNull { it.bin == b }?.name } ?: context.getString(R.string.app_name)
-                val icon = bin?.let(::agentIconRes) ?: R.drawable.ic_widget_terminal
                 ShortcutVisual(
-                    iconRes = icon,
                     label = item?.name ?: fallbackName,
-                    tint = bin == null || agentIconRes(bin) == null,
                     targetBin = bin,
                     intent =
                         if (bin != null) {
@@ -300,141 +288,141 @@ private fun AgentShortcutContent(
         }
 
     val status = resolveShortcutStatus(resolved, visual.targetBin, snapshot)
-    val urgent = status == ShortcutStatus.Approval
-    val active = status in setOf(ShortcutStatus.Approval, ShortcutStatus.Working, ShortcutStatus.Thinking, ShortcutStatus.Open)
-    val bg =
-        when {
-            urgent -> GlanceTheme.colors.errorContainer
-            active -> GlanceTheme.colors.primaryContainer
-            else -> GlanceTheme.colors.widgetBackground
+    val tone =
+        when (status) {
+            ShortcutStatus.Approval -> WidgetStatusTone.Approval
+            ShortcutStatus.Working, ShortcutStatus.Thinking, ShortcutStatus.Open -> WidgetStatusTone.Working
+            ShortcutStatus.Ready, ShortcutStatus.Stopped, ShortcutStatus.Setup -> WidgetStatusTone.Inactive
         }
-    val fg =
-        when {
-            urgent -> GlanceTheme.colors.onErrorContainer
-            active -> GlanceTheme.colors.onPrimaryContainer
-            else -> GlanceTheme.colors.onSurface
+    val active = tone != WidgetStatusTone.Inactive
+    val cardBg = if (active) WidgetColors.cardActive else WidgetColors.cardInactive
+    val monogramBg = if (active) WidgetColors.monogramBgActive else WidgetColors.monogramBgInactive
+    val monogramFg = if (active) WidgetColors.monogramTextActive else WidgetColors.monogramTextInactive
+    val dotRes =
+        when (tone) {
+            WidgetStatusTone.Working -> R.drawable.ic_widget_dot_working
+            WidgetStatusTone.Approval -> R.drawable.ic_widget_dot_approval
+            WidgetStatusTone.Inactive -> R.drawable.ic_widget_dot_inactive
         }
-    val badgeBg =
-        when {
-            urgent -> GlanceTheme.colors.error
-            active -> GlanceTheme.colors.surface
-            else -> GlanceTheme.colors.surfaceVariant
+    val statusColor =
+        when (tone) {
+            WidgetStatusTone.Working -> WidgetColors.working
+            WidgetStatusTone.Approval -> WidgetColors.approval
+            WidgetStatusTone.Inactive -> WidgetColors.inactive
         }
-    val dotColor =
-        when {
-            urgent -> GlanceTheme.colors.error
-            active -> GlanceTheme.colors.primary
-            status == ShortcutStatus.Ready -> GlanceTheme.colors.tertiary
-            else -> GlanceTheme.colors.outline
-        }
+    val letter = monogramFor(visual.label)
 
-    Box(
-        modifier =
-            GlanceModifier
-                .fillMaxSize()
-                .cornerRadius(24.dp)
-                .background(bg)
-                .clickable(actionStartActivity(visual.intent))
-                .padding(horizontal = if (tier == ShortcutLayoutTier.WideCard) 12.dp else 8.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        when (tier) {
-            ShortcutLayoutTier.WideCard -> {
-                Row(
-                    modifier = GlanceModifier.fillMaxSize(),
-                    verticalAlignment = Alignment.CenterVertically,
+    when (tier) {
+        ShortcutLayoutTier.WideCard ->
+            Row(
+                modifier =
+                    GlanceModifier
+                        .fillMaxSize()
+                        .cornerRadius(21.dp)
+                        .background(cardBg)
+                        .clickable(actionStartActivity(visual.intent))
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = GlanceModifier.size(46.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Box(
-                        modifier = GlanceModifier.size(40.dp).cornerRadius(14.dp).background(badgeBg),
+                        modifier =
+                            GlanceModifier
+                                .size(42.dp)
+                                .cornerRadius(14.dp)
+                                .background(monogramBg),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Image(
-                            provider = ImageProvider(visual.iconRes),
-                            contentDescription = visual.label,
-                            modifier = GlanceModifier.size(24.dp),
-                            colorFilter = if (visual.tint) ColorFilter.tint(fg) else null,
-                        )
-                    }
-                    Spacer(GlanceModifier.width(10.dp))
-                    Column(modifier = GlanceModifier.defaultWeight()) {
                         Text(
-                            text = visual.label,
+                            text = letter,
                             style =
                                 TextStyle(
-                                    color = fg,
-                                    fontSize = 13.sp,
+                                    color = monogramFg,
+                                    fontSize = 19.sp,
                                     fontWeight = FontWeight.Bold,
                                 ),
                             maxLines = 1,
                         )
-                        Spacer(GlanceModifier.height(2.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = GlanceModifier.size(6.dp).cornerRadius(3.dp).background(dotColor),
-                            ) {}
-                            Spacer(GlanceModifier.width(5.dp))
-                            Text(
-                                text = shortcutStatusLabel(context, status),
-                                style =
-                                    TextStyle(
-                                        color = if (urgent) GlanceTheme.colors.error else GlanceTheme.colors.onSurfaceVariant,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Medium,
-                                    ),
-                                maxLines = 1,
-                            )
-                        }
                     }
-                }
-            }
-            ShortcutLayoutTier.Tile -> {
-                Box(
-                    modifier = GlanceModifier.fillMaxSize(),
-                    contentAlignment = Alignment.TopEnd,
-                ) {
                     Box(
-                        modifier = GlanceModifier.size(7.dp).cornerRadius(4.dp).background(dotColor),
-                    ) {}
-                }
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        modifier = GlanceModifier.size(38.dp).cornerRadius(13.dp).background(badgeBg),
-                        contentAlignment = Alignment.Center,
+                        modifier = GlanceModifier.fillMaxSize(),
+                        contentAlignment = Alignment.TopEnd,
                     ) {
                         Image(
-                            provider = ImageProvider(visual.iconRes),
-                            contentDescription = visual.label,
-                            modifier = GlanceModifier.size(24.dp),
-                            colorFilter = if (visual.tint) ColorFilter.tint(fg) else null,
+                            provider = ImageProvider(dotRes),
+                            contentDescription = null,
+                            modifier = GlanceModifier.size(13.dp),
                         )
                     }
-                    Spacer(GlanceModifier.height(5.dp))
+                }
+                Spacer(GlanceModifier.width(10.dp))
+                Column(modifier = GlanceModifier.defaultWeight()) {
                     Text(
                         text = visual.label,
                         style =
                             TextStyle(
-                                color = fg,
-                                fontSize = 11.sp,
+                                color = WidgetColors.title,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                            ),
+                        maxLines = 1,
+                    )
+                    Spacer(GlanceModifier.height(3.dp))
+                    Text(
+                        text = shortcutStatusLabel(context, status),
+                        style =
+                            TextStyle(
+                                color = statusColor,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
-                                textAlign = TextAlign.Center,
                             ),
                         maxLines = 1,
                     )
                 }
             }
-            ShortcutLayoutTier.IconOnly -> {
+        ShortcutLayoutTier.Tile, ShortcutLayoutTier.IconOnly -> {
+            val badgeSize = if (tier == ShortcutLayoutTier.Tile) 54.dp else 44.dp
+            val badgeRadius = if (tier == ShortcutLayoutTier.Tile) 19.dp else 15.dp
+            val letterSize = if (tier == ShortcutLayoutTier.Tile) 23.sp else 19.sp
+            Box(
+                modifier =
+                    GlanceModifier
+                        .fillMaxSize()
+                        .cornerRadius(21.dp)
+                        .background(cardBg)
+                        .clickable(actionStartActivity(visual.intent)),
+                contentAlignment = Alignment.Center,
+            ) {
                 Box(
-                    modifier = GlanceModifier.size(36.dp).cornerRadius(12.dp).background(badgeBg),
+                    modifier =
+                        GlanceModifier
+                            .size(badgeSize)
+                            .cornerRadius(badgeRadius)
+                            .background(monogramBg),
                     contentAlignment = Alignment.Center,
                 ) {
+                    Text(
+                        text = letter,
+                        style =
+                            TextStyle(
+                                color = monogramFg,
+                                fontSize = letterSize,
+                                fontWeight = FontWeight.Bold,
+                            ),
+                        maxLines = 1,
+                    )
+                }
+                Box(
+                    modifier = GlanceModifier.fillMaxSize().padding(top = 8.dp, end = 8.dp),
+                    contentAlignment = Alignment.TopEnd,
+                ) {
                     Image(
-                        provider = ImageProvider(visual.iconRes),
-                        contentDescription = visual.label,
-                        modifier = GlanceModifier.size(22.dp),
-                        colorFilter = if (visual.tint) ColorFilter.tint(fg) else null,
+                        provider = ImageProvider(dotRes),
+                        contentDescription = null,
+                        modifier = GlanceModifier.size(13.dp),
                     )
                 }
             }
@@ -443,9 +431,7 @@ private fun AgentShortcutContent(
 }
 
 private data class ShortcutVisual(
-    val iconRes: Int,
     val label: String,
-    val tint: Boolean,
     val targetBin: String?,
     val intent: android.content.Intent,
 )

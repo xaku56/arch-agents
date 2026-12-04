@@ -366,4 +366,16 @@
     <string name="widget_agent_status_ready">Ready</string>
     <string name="widget_agent_status_stopped">Arch paused</string>
     <string name="widget_agent_status_setup">Set up Arch</string>
+    <string name="widget_agents_button">Agents</string>
+    <string name="widget_status_working">Agent working</string>
+    <string name="widget_status_approval">Needs approval</string>
+    <string name="widget_status_inactive">Inactive</string>
+    <string name="widget_footer_running">Arch Linux running</string>
+    <plurals name="widget_footer_running_sessions">
+        <item quantity="one">Arch Linux running · %1$d session</item>
+        <item quantity="other">Arch Linux running · %1$d sessions</item>
+    </plurals>
+    <string name="widget_footer_stopped">Arch Linux paused</string>
+    <string name="widget_footer_installing">Installing Arch Linux…</string>
+    <string name="widget_footer_not_installed">Arch Linux not installed</string>
 </resources>

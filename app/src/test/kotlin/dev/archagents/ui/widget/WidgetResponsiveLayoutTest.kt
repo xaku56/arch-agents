@@ -9,14 +9,23 @@ import org.junit.Test
 class WidgetResponsiveLayoutTest {
     @Test
     fun selectsExpectedLayoutModeAndHandlesMissingAgent() {
-        assertEquals(PanelLayoutTier.Compact, panelTierFor(DpSize(120.dp, 48.dp)))
+        assertEquals(PanelLayoutTier.Compact, panelTierFor(DpSize(170.dp, 96.dp)))
         assertEquals(PanelLayoutTier.Compact, panelTierFor(DpSize(180.dp, 120.dp)))
-        assertEquals(PanelLayoutTier.Medium, panelTierFor(DpSize(260.dp, 48.dp)))
+        assertEquals(PanelLayoutTier.Medium, panelTierFor(DpSize(260.dp, 56.dp)))
         assertEquals(PanelLayoutTier.Expanded, panelTierFor(DpSize(260.dp, 120.dp)))
 
-        assertEquals(ShortcutLayoutTier.IconOnly, shortcutTierFor(DpSize(48.dp, 48.dp)))
-        assertEquals(ShortcutLayoutTier.Tile, shortcutTierFor(DpSize(80.dp, 80.dp)))
-        assertEquals(ShortcutLayoutTier.WideCard, shortcutTierFor(DpSize(160.dp, 80.dp)))
+        assertEquals(ShortcutLayoutTier.IconOnly, shortcutTierFor(DpSize(56.dp, 56.dp)))
+        assertEquals(ShortcutLayoutTier.Tile, shortcutTierFor(DpSize(76.dp, 76.dp)))
+        assertEquals(ShortcutLayoutTier.WideCard, shortcutTierFor(DpSize(160.dp, 76.dp)))
+
+        assertEquals("C", monogramFor("Codex"))
+        assertEquals("A", monogramFor(" Antigravity"))
+        assertEquals("A", monogramFor(""))
+
+        assertEquals(WidgetStatusTone.Working, panelToneFor(WidgetHeadline(WidgetHeadlineKind.Working)))
+        assertEquals(WidgetStatusTone.Approval, panelToneFor(WidgetHeadline(WidgetHeadlineKind.Approval)))
+        assertEquals(WidgetStatusTone.Inactive, panelToneFor(WidgetHeadline(WidgetHeadlineKind.Ready)))
+        assertEquals(WidgetStatusTone.Inactive, panelToneFor(WidgetHeadline(WidgetHeadlineKind.Stopped)))
 
         assertEquals(SHORTCUT_DEFAULT, resolveShortcutTarget(configuredId = "removed-agent", installedIds = listOf("claude", "codex")))
         assertEquals("claude", resolveShortcutTarget(configuredId = "claude", installedIds = listOf("claude", "codex")))

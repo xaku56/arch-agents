@@ -122,6 +122,7 @@ fun decideWidgetTapAction(
 
 object WidgetActions {
     const val AGENT = "agent"
+    const val AGENTS = "agents"
     const val TERMINAL = "terminal"
     const val VOICE = "voice"
     const val HUB = "hub"

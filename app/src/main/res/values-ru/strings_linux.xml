@@ -322,4 +322,18 @@
     <string name="widget_agent_status_ready">Готов</string>
     <string name="widget_agent_status_stopped">Arch на паузе</string>
     <string name="widget_agent_status_setup">Настроить Arch</string>
+    <string name="widget_agents_button">Агенты</string>
+    <string name="widget_status_working">Агент работает</string>
+    <string name="widget_status_approval">Ждёт подтверждения</string>
+    <string name="widget_status_inactive">Неактивен</string>
+    <string name="widget_footer_running">Arch Linux запущен</string>
+    <plurals name="widget_footer_running_sessions">
+        <item quantity="one">Arch Linux запущен · %1$d сессия</item>
+        <item quantity="few">Arch Linux запущен · %1$d сессии</item>
+        <item quantity="many">Arch Linux запущен · %1$d сессий</item>
+        <item quantity="other">Arch Linux запущен · %1$d сессии</item>
+    </plurals>
+    <string name="widget_footer_stopped">Arch Linux на паузе</string>
+    <string name="widget_footer_installing">Установка Arch Linux…</string>
+    <string name="widget_footer_not_installed">Arch Linux не установлен</string>
 </resources>

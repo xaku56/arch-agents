@@ -2,47 +2,31 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_preview_bg"
-    android:padding="10dp">
+    android:background="@drawable/widget_preview_shortcut_bg">
 
-    <ImageView
-        android:layout_width="7dp"
-        android:layout_height="7dp"
-        android:layout_gravity="top|end"
-        android:contentDescription="@null"
-        android:src="@drawable/widget_preview_dot_active" />
-
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+    <FrameLayout
+        android:layout_width="54dp"
+        android:layout_height="54dp"
         android:layout_gravity="center"
-        android:gravity="center"
-        android:orientation="vertical">
-
-        <FrameLayout
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/widget_preview_badge_bg">
-
-            <ImageView
-                android:id="@+id/widget_preview_shortcut_icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_gravity="center"
-                android:contentDescription="@null"
-                android:src="@drawable/agent_agy" />
-        </FrameLayout>
+        android:background="@drawable/widget_preview_badge_bg">
 
         <TextView
-            android:id="@+id/widget_preview_shortcut_label"
+            android:id="@+id/widget_preview_shortcut_monogram"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Antigravity"
-            android:textColor="#ECEFF8"
-            android:textSize="11sp"
+            android:layout_gravity="center"
+            android:text="C"
+            android:textColor="#16243C"
+            android:textSize="23sp"
             android:textStyle="bold" />
-    </LinearLayout>
+    </FrameLayout>
+
+    <ImageView
+        android:layout_width="13dp"
+        android:layout_height="13dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="8dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_widget_dot_working" />
 </FrameLayout>

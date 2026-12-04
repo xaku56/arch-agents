@@ -31,6 +31,11 @@ class WidgetLaunchActivity : ComponentActivity() {
             finish()
             return
         }
+        if (action == WidgetActions.AGENTS) {
+            runtime.openAgents()
+            finish()
+            return
+        }
         if (!runtime.bootstrap.wanted) {
             runtime.openLinuxSetup()
             finish()
