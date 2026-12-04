@@ -1,66 +1,40 @@
-# Releasing
+# Releasing Arch Agents
 
-The Play listing lives in `fastlane/metadata/android/en-US` (title, short and
-full description, `changelogs/<versionCode>.txt`, images). Publishing runs
-locally; only the maintainer can upload. Release builds are signed with the upload key described in
-`keystore.properties` at the repo root (gitignored), otherwise with the debug
-key, which Play rejects:
+Arch Agents releases are built and signed via GitHub Actions and distributed as signed `arm64-v8a` APKs (`dev.archagents`) through GitHub Releases.
+
+## Signing
+
+CI uses repository secrets (`SIGNING_KEYSTORE_BASE64`, `SIGNING_KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`) so every release APK is signed with the same persistent release key and installs cleanly in place over previous versions.
+
+For local release builds, place a gitignored `keystore.properties` in the repository root:
 
 ```properties
-storeFile=../omalauncher-upload.jks
+storeFile=../arch-agents-release.jks
 storePassword=...
-keyAlias=upload
+keyAlias=archagents
 keyPassword=...
 ```
 
-`storeFile` is relative to the repo root; keep the keystore outside it.
-fastlane needs the Play service-account key at `fastlane/play-store-key.json`
-(gitignored).
+## Cutting a release
+
+1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Move items from `## [Unreleased]` into a dated `## [<versionName>]` section in `CHANGELOG.md`.
+3. Trigger `.github/workflows/android-apk.yml` (`variant=release`) to verify unit tests, R8 build, manifest ID (`dev.archagents`), and native libraries, or push a version tag:
 
 ```sh
-./scripts/fetch-proot.sh                  # jniLibs aren't in git; a release build fails without them
-./scripts/fetch-ghostty-vt.sh             # omaterminal's engine; without it the build has foot only
-JAVA_HOME=<JDK 17> ./scripts/fetch-sherpa.sh  # voice's sherpa-onnx; the app doesn't build without it
-bundle exec fastlane android metadata     # listing text and images only
-bundle exec fastlane android internal     # build + upload to internal testing
-bundle exec fastlane android promote      # internal -> production
-bundle exec fastlane android deploy       # build + upload straight to production
-git tag v<versionName> && git push origin v<versionName>
+git tag v<versionName>
+git push origin v<versionName>
 ```
 
-Before `deploy` or `promote`, run `scripts/release-smoke.sh <adb serial>` with the release APK
-(`./gradlew :app:assembleFossRelease`) on a phone or emulator whose install has Linux, a coding
-agent and settings changed from their defaults. It cold-starts the build many times in several
-languages and fails on a crash. A debug build is not enough: 1.9.0's startup crash only showed
-in a release build with Linux and an agent, in a language Parakeet knows.
+Pushing a `v*` tag triggers `.github/workflows/release.yml`, which builds `arch-agents-<versionName>.apk`, computes `SHA256SUMS`, attaches the R8 `mapping-<versionName>.txt`, and creates a GitHub Release with generated notes.
 
-The tag starts `.github/workflows/release.yml`: it runs the tests, builds the
-signed APK and attaches it to a GitHub release with `SHA256SUMS` and the R8
-`mapping.txt`, using `changelogs/<versionCode>.txt` as the notes (it fails
-without one). That APK is the `foss` build, without Play's closed-source in-app
-update library, so F-Droid can build the same thing; fastlane uploads the `play`
-build. Their R8 mappings differ, so the release carries both:
-`mapping-<version>.txt` for the APK and `mapping-play-<version>.txt`, which
-retraces Play crashes (the workflow builds the play AAB for it; the same commit
-gives the same mapping as the one fastlane uploaded). A trace's `r8-map-id`
-matches the `# pg_map_id` at the top of the right one.
+## Local native dependencies
 
-Bump `versionCode` for every upload and add its changelog. When releasing, add the
-release's most important changes, from the commits since the last one, to
-`CHANGELOG.md` under "Unreleased", and retitle that section with the version.
+If building locally instead of in CI:
 
-## Store assets
-
-- `art/`: the SVG masters. `scripts/make-icons.sh` renders the app and agent
-  icons from them, including the Play Store icon; the feature graphic is
-  exported by hand to `fastlane/metadata/android/en-US/images/featureGraphic.png`.
-- `store/screenshots/`: `frame.html` adds the captions and frames to the raw
-  captures in `raw/`; `scripts/render-screenshots.sh` renders the Play
-  screenshots from it (needs Google Chrome).
-- `store/omalauncher.txt`: the source of the privacy policy that the
-  listing links to. Upload the new version before releasing a build that
-  changes what the app accesses.
-- `store/foreground-service-demo.mp4`: the recording for Play's
-  foreground-service declaration.
-
-Widget store previews are made with `scripts/store-previews.sh`; see its header.
+```sh
+./scripts/fetch-proot.sh                      # jniLibs are gitignored; required for release builds
+./scripts/fetch-ghostty-vt.sh                 # omaterminal engine
+JAVA_HOME=<JDK 17> ./scripts/fetch-sherpa.sh  # sherpa-onnx AAR for Voice
+./gradlew :app:testFossDebugUnitTest :app:assembleFossRelease
+```
