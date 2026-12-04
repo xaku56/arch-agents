@@ -87,6 +87,26 @@ internal fun headlineText(
         WidgetHeadlineKind.NotInstalled -> context.getString(R.string.widget_headline_not_installed)
     }
 
+internal fun sublineText(
+    context: Context,
+    headline: WidgetHeadline,
+    snapshot: AgentWidgetSnapshot,
+): String =
+    when (headline.kind) {
+        WidgetHeadlineKind.Approval,
+        WidgetHeadlineKind.Working,
+        WidgetHeadlineKind.Thinking,
+        WidgetHeadlineKind.ActiveSession,
+        ->
+            when (snapshot.linuxState) {
+                WidgetLinuxState.Ready -> context.getString(R.string.widget_headline_ready)
+                WidgetLinuxState.Installing -> context.getString(R.string.widget_headline_installing)
+                WidgetLinuxState.Stopped -> context.getString(R.string.widget_headline_stopped)
+                WidgetLinuxState.NotInstalled -> context.getString(R.string.app_name)
+            }
+        else -> context.getString(R.string.app_name)
+    }
+
 class AgentsStatusWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode =
         SizeMode.Responsive(setOf(COMPACT_SIZE, MEDIUM_SIZE, EXPANDED_SIZE))
@@ -123,6 +143,7 @@ private fun AgentsStatusContent(snapshot: AgentWidgetSnapshot) {
     val tier = panelTierFor(size)
     val headline = resolveStatusHeadline(snapshot)
     val statusLine = headlineText(context, headline)
+    val subline = sublineText(context, headline, snapshot)
     val urgent = headline.kind == WidgetHeadlineKind.Approval
     val active =
         headline.kind in setOf(
@@ -142,9 +163,9 @@ private fun AgentsStatusContent(snapshot: AgentWidgetSnapshot) {
         modifier =
             GlanceModifier
                 .fillMaxSize()
-                .cornerRadius(22.dp)
+                .cornerRadius(24.dp)
                 .background(GlanceTheme.colors.widgetBackground)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = if (tier == PanelLayoutTier.Expanded) 12.dp else 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         when (tier) {
@@ -167,6 +188,7 @@ private fun AgentsStatusContent(snapshot: AgentWidgetSnapshot) {
                 ExpandedPanel(
                     snapshot = snapshot,
                     statusLine = statusLine,
+                    subline = subline,
                     active = active,
                     urgent = urgent,
                     headerIntent = headerIntent,
@@ -192,30 +214,34 @@ private fun CompactPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             StatusDot(active = active, urgent = urgent)
-            Spacer(GlanceModifier.width(6.dp))
+            Spacer(GlanceModifier.width(7.dp))
             Text(
                 text = statusLine,
                 style =
                     TextStyle(
                         color = if (urgent) GlanceTheme.colors.error else GlanceTheme.colors.onSurface,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
                     ),
                 maxLines = 1,
             )
         }
-        Spacer(GlanceModifier.width(6.dp))
-        CompactActionIcon(
-            iconRes = R.drawable.ic_widget_voice,
-            highlighted = urgent,
-            intent = WidgetLaunchActivity.intent(context, WidgetActions.VOICE),
-        )
-        Spacer(GlanceModifier.width(6.dp))
-        CompactActionIcon(
-            iconRes = R.drawable.ic_widget_terminal,
-            highlighted = false,
-            intent = WidgetLaunchActivity.intent(context, WidgetActions.TERMINAL),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = GlanceModifier.padding(start = 6.dp)) {
+                CompactActionIcon(
+                    iconRes = R.drawable.ic_widget_voice,
+                    highlighted = urgent,
+                    intent = WidgetLaunchActivity.intent(context, WidgetActions.VOICE),
+                )
+            }
+            Box(modifier = GlanceModifier.padding(start = 6.dp)) {
+                CompactActionIcon(
+                    iconRes = R.drawable.ic_widget_terminal,
+                    highlighted = false,
+                    intent = WidgetLaunchActivity.intent(context, WidgetActions.TERMINAL),
+                )
+            }
+        }
     }
 }
 
@@ -241,14 +267,14 @@ private fun MediumPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             StatusDot(active = active, urgent = urgent)
-            Spacer(GlanceModifier.width(6.dp))
+            Spacer(GlanceModifier.width(7.dp))
             Text(
                 text = statusLine,
                 style =
                     TextStyle(
                         color = if (urgent) GlanceTheme.colors.error else GlanceTheme.colors.onSurface,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
                     ),
                 maxLines = 1,
             )
@@ -285,6 +311,7 @@ private fun MediumPanel(
 private fun ExpandedPanel(
     snapshot: AgentWidgetSnapshot,
     statusLine: String,
+    subline: String,
     active: Boolean,
     urgent: Boolean,
     headerIntent: android.content.Intent,
@@ -293,46 +320,64 @@ private fun ExpandedPanel(
     val agents = snapshot.installedAgents.take(5)
     Column(modifier = GlanceModifier.fillMaxSize()) {
         Row(
-            modifier = GlanceModifier.fillMaxWidth(),
+            modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
                 modifier = GlanceModifier.defaultWeight().clickable(actionStartActivity(headerIntent)),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                StatusDot(active = active, urgent = urgent)
-                Spacer(GlanceModifier.width(8.dp))
-                Text(
-                    text = statusLine,
-                    style =
-                        TextStyle(
-                            color = if (urgent) GlanceTheme.colors.error else GlanceTheme.colors.onSurface,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                        ),
-                    maxLines = 1,
-                )
+                StatusDot(active = active, urgent = urgent, large = true)
+                Spacer(GlanceModifier.width(10.dp))
+                Column {
+                    Text(
+                        text = statusLine,
+                        style =
+                            TextStyle(
+                                color = if (urgent) GlanceTheme.colors.error else GlanceTheme.colors.onSurface,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                            ),
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = subline,
+                        style =
+                            TextStyle(
+                                color = GlanceTheme.colors.onSurfaceVariant,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                            ),
+                        maxLines = 1,
+                    )
+                }
             }
-            Spacer(GlanceModifier.width(8.dp))
-            CompactActionIcon(
-                iconRes = R.drawable.ic_widget_voice,
-                highlighted = urgent,
-                intent = WidgetLaunchActivity.intent(context, WidgetActions.VOICE),
-            )
-            Spacer(GlanceModifier.width(6.dp))
-            CompactActionIcon(
-                iconRes = R.drawable.ic_widget_terminal,
-                highlighted = false,
-                intent = WidgetLaunchActivity.intent(context, WidgetActions.TERMINAL),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(modifier = GlanceModifier.padding(start = 8.dp)) {
+                    CompactActionIcon(
+                        iconRes = R.drawable.ic_widget_voice,
+                        highlighted = urgent,
+                        intent = WidgetLaunchActivity.intent(context, WidgetActions.VOICE),
+                        large = true,
+                    )
+                }
+                Box(modifier = GlanceModifier.padding(start = 8.dp)) {
+                    CompactActionIcon(
+                        iconRes = R.drawable.ic_widget_terminal,
+                        highlighted = false,
+                        intent = WidgetLaunchActivity.intent(context, WidgetActions.TERMINAL),
+                        large = true,
+                    )
+                }
+            }
         }
-        Spacer(GlanceModifier.height(10.dp))
+        Spacer(GlanceModifier.defaultWeight())
         if (agents.isEmpty()) {
             Box(
                 modifier =
                     GlanceModifier
                         .fillMaxWidth()
-                        .defaultWeight()
+                        .height(54.dp)
                         .cornerRadius(16.dp)
                         .background(GlanceTheme.colors.secondaryContainer)
                         .clickable(actionStartActivity(WidgetLaunchActivity.intent(context, WidgetActions.HUB)))
@@ -352,18 +397,18 @@ private fun ExpandedPanel(
             }
         } else {
             Row(
-                modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
+                modifier = GlanceModifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 agents.forEachIndexed { index, agent ->
                     val tileMod =
                         if (index > 0) {
-                            GlanceModifier.defaultWeight().padding(start = 6.dp)
+                            GlanceModifier.defaultWeight().padding(start = 8.dp)
                         } else {
                             GlanceModifier.defaultWeight()
                         }
                     Box(modifier = tileMod) {
-                        ExpandedAgentTile(agent, GlanceModifier.fillMaxSize())
+                        ExpandedAgentTile(agent)
                     }
                 }
             }
@@ -375,6 +420,7 @@ private fun ExpandedPanel(
 private fun StatusDot(
     active: Boolean,
     urgent: Boolean,
+    large: Boolean = false,
 ) {
     val bg =
         when {
@@ -382,11 +428,12 @@ private fun StatusDot(
             active -> GlanceTheme.colors.primary
             else -> GlanceTheme.colors.outline
         }
+    val d = if (large) 10.dp else 8.dp
     Box(
         modifier =
             GlanceModifier
-                .size(8.dp)
-                .cornerRadius(4.dp)
+                .size(d)
+                .cornerRadius(d / 2)
                 .background(bg),
     ) {}
 }
@@ -396,14 +443,17 @@ private fun CompactActionIcon(
     iconRes: Int,
     highlighted: Boolean,
     intent: android.content.Intent,
+    large: Boolean = false,
 ) {
     val bg = if (highlighted) GlanceTheme.colors.errorContainer else GlanceTheme.colors.secondaryContainer
     val fg = if (highlighted) GlanceTheme.colors.onErrorContainer else GlanceTheme.colors.onSecondaryContainer
+    val boxSize = if (large) 40.dp else 36.dp
+    val iconSize = if (large) 20.dp else 18.dp
     Box(
         modifier =
             GlanceModifier
-                .size(34.dp)
-                .cornerRadius(17.dp)
+                .size(boxSize)
+                .cornerRadius(boxSize / 2)
                 .background(bg)
                 .clickable(actionStartActivity(intent)),
         contentAlignment = Alignment.Center,
@@ -411,7 +461,7 @@ private fun CompactActionIcon(
         Image(
             provider = ImageProvider(iconRes),
             contentDescription = null,
-            modifier = GlanceModifier.size(18.dp),
+            modifier = GlanceModifier.size(iconSize),
             colorFilter = ColorFilter.tint(fg),
         )
     }
@@ -425,7 +475,7 @@ private fun CompactAgentChip(agent: AgentWidgetItem) {
     Box(
         modifier =
             GlanceModifier
-                .size(34.dp)
+                .size(36.dp)
                 .cornerRadius(12.dp)
                 .background(bg)
                 .clickable(actionStartActivity(WidgetLaunchActivity.intent(context, WidgetActions.AGENT, agent.bin))),
@@ -440,39 +490,56 @@ private fun CompactAgentChip(agent: AgentWidgetItem) {
 }
 
 @Composable
-private fun ExpandedAgentTile(
-    agent: AgentWidgetItem,
-    modifier: GlanceModifier,
-) {
+private fun ExpandedAgentTile(agent: AgentWidgetItem) {
     val context = LocalContext.current
     val iconRes = agentIconRes(agent.bin) ?: R.drawable.ic_widget_terminal
     val bg = if (agent.active) GlanceTheme.colors.primaryContainer else GlanceTheme.colors.surfaceVariant
-    val fg = if (agent.active) GlanceTheme.colors.onPrimaryContainer else GlanceTheme.colors.onSurfaceVariant
-    Column(
+    val fg = if (agent.active) GlanceTheme.colors.onPrimaryContainer else GlanceTheme.colors.onSurface
+    Box(
         modifier =
-            modifier
-                .cornerRadius(16.dp)
+            GlanceModifier
+                .fillMaxWidth()
+                .height(66.dp)
+                .cornerRadius(18.dp)
                 .background(bg)
                 .clickable(actionStartActivity(WidgetLaunchActivity.intent(context, WidgetActions.AGENT, agent.bin)))
                 .padding(horizontal = 6.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalAlignment = Alignment.CenterVertically,
+        contentAlignment = Alignment.Center,
     ) {
-        Image(
-            provider = ImageProvider(iconRes),
-            contentDescription = agent.name,
-            modifier = GlanceModifier.size(22.dp),
-        )
-        Spacer(GlanceModifier.height(4.dp))
-        Text(
-            text = agent.name,
-            style =
-                TextStyle(
-                    color = fg,
-                    fontSize = 11.sp,
-                    fontWeight = if (agent.active || agent.isDefault) FontWeight.Bold else FontWeight.Medium,
-                ),
-            maxLines = 1,
-        )
+        if (agent.active) {
+            Box(
+                modifier = GlanceModifier.fillMaxSize(),
+                contentAlignment = Alignment.TopEnd,
+            ) {
+                Box(
+                    modifier =
+                        GlanceModifier
+                            .size(6.dp)
+                            .cornerRadius(3.dp)
+                            .background(GlanceTheme.colors.primary),
+                ) {}
+            }
+        }
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Image(
+                provider = ImageProvider(iconRes),
+                contentDescription = agent.name,
+                modifier = GlanceModifier.size(24.dp),
+            )
+            Spacer(GlanceModifier.height(5.dp))
+            Text(
+                text = agent.name,
+                style =
+                    TextStyle(
+                        color = fg,
+                        fontSize = 11.sp,
+                        fontWeight = if (agent.active || agent.isDefault) FontWeight.Bold else FontWeight.Medium,
+                    ),
+                maxLines = 1,
+            )
+        }
     }
 }

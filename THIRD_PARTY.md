@@ -1,6 +1,6 @@
 # Third-party material
 
-The MIT license in [LICENSE](LICENSE) covers Omalauncher's own code and artwork.
+The MIT license in [LICENSE](LICENSE) covers Arch Agents' (and upstream Omalauncher's) own code and artwork.
 It does not cover the files below, which stay under their owners' terms.
 
 ## Coding agent logos
@@ -41,7 +41,7 @@ agent in the launcher, which is not affiliated with or endorsed by any of them.
 
 `app/src/main/assets/themes/*.toml` and `app/src/main/assets/theme-backgrounds.txt`
 come from [Omarchy](https://github.com/omacom/omarchy), MIT, Copyright (c) David Heinemeier Hansson.
-Omalauncher is not affiliated with Omarchy.
+Arch Agents is not affiliated with Omarchy.
 
 ## Mesa
 
