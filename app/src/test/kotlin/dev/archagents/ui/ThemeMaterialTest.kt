@@ -51,7 +51,7 @@ class ThemeMaterialTest {
         assertEquals(0.0, style[Style.TILE_BORDER_WIDTH], 0.0)
         assertEquals(0.0, style[Style.SCREEN_BORDER_WIDTH], 0.0)
         assertEquals(0.0, style[Style.SCREEN_GAPS_OUT], 0.0)
-        assertTrue(style[Style.DYNAMIC_COLOR])
+        assertFalse(style[Style.DYNAMIC_COLOR])
         assertEquals(Corners.Expressive, Corners.of(null))
 
         val defaults = StyleFile.defaultsText()

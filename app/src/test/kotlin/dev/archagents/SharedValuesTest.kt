@@ -61,6 +61,6 @@ class SharedValuesTest {
     }
 
     private companion object {
-        val PACKAGES_STEP = "packages-2" to "32d4464d9d77b779"
+        val PACKAGES_STEP = "packages-3" to "b5967e588b5e9eb8"
     }
 }
