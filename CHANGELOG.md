@@ -4,6 +4,10 @@ All notable changes to **Arch Agents** are documented here.
 
 Arch Agents is based on [Omalauncher](https://github.com/SimonSchubert/omalauncher) (MIT).
 
+## [1.16.1] - 2026-12-07
+
+- Fixed `foot.ini` theme template errors (`{{ purple_strip }}`, `{{ bright_*_strip }}`, `{{ bright_foreground_strip }}`) on first terminal launch by resolving custom palettes through `ThemeColors.resolve(...)`, enforcing resolution in `GuestThemeConfig`, and re-rendering stale custom guest configs on app update.
+
 ## [1.16.0] - 2026-12-04
 
 - Updated app icon to the new Figma blue-lavender Adaptive Icon (`#151E30` background, `#72C5FF` prompt, `#B7A8F5` star).

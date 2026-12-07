@@ -41,21 +41,24 @@ fun buildCustomThemeColors(
     val light = isLightHex(b)
     val s = if (isLightHex(rawSurface) != light) (if (light) "#ffffff" else "#1e2029") else rawSurface
     val f = if (isLightHex(rawFg) == light) (if (light) "#181c24" else "#e2e5f0") else rawFg
-    return mapOf(
-        "mode" to if (light) "light" else "dark",
-        "background" to b,
-        "lighter_background" to s,
-        "foreground" to f,
-        "dark_foreground" to if (light) "#5a6270" else "#8a93b2",
-        "accent" to a,
-        "muted" to if (light) "#c7cdd9" else "#414868",
-        "cursor" to a,
-        "red" to if (light) "#c62828" else "#f7768e",
-        "green" to if (light) "#2e7d32" else "#9ece6a",
-        "yellow" to if (light) "#b26a00" else "#e0af68",
-        "blue" to a,
-        "magenta" to if (light) "#7b1fa2" else "#bb9af7",
-        "cyan" to if (light) "#00838f" else "#7dcfff",
-        "color8" to if (light) "#6b7280" else "#565f89",
+    return ThemeColors.resolve(
+        mapOf(
+            "mode" to if (light) "light" else "dark",
+            "background" to b,
+            "lighter_background" to s,
+            "foreground" to f,
+            "dark_foreground" to if (light) "#5a6270" else "#8a93b2",
+            "accent" to a,
+            "muted" to if (light) "#c7cdd9" else "#414868",
+            "cursor" to a,
+            "red" to if (light) "#c62828" else "#f7768e",
+            "orange" to if (light) "#d97706" else "#ff9e64",
+            "green" to if (light) "#2e7d32" else "#9ece6a",
+            "yellow" to if (light) "#b26a00" else "#e0af68",
+            "blue" to a,
+            "magenta" to if (light) "#7b1fa2" else "#bb9af7",
+            "cyan" to if (light) "#00838f" else "#7dcfff",
+            "color8" to if (light) "#6b7280" else "#565f89",
+        ),
     )
 }

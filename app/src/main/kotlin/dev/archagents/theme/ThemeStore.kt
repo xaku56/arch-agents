@@ -190,6 +190,10 @@ class ThemeStore(
             current = null
             activeColors = colors
             Palette.apply(colors)
+            if (isLinux() && prefs.getString(RENDERED_BY, null) != appStamp(context)) {
+                withContext(Dispatchers.IO) { guest.renderColors(CUSTOM_THEME, colors) }
+                prefs.edit().putString(RENDERED_BY, appStamp(context)).apply()
+            }
             return
         }
         val theme = themes.firstOrNull { it.name == picked } ?: return

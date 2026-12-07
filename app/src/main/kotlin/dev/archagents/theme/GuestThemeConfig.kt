@@ -114,13 +114,14 @@ class GuestThemeConfig(
         name: String,
         colors: Map<String, String>,
     ) {
+        val complete = ThemeColors.resolve(colors)
         val themeDir = File(currentDir, "theme")
         LauncherData.deleteTree(themeDir)
         themeDir.mkdirs()
         File(currentDir, "theme.name").writeText(name + "\n")
         templatesDir.listFiles { f -> f.extension == "tpl" }.orEmpty().forEach { tpl ->
             val out = File(themeDir, tpl.nameWithoutExtension)
-            val resolved = if (tpl.name == "foot.ini.tpl") footColors(colors) else colors
+            val resolved = if (tpl.name == "foot.ini.tpl") footColors(complete) else complete
             if (!out.exists()) out.writeText(Templates.render(tpl.readText(), resolved))
         }
         symlink("${Proot.GUEST_HOME}/.local/state/omarchy/current/theme/btop.theme", File(home, ".config/btop/themes/current.theme"))
@@ -132,7 +133,7 @@ class GuestThemeConfig(
     fun recolorTerminals(theme: OmarchyTheme) = recolorColors(theme.colors)
 
     fun recolorColors(colors: Map<String, String>) {
-        val c = footColors(colors)
+        val c = footColors(ThemeColors.resolve(colors))
         val osc =
             buildString {
                 fun emit(
