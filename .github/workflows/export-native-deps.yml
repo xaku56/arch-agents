@@ -1,0 +1,63 @@
+name: Export Native Dependencies
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Restore proot cache
+        id: cache-proot
+        uses: actions/cache/restore@v6
+        with:
+          path: app/src/main/jniLibs/arm64-v8a
+          key: proot-${{ runner.os }}-${{ hashFiles('scripts/fetch-proot.sh', 'patches/proot/**') }}
+
+      - name: Restore ghostty-vt cache
+        id: cache-ghostty
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            app/src/main/cpp/ghostty-vt
+            build/zig
+            ~/.cache/zig
+          key: ghostty-vt-apk-${{ runner.os }}-${{ hashFiles('scripts/fetch-ghostty-vt.sh') }}
+
+      - name: Restore sherpa-onnx cache
+        id: cache-sherpa
+        uses: actions/cache/restore@v6
+        with:
+          path: app/libs
+          key: sherpa-onnx-${{ runner.os }}-${{ hashFiles('scripts/fetch-sherpa.sh') }}
+
+      - name: Verify cached native dependencies
+        run: |
+          test -f app/libs/sherpa-onnx.aar
+          test -f app/libs/sherpa-onnx.aar.source
+          test -f app/src/main/jniLibs/arm64-v8a/libproot.so
+          test -f app/src/main/jniLibs/arm64-v8a/.source
+          test -s app/src/main/cpp/ghostty-vt/arm64-v8a/libghostty-vt.a
+          test -f app/src/main/cpp/ghostty-vt/.source
+
+      - name: Pack native dependencies
+        run: |
+          tar -czf native-deps.tar.gz \
+            app/libs \
+            app/src/main/jniLibs/arm64-v8a \
+            app/src/main/cpp/ghostty-vt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: native-deps
+          path: native-deps.tar.gz
+          retention-days: 7
+          if-no-files-found: error
