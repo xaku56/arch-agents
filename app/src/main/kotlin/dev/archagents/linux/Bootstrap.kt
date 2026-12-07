@@ -9,7 +9,6 @@ import androidx.annotation.StringRes
 import dev.archagents.R
 import dev.archagents.system.CountingInputStream
 import dev.archagents.storage.LauncherData
-import dev.archagents.core.hex
 import dev.archagents.net.openHttp
 import dev.archagents.upgrade.Provisioner
 import dev.archagents.upgrade.StepJournal
@@ -25,8 +24,6 @@ import java.io.BufferedInputStream
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
-import java.security.DigestInputStream
-import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 import kotlin.concurrent.thread
@@ -58,17 +55,12 @@ private fun gigabytes(bytes: Long) = "%.1f GB".format(bytes / 1e9)
 private val PACKAGES =
     listOf(
         "foot", "ttf-dejavu", "btop", "fastfetch", "ttf-jetbrains-mono", "ttf-nerd-fonts-symbols-mono",
-        "neovim", "starship", "eza", "bat", "fd", "ripgrep", "fzf", "zoxide", "tmux", "gum", "jq", "tealdeer",
-        "man-db", "less", "dua-cli", "inxi", "whois", "git", "bash-completion", "pulseaudio", "pulseaudio-alsa", "micro",
+        "starship", "eza", "bat", "fd", "ripgrep", "fzf", "zoxide", "tmux", "gum", "jq",
+        "less", "dua-cli", "git", "bash-completion", "micro",
         // What scripts and the Arch wiki take for granted: `hostname`, and `sudo -u` to run a service as its own user
         // (`su postgres` says the account expired, as Arch locks system accounts).
         "inetutils", "sudo",
     )
-
-/** Omarchy's Winamp-style player; not in Arch's ARM repos, but upstream ships an arm64 build. */
-private const val CLIAMP_VERSION = "v2.3.0"
-private const val CLIAMP_URL = "https://github.com/bjarneo/cliamp/releases/download/$CLIAMP_VERSION/cliamp-linux-arm64"
-private const val CLIAMP_SHA256 = "827b4aa879feecab33ea621dc1460c60ffa765c210b5046d679ce5a4073d2b32"
 
 private val MIRRORS =
     listOf(
@@ -177,7 +169,6 @@ class Bootstrap(
             },
             Step("packages-2", Stage.Packages, R.string.linux_step_packages, network = true) { guest(pacmanInstall(PACKAGES, refresh = true)) },
             Step("keymap-1", Stage.Packages, R.string.linux_step_keymap, network = false, isDone = { proot.keymap.exists() }) { compileKeymap() },
-            Step("cliamp-$CLIAMP_VERSION", Stage.Packages, R.string.linux_step_cliamp, network = true) { installCliamp() },
         )
 
     private fun Step.done() = isDone?.invoke() ?: (id in journal)
@@ -544,39 +535,6 @@ class Bootstrap(
         )
         // Clients mmap the keymap and parse it as a C string.
         writeAtomically(proot.keymap, proot.hostFile("/tmp/keymap.xkb").readBytes() + 0)
-    }
-
-    /**
-     * Streamed to disk and hashed on the way: the binary is ~36 MB, and holding it while a buffer
-     * doubles needs more heap than small phones give an app (48 MB on a 2 GB Android 10 device).
-     */
-    private fun installCliamp() {
-        val target = File(proot.rootfs, "usr/local/bin/cliamp")
-        val tmp = File(target.parentFile, ".cliamp.download")
-        val digest = MessageDigest.getInstance("SHA-256")
-        val conn = openHttp(CLIAMP_URL, connectTimeout = 10_000, readTimeout = 20_000)
-        try {
-            conn.useCaches = false
-            if (conn.responseCode != 200) throw IOException("HTTP ${conn.responseCode} for $CLIAMP_URL")
-            target.parentFile?.mkdirs()
-            DigestInputStream(conn.inputStream, digest).use { input ->
-                tmp.outputStream().use { out ->
-                    input.copyTo(out, 1 shl 16)
-                    out.fd.sync()
-                }
-            }
-        } finally {
-            conn.disconnect()
-        }
-        if (digest.digest().hex() != CLIAMP_SHA256) {
-            tmp.delete()
-            error(text(R.string.linux_error_cliamp_mismatch, CLIAMP_VERSION))
-        }
-        tmp.setExecutable(true, false)
-        if (!tmp.renameTo(target)) {
-            tmp.delete()
-            error(text(R.string.linux_error_cant_replace, target))
-        }
     }
 
     /**

@@ -375,7 +375,7 @@ class ThemeStore(
         const val OMARCHY_REF = "ac2690cd7be4f47e4a255f5e2e78d904d436b068"
 
         private const val RENDERED_BY = "rendered_by"
-        private const val DEFAULT_THEME = "tokyo-night"
+        private const val DEFAULT_THEME = "jade-horse"
         const val CUSTOM_THEME = "custom"
 
         fun prefs(context: Context) = context.getSharedPreferences("themes", Context.MODE_PRIVATE)

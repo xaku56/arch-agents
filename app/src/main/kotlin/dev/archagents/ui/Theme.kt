@@ -76,18 +76,18 @@ class ThemePalette(
     ) = named[key] ?: Color(fallback)
 
     val isLight = colors["mode"] == "light"
-    val background = color("background", 0xFF1A1B26)
-    val surface = color("lighter_background", 0xFF24283B)
+    val background = color("background", 0xFF142620)
+    val surface = color("lighter_background", 0xFF203B31)
     val overlay = background.copy(alpha = 0.9f)
-    val foreground = color("foreground", 0xFFC0CAF5)
+    val foreground = color("foreground", 0xFFDFEDE5)
     val muted =
-        color("dark_foreground", 0xFF565F89).let { m ->
+        color("dark_foreground", 0xFF91AD9F).let { m ->
             // Omarchy's White theme: its dark_foreground is its lighter_background too.
             if (contrast(m, surface) < 1.2f) lerp(foreground, background, 0.5f) else m
         }
-    val accent = color("accent", 0xFF7AA2F7)
-    val border = color("muted", 0xFF414868)
-    val red = color("red", 0xFFF7768E)
+    val accent = color("accent", 0xFF8BCBB1)
+    val border = color("muted", 0xFF64887B)
+    val red = color("red", 0xFFD88D91)
     val green = color("green", 0xFF9ECE6A)
     val mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = TextSize.Body, color = foreground)
 }

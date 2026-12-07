@@ -86,6 +86,10 @@ class AudioBridge(
         var backoff = 1000L
         while (true) {
             synchronized(runLock) { while (!running) runLock.wait() }
+            if (!File(proot.rootfs, "usr/bin/pulseaudio").isFile) {
+                Thread.sleep(MAX_BACKOFF_MS)
+                continue
+            }
             val started = SystemClock.elapsedRealtime()
             val code =
                 runCatching {

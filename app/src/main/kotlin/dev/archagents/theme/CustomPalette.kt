@@ -34,10 +34,10 @@ fun buildCustomThemeColors(
     fg: String,
     accent: String,
 ): Map<String, String> {
-    val b = normalizePaletteHex(bg, "#1a1b26")
-    val rawSurface = normalizePaletteHex(surface, "#24283b")
-    val rawFg = normalizePaletteHex(fg, "#c0caf5")
-    val a = normalizePaletteHex(accent, "#7aa2f7")
+    val b = normalizePaletteHex(bg, "#142620")
+    val rawSurface = normalizePaletteHex(surface, "#203b31")
+    val rawFg = normalizePaletteHex(fg, "#dfede5")
+    val a = normalizePaletteHex(accent, "#8bcbb1")
     val light = isLightHex(b)
     val s = if (isLightHex(rawSurface) != light) (if (light) "#ffffff" else "#1e2029") else rawSurface
     val f = if (isLightHex(rawFg) == light) (if (light) "#181c24" else "#e2e5f0") else rawFg

@@ -136,7 +136,7 @@ class Style(
         const val GLASS = 0.88
 
         val THEME = Setting.Name("theme", "The Omarchy theme, by its directory name in ~/.local/share/omarchy/themes or ~/.config/omarchy/themes (yours win).")
-        val DYNAMIC_COLOR = Setting.Flag("theme.dynamic-color", true, "Follow Android 12+ Material You dynamic colors and system wallpaper; false uses the selected Omarchy theme.")
+        val DYNAMIC_COLOR = Setting.Flag("theme.dynamic-color", false, "Follow Android 12+ Material You dynamic colors and system wallpaper; false uses the selected Omarchy theme.")
         val BACKGROUND = Setting.Name("background", "A file name from the theme's backgrounds/ or ~/.config/omarchy/backgrounds/<theme>/. Unset: the theme's first.")
 
         val APP_TILES = Setting.Flag("home.app-tiles", true, "Apps on home in a tile like a widget; false draws bare icons on the wallpaper.")
@@ -234,10 +234,10 @@ class Style(
                 "none",
                 "What swiping down on home opens: \"none\" nothing, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\"); one that's gone or doesn't compile opens nothing.",
             )
-        val CUSTOM_BG = Setting.Text("palette.background", "#1a1b26", "Custom palette background hex color.")
-        val CUSTOM_SURFACE = Setting.Text("palette.surface", "#24283b", "Custom palette surface hex color.")
-        val CUSTOM_FG = Setting.Text("palette.foreground", "#c0caf5", "Custom palette foreground hex color.")
-        val CUSTOM_ACCENT = Setting.Text("palette.accent", "#7aa2f7", "Custom palette accent hex color.")
+        val CUSTOM_BG = Setting.Text("palette.background", "#142620", "Custom palette background hex color.")
+        val CUSTOM_SURFACE = Setting.Text("palette.surface", "#203b31", "Custom palette surface hex color.")
+        val CUSTOM_FG = Setting.Text("palette.foreground", "#dfede5", "Custom palette foreground hex color.")
+        val CUSTOM_ACCENT = Setting.Text("palette.accent", "#8bcbb1", "Custom palette accent hex color.")
     }
 
     @Immutable

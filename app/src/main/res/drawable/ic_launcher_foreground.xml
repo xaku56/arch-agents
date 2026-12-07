@@ -10,13 +10,13 @@
         android:translateX="7.2144"
         android:translateY="9.3744">
         <path
-            android:pathData="M54.0958,70.1785L81.8748,92.1092L54.0958,114.04M95.0333,114.04H119.888"
-            android:strokeColor="#FF72C5FF"
+            android:pathData="M54.0959,70.1785L81.8748,92.1092L54.0959,114.04M95.0333,114.04H119.888"
+            android:strokeColor="#FFB1F2D8"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
             android:strokeWidth="13.1584" />
         <path
-            android:fillColor="#FFB7A8F5"
+            android:fillColor="#FF54C6C9"
             android:pathData="M125.736,42.3995C128.222,52.1952 133.485,57.4586 143.281,59.9441C133.485,62.4295 128.222,67.6929 125.736,77.4887C123.251,67.6929 117.987,62.4295 108.192,59.9441C117.987,57.4586 123.251,52.1952 125.736,42.3995Z" />
     </group>
 </vector>
