@@ -4,37 +4,12 @@
     <string name="settings_title">Settings</string>
     <string name="settings_app_heading">App &amp; Access</string>
 
-    <string name="settings_style">style</string>
-    <string name="settings_style_subtitle">theme, background, home screen</string>
-    <string name="settings_pages">pages</string>
-    <plurals name="settings_pages_subtitle">
-        <item quantity="one">%1$d page · arrange, edit, remove</item>
-        <item quantity="other">%1$d pages · arrange, edit, remove</item>
-    </plurals>
-    <string name="settings_gestures">gestures</string>
     <!-- What swiping up and down on home open: a panel's name, or nothing. -->
-    <string name="settings_gestures_subtitle">up: %1$s · down: %2$s</string>
     <string name="settings_language">Language</string>
     <!-- Following the language the phone is set to, rather than one picked here. -->
     <string name="settings_language_phone">Phone\'s language</string>
-    <string name="settings_linux">Linux</string>
-    <string name="settings_linux_installed">installed · remove</string>
-    <string name="settings_linux_stopped">installed · stopped</string>
     <!-- %2$s is the setup stage, like "download arch linux". -->
-    <string name="settings_linux_installing_percent">installing %1$d%% · %2$s</string>
-    <string name="settings_linux_installing">installing · %1$s</string>
-    <string name="settings_linux_failed">setup stopped · retry</string>
-    <string name="settings_linux_removing">removing…</string>
-    <string name="settings_linux_not_installed">not installed · install Arch Linux for terminal apps and agents</string>
-    <string name="settings_agents">coding agents</string>
-    <string name="settings_agents_default">default: %1$s</string>
-    <string name="settings_agents_install">install Claude Code, OpenCode, …</string>
-    <string name="settings_needs_linux">needs linux</string>
-    <string name="settings_packages">packages</string>
-    <string name="settings_packages_subtitle">install Linux apps and tools with pacman and the AUR</string>
     <!-- Shown while Omalauncher isn't the default home app; tapping asks Android to make it one. -->
-    <string name="settings_home_app">default home app</string>
-    <string name="settings_home_app_subtitle">make Omalauncher your home screen</string>
     <string name="settings_local_network">Local network</string>
     <string name="settings_local_network_subtitle">Let Linux reach printers, local servers, Home Assistant, …</string>
     <string name="settings_permissions">Permissions &amp; phone folders</string>
@@ -53,8 +28,6 @@
     <string name="permissions_folders_no_picker">This phone has no folder picker</string>
     <string name="permissions_note">Agents and terminal tools can use whatever is enabled here. Android manages the switches: turning one on requests permission, turning one off opens system settings.</string>
     <!-- %1$s is what uses the permission, like "the prompt bar's mic". -->
-    <string name="permissions_on">On · %1$s</string>
-    <string name="permissions_off">Off · %1$s</string>
     <string name="permissions_mic">Microphone</string>
     <string name="permissions_mic_uses">Microphone in the quick prompt bar and Voice</string>
     <string name="permissions_location">Location</string>
@@ -71,14 +44,10 @@
     <string name="permissions_phone">Phone calls</string>
     <string name="permissions_phone_uses">Outgoing calls</string>
     <!-- Calls kept from notifications for android.calls (VoipCalls), listed while that's on; turning it off stops it and forgets them. -->
-    <string name="permissions_kept_calls">Kept calls</string>
-    <string name="permissions_kept_calls_uses">Kept locally</string>
     <string name="permissions_bluetooth">Bluetooth</string>
     <string name="permissions_bluetooth_uses">AirPods batteries and settings · with archagents airpods</string>
     <string name="permissions_notifications">Notifications</string>
     <string name="permissions_notifications_uses">Keeps Linux running in the background and shows agent alerts</string>
-    <string name="permissions_notification_access">Notification access</string>
-    <string name="permissions_notification_access_uses">Reads notifications</string>
 
     <string name="settings_android">Android settings</string>
     <string name="settings_android_subtitle">The phone\'s system settings</string>
@@ -90,14 +59,12 @@
     <string name="settings_system_update_failed">a system update didn\'t finish</string>
     <string name="settings_retry">retry</string>
     <string name="settings_system_updates">System updates</string>
-    <string name="settings_widget_updates">Widgets</string>
     <!-- The updates box's section for a newer launcher, on Google Play (Play builds) or GitHub releases (GitHub builds). -->
     <string name="settings_launcher_updates">App</string>
     <string name="settings_launcher_update_available">A new version is on Google Play</string>
     <string name="settings_launcher_update_failed">Google Play couldn\'t update the app</string>
     <!-- The running version and the newer one on GitHub releases (GitHub builds). -->
     <string name="settings_launcher_update_github">Update %1$s → %2$s on GitHub</string>
-    <string name="settings_update_all">Update all</string>
     <string name="settings_check">Check</string>
     <string name="settings_update">Update</string>
     <string name="settings_updating">Updating…</string>
@@ -105,9 +72,7 @@
     <string name="settings_not_checked">Not checked yet</string>
     <!-- %1$s is how long ago, like "5m ago". -->
     <string name="settings_up_to_date">Up to date · checked %1$s</string>
-    <string name="settings_store_unreachable">couldn\'t reach the store</string>
     <!-- %1$s lists the edited widgets with their versions. -->
-    <string name="settings_updates_held">edited, so not updated here: %1$s · updating one in the store replaces your changes</string>
     <!-- Below a list cut short: how many lines are left out. -->
     <string name="settings_more_lines">+%1$d more</string>
     <string name="settings_just_now">just now</string>

@@ -34,7 +34,6 @@
     <string name="linux_error_cant_run">このスマートフォンでは Linux のコマンドを実行できません（終了コード %1$d）</string>
     <string name="linux_error_kernel">このスマートフォンのカーネルでは、Linux のプログラムがほかのプログラムを起動できないため、セットアップを続けられません。4.14 カーネルのカスタム ROM では、メンテナーがカーネルコミット 05b289263772 を取り込む必要があります。GitHub の issue #105 をご覧ください</string>
     <string name="linux_error_command">`%1$s` が失敗しました（終了コード %2$d）</string>
-    <string name="linux_error_cant_replace">%1$s を置き換えられません</string>
 
     <string name="linux_job_installing">インストール中</string>
     <string name="linux_job_removing">削除中</string>
@@ -68,14 +67,6 @@
     <string name="linux_agent_amp">ampcode.com のエージェント</string>
     <string name="linux_agent_commandcode">commandcode.ai のエージェント</string>
 
-    <string name="linux_welcome_title">ホーム画面に omarchy を</string>
-    <string name="linux_welcome_body">Omarchy のテーマと壁紙、Android アプリ、そしてホーム画面のウィジェット。Arch Linux を追加すると、ターミナルアプリとコーディングエージェントも使えます。追加は今すぐでも、あとから設定でもできます。</string>
-    <string name="linux_welcome_linux">linux</string>
-    <string name="linux_welcome_choice">Arch Linux もセットアップする</string>
-    <string name="linux_welcome_choice_detail">ターミナルアプリ、エージェント、pacman · ダウンロード約 1 GB、空き容量 3 GB</string>
-    <string name="linux_welcome_start">はじめる</string>
-    <string name="linux_welcome_start_linux">linux もセットアップしてはじめる</string>
-    <string name="linux_welcome_start_hint">テーマの壁紙を今すぐダウンロードし、Omarchy のほかのテーマ（約 70 MB）はバックグラウンドでダウンロードします。</string>
     <string name="linux_welcome_start_linux_hint">Linux は約 1 GB をダウンロードするため Wi-Fi がおすすめです。空き容量は 3 GB 必要です。インストールはバックグラウンドで進み、10〜20 分ほどかかります。ホーム画面はすぐに使えます。</string>
     <string name="linux_welcome_getting">%1$s を取得中</string>
     <string name="linux_welcome_theme_failed">テーマをダウンロードできませんでした</string>
@@ -86,7 +77,6 @@
     <string name="linux_agents_label">コーディングエージェント</string>
     <string name="linux_agents_hint">Linux と一緒にインストールするものを選べます。あとから設定で追加・削除できます。</string>
     <string name="linux_theme_label">テーマ</string>
-    <string name="linux_more_themes">ほかのテーマ ›</string>
 
     <string name="linux_progress_title">linux をセットアップ中</string>
     <string name="linux_progress_stopped">セットアップが停止しました</string>
@@ -97,7 +87,6 @@
     <string name="linux_output_less">折りたたむ</string>
     <string name="linux_output_more">もっと見る</string>
 
-    <string name="linux_title">linux</string>
     <string name="linux_removing">linux を削除中…</string>
     <string name="linux_offer_title">arch linux（任意）</string>
     <string name="linux_offer_body">Linux アプリ、ターミナルウィジェット、コーディングエージェント、pacman、そして「ファイル」。ダウンロードは約 1 GB、空き容量は 3 GB 必要です。バックグラウンドでインストールされます。</string>
@@ -148,7 +137,6 @@
     <string name="share_in_failed">linux に保存できませんでした</string>
     <string name="share_in_no_linux">linux はまだセットアップされていません</string>
 
-    <string name="packages_title">パッケージ</string>
     <string name="packages_search">パッケージを検索</string>
     <string name="packages_intro">Arch Linux ARM のパッケージは pacman で、AUR のパッケージは yay でインストールします。インストール時にシステムも更新されるため、時間がかかることがあります。AUR のパッケージはユーザーが投稿したもので、このデバイス上でビルドされます。事前に aur.archlinux.org で PKGBUILD を確認してください。</string>
     <string name="packages_loading">読み込み中…</string>
@@ -181,49 +169,8 @@
     <string name="licenses_use_kotlin">言語ランタイム</string>
     <string name="licenses_use_commons_compress">ダウンロードの展開</string>
     <string name="licenses_use_androidsvg">SVG アイコンの描画</string>
-    <string name="licenses_use_zxing">ウィジェット共有用 QR コードの描画</string>
     <string name="licenses_use_json">JSON の読み書き</string>
     <string name="licenses_use_ghostty">omaterminal のエンジン</string>
     <string name="licenses_use_ghostty_part">omaterminal のエンジンの一部</string>
 
-    <string name="link_title">デバイスを接続</string>
-    <string name="link_ask">%1$s がこのデバイスへの接続を求めています</string>
-    <string name="link_what">接続すると、linux の実行中にネットワーク経由でウィジェットの一覧・追加・変更・削除と、ウィジェットとその値、テーマ、背景の同期ができます。このデバイスのそれ以外のものには触れません。</string>
-    <string name="link_compare">%1$s にこのコードが表示されている場合だけ接続してください:</string>
-    <string name="link_confirm">接続</string>
-    <string name="link_done">接続しました。同じネットワークにいれば %1$s が数秒でこのデバイスを見つけます。</string>
-    <string name="link_close">閉じる</string>
-    <string name="link_unreadable">このコードは読み取れません。新しいコードを表示してください: omarchy のバーの omalauncher、devices、connect a device。</string>
-    <string name="link_needs_linux">デバイスの接続には linux が必要です。設定でインストールしてから、もう一度コードをスキャンしてください。</string>
-    <string name="link_computers_title">接続済みのデバイス</string>
-    <string name="link_computers_none">なし · omarchy から接続</string>
-    <string name="link_computers_listening">ネットワークから接続可能 · ポート %1$d</string>
-    <string name="link_computers_waiting">まだ接続できません · linux が起動します</string>
-    <string name="link_unlink">切断</string>
-    <string name="link_computers_about">ウィジェットとその値、テーマ、背景をデバイス間でそろえます。接続済みのデバイスは linux の実行中、このデバイスのウィジェット、テーマ、背景を変更できます。それ以外はできません。</string>
-    <string name="link_computers_how">デバイスを接続</string>
-    <string name="link_computers_how_body">別のスマホ: ここでコードを表示し、そのスマホのカメラでスキャン。omarchy: バーの omalauncher、devices、connect a device の順に開き、そのコードをこのデバイスのカメラでスキャン。両方が同じネットワークにある必要があります。</string>
-    <plurals name="link_computers_count">
-        <item quantity="other">%1$d 台接続済み</item>
-    </plurals>
-    <string name="link_sync_theme">テーマ</string>
-    <string name="link_sync_background">背景</string>
-    <string name="link_sync_on">同期</string>
-    <string name="link_sync_off">オフ</string>
-    <string name="link_sync_widgets">ウィジェット</string>
-    <plurals name="link_sync_widgets_count">
-        <item quantity="other">%1$d 個を同期</item>
-    </plurals>
-    <string name="link_show_code">コードを表示</string>
-    <string name="link_code_making">コードを作成中…</string>
-    <string name="link_code_scan">相手のデバイスのカメラでスキャンしてください。相手側で確認されます。このコードが表示されている場合だけ接続:</string>
-    <string name="link_code_waiting">デバイスを待っています…</string>
-    <string name="link_code_done">%1$s に接続しました。</string>
-    <string name="link_code_failed">接続されたデバイスはありません。もう一度試してください: 両方に linux と同じネットワークが必要です。</string>
-    <string name="link_device_asking">同期内容を確認中…</string>
-    <string name="link_pause">一時停止</string>
-    <string name="link_resume">再開</string>
-    <string name="link_paused">一時停止中。再開するまで、どのデバイスもこのデバイスに接続できず、このデバイスも他のデバイスに従いません。</string>
-    <string name="link_activity">アクティビティ</string>
-    <string name="link_activity_none">まだありません</string>
 </resources>

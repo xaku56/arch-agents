@@ -56,7 +56,6 @@
     <string name="linux_error_command">`%1$s` failed (exit %2$d)</string>
     <!-- %1$s: the version expected, like v2.3.0. -->
     <!-- %1$s: a file path. -->
-    <string name="linux_error_cant_replace">can\'t replace %1$s</string>
 
     <!-- What a job in the guest is doing, shown as "installing…" on its row. -->
     <string name="linux_job_installing">installing</string>
@@ -101,15 +100,7 @@
     <string name="setup_title">Arch Linux ARM &amp; Coding Agents</string>
     <string name="setup_subtitle">Full Arch Linux ARM without root, built-in terminal, and CLI coding agents — works alongside your phone launcher.</string>
     <string name="setup_skip">Skip for now</string>
-    <string name="linux_welcome_title">omarchy on your home screen</string>
-    <string name="linux_welcome_body">Omarchy\'s themes and wallpapers, your Android apps, and home-screen widgets. Arch Linux adds terminal apps and coding agents, now or later in settings.</string>
     <!-- A section heading, shown in capitals. -->
-    <string name="linux_welcome_linux">Linux</string>
-    <string name="linux_welcome_choice">Also set up Arch Linux</string>
-    <string name="linux_welcome_choice_detail">Terminal apps, agents, pacman · ~1 GB download, 3 GB space</string>
-    <string name="linux_welcome_start">Start</string>
-    <string name="linux_welcome_start_linux">Start and set up Linux</string>
-    <string name="linux_welcome_start_hint">Downloads the theme\'s wallpaper now and Omarchy\'s other themes (about 70 MB) in the background.</string>
     <string name="linux_welcome_start_linux_hint">Linux downloads about 1 GB (Wi-Fi is best) and takes 3 GB of space. It installs in the background in 10 to 20 minutes.</string>
     <!-- %1$s: the theme's name. -->
     <string name="linux_welcome_getting">Getting %1$s</string>
@@ -124,7 +115,6 @@
     <!-- A section heading over the theme swatches. -->
     <string name="linux_theme_label">Theme</string>
     <!-- The last tile of the theme swatches; opens the community themes. -->
-    <string name="linux_more_themes">More themes ›</string>
 
     <!-- The install's checklist (setup and settings › linux). -->
     <string name="linux_progress_title">Setting up Arch Linux</string>
@@ -138,7 +128,6 @@
     <string name="linux_output_more">More</string>
 
     <!-- Settings › linux. -->
-    <string name="linux_title">Arch Linux</string>
     <string name="linux_removing">Removing Linux…</string>
     <string name="linux_offer_title">Install Arch Linux ARM</string>
     <string name="linux_offer_body">Terminal apps, coding agents, pacman, AUR, and Linux Files. About 1 GB to download and 3 GB of space; installs in the background.</string>
@@ -199,7 +188,6 @@
     <string name="share_in_no_linux">linux isn\'t set up yet</string>
 
     <!-- Settings › packages. -->
-    <string name="packages_title">Packages</string>
     <string name="packages_search">Search packages</string>
     <string name="packages_intro">Arch Linux ARM packages via pacman, and the AUR via yay. Installing also updates the system, so it can take a while. AUR packages are user-submitted and built on the device: check their PKGBUILD on aur.archlinux.org first.</string>
     <string name="packages_loading">Loading…</string>
@@ -267,54 +255,11 @@
     <string name="licenses_use_kotlin">language runtime</string>
     <string name="licenses_use_commons_compress">unpacks downloads</string>
     <string name="licenses_use_androidsvg">draws SVG icons</string>
-    <string name="licenses_use_zxing">draws the QR codes widgets are shared with</string>
     <string name="licenses_use_json">reads and writes JSON</string>
     <string name="licenses_use_ghostty">omaterminal’s engine</string>
     <string name="licenses_use_ghostty_part">part of omaterminal’s engine</string>
 
     <!-- Linking a computer (ui/settings/LinkComputer.kt, linux/ComputerLink.kt). -->
-    <string name="link_title">Connect a device</string>
-    <string name="link_ask">%1$s wants to connect to this device</string>
-    <string name="link_what">Once connected, it can list, add, change and remove your widgets and keep them, their values, the theme and the background in sync, over the network while Linux runs. Nothing else on this device.</string>
-    <string name="link_compare">Only connect it if %1$s shows this code:</string>
-    <string name="link_confirm">Connect</string>
-    <string name="link_done">Connected. %1$s finds this device within seconds while both are on the same network.</string>
-    <string name="link_close">Close</string>
-    <string name="link_unreadable">This code can\'t be read. Show a new one: in Omarchy, Omalauncher in the bar, Devices, Connect a device.</string>
-    <string name="link_needs_linux">Connecting a device needs Linux: install it in the System tab, then scan the code again.</string>
-    <string name="link_computers_title">Connected devices</string>
-    <string name="link_computers_none">None · connect one from Omarchy</string>
-    <string name="link_computers_listening">Reachable on the network · port %1$d</string>
-    <string name="link_computers_waiting">Not reachable yet · Linux starts it</string>
-    <string name="link_unlink">Disconnect</string>
-    <string name="link_computers_about">Keep widgets, their values, the theme and the background the same on your devices. A connected device can change this one\'s widgets, theme and background, while Linux runs. Nothing else.</string>
-    <string name="link_computers_how">Connect a device</string>
-    <string name="link_computers_how_body">Another phone: show a code here and scan it with that phone\'s camera. Omarchy: click Omalauncher in the bar, then Devices, then Connect a device, and scan that code with this device\'s camera. Both on the same network.</string>
-    <plurals name="link_computers_count">
-        <item quantity="one">%1$d connected</item>
-        <item quantity="other">%1$d connected</item>
-    </plurals>
-    <string name="link_sync_theme">Theme</string>
-    <string name="link_sync_background">Background</string>
-    <string name="link_sync_on">Sync</string>
-    <string name="link_sync_off">Off</string>
-    <string name="link_sync_widgets">Widgets</string>
-    <plurals name="link_sync_widgets_count">
-        <item quantity="one">%1$d synced</item>
-        <item quantity="other">%1$d synced</item>
-    </plurals>
-    <string name="link_show_code">Show a code</string>
-    <string name="link_code_making">Making the code…</string>
-    <string name="link_code_scan">Scan it with the other device\'s camera; it asks there. Connect only if it shows:</string>
-    <string name="link_code_waiting">Waiting for the device…</string>
-    <string name="link_code_done">Connected %1$s.</string>
-    <string name="link_code_failed">No device connected. Try again: both need Linux and the same network.</string>
-    <string name="link_device_asking">Asking it what syncs…</string>
-    <string name="link_pause">Pause</string>
-    <string name="link_resume">Resume</string>
-    <string name="link_paused">Paused. No device reaches this one and it follows none until you resume.</string>
-    <string name="link_activity">Activity</string>
-    <string name="link_activity_none">Nothing yet</string>
 
     <string name="tab_sys_apps">Apps</string>
     <string name="linux_apps_search_hint">Search Linux apps…</string>
@@ -337,32 +282,13 @@
     <string name="widget_status_desc">Background agent status, quick terminal, voice prompt and agent shortcuts</string>
     <string name="widget_shortcut_label">Arch Agents · Agent Shortcut</string>
     <string name="widget_shortcut_desc">One-tap launcher tile for a chosen CLI coding agent</string>
-    <string name="widget_headline_approval">%1$s: Needs approval</string>
-    <string name="widget_headline_approval_generic">Agent needs approval</string>
-    <string name="widget_headline_working">%1$s: Working…</string>
-    <string name="widget_headline_working_generic">Agent working…</string>
-    <string name="widget_headline_thinking">%1$s: Thinking…</string>
-    <string name="widget_headline_thinking_generic">Agent thinking…</string>
-    <string name="widget_headline_session_one">Active: %1$s</string>
-    <string name="widget_headline_session_many">Active sessions: %1$d</string>
     <string name="widget_headline_installing">Installing Arch…</string>
-    <string name="widget_headline_ready">Arch · Ready</string>
-    <string name="widget_headline_stopped">Arch · Stopped</string>
-    <string name="widget_headline_not_installed">Arch · Setup</string>
-    <string name="widget_setup_cta">Set up Arch Linux &amp; agents</string>
     <string name="widget_voice_button">Voice</string>
     <string name="widget_terminal_button">Terminal</string>
     <string name="widget_config_title">Choose widget shortcut</string>
     <string name="widget_config_agents">CLI Agents</string>
     <string name="widget_config_tools">Quick tools</string>
     <string name="widget_pin_button">Pin widget</string>
-    <string name="widget_agent_status_approval">Needs approval</string>
-    <string name="widget_agent_status_working">Working…</string>
-    <string name="widget_agent_status_thinking">Thinking…</string>
-    <string name="widget_agent_status_open">Active</string>
-    <string name="widget_agent_status_ready">Ready</string>
-    <string name="widget_agent_status_stopped">Arch paused</string>
-    <string name="widget_agent_status_setup">Set up Arch</string>
     <string name="widget_agents_button">Agents</string>
     <string name="widget_status_working">Agent working</string>
     <string name="widget_status_approval">Needs approval</string>

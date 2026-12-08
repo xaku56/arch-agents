@@ -76,9 +76,7 @@
     <string name="editor_new_file_hint">Linux 内のパス</string>
 
     <string name="prompt_listening">聞き取り中…</string>
-    <string name="prompt_hint_apps">アプリを開く…</string>
     <string name="prompt_hint_ask">アプリを開く、%1$s に聞く…</string>
-    <string name="prompt_enter_ask">⏎ 聞く</string>
     <string name="prompt_agent">エージェント</string>
     <string name="prompt_manage_agents">"  エージェントを管理…"</string>
 

@@ -40,7 +40,6 @@
     <string name="linux_error_cant_run">Linux không chạy được lệnh ở đây (mã thoát %1$d)</string>
     <string name="linux_error_kernel">kernel của điện thoại này không cho chương trình Linux khởi chạy chương trình khác, nên không thể tiếp tục cài đặt. ROM tùy chỉnh dùng kernel 4.14 cần commit kernel 05b289263772 từ người bảo trì ROM; xem github issue #105</string>
     <string name="linux_error_command">`%1$s` bị lỗi (mã thoát %2$d)</string>
-    <string name="linux_error_cant_replace">không thay thế được %1$s</string>
 
     <!-- What a job in the guest is doing, shown as "installing…" on its row. -->
     <string name="linux_job_installing">đang cài đặt</string>
@@ -77,14 +76,6 @@
     <string name="linux_agent_commandcode">Tác nhân lập trình từ commandcode.ai</string>
 
     <!-- The first-run screen. -->
-    <string name="linux_welcome_title">omarchy trên màn hình chính</string>
-    <string name="linux_welcome_body">Chủ đề và hình nền của Omarchy, ứng dụng Android của bạn và tiện ích trên màn hình chính. Arch Linux bổ sung ứng dụng terminal và tác nhân lập trình, ngay bây giờ hoặc sau này trong cài đặt.</string>
-    <string name="linux_welcome_linux">linux</string>
-    <string name="linux_welcome_choice">cài đặt cả Arch Linux</string>
-    <string name="linux_welcome_choice_detail">ứng dụng terminal, tác nhân, pacman · tải ~1 GB, chiếm 3 GB</string>
-    <string name="linux_welcome_start">bắt đầu</string>
-    <string name="linux_welcome_start_linux">bắt đầu và cài đặt linux</string>
-    <string name="linux_welcome_start_hint">Tải xuống hình nền của chủ đề ngay bây giờ và các chủ đề khác của Omarchy (khoảng 70 MB) trong nền.</string>
     <string name="linux_welcome_start_linux_hint">Linux tải xuống khoảng 1 GB, nên dùng Wi-Fi, và chiếm 3 GB dung lượng. Quá trình cài đặt chạy trong nền khoảng 10 đến 20 phút; màn hình chính dùng được ngay.</string>
     <string name="linux_welcome_getting">đang tải %1$s</string>
     <string name="linux_welcome_theme_failed">chưa tải xuống được chủ đề</string>
@@ -95,7 +86,6 @@
     <string name="linux_agents_label">tác nhân lập trình</string>
     <string name="linux_agents_hint">Chọn tác nhân để cài cùng Linux. Có thể thêm hoặc gỡ sau trong cài đặt.</string>
     <string name="linux_theme_label">chủ đề</string>
-    <string name="linux_more_themes">thêm chủ đề ›</string>
 
     <!-- The install's checklist (setup and settings › linux). -->
     <string name="linux_progress_title">đang cài đặt linux</string>
@@ -108,7 +98,6 @@
     <string name="linux_output_more">xem thêm</string>
 
     <!-- Settings › linux. -->
-    <string name="linux_title">linux</string>
     <string name="linux_removing">đang xóa linux…</string>
     <string name="linux_offer_title">arch linux, không bắt buộc</string>
     <string name="linux_offer_body">Ứng dụng Linux, tiện ích terminal, tác nhân lập trình, pacman và Tệp. Tải xuống khoảng 1 GB và chiếm 3 GB dung lượng; cài đặt trong nền.</string>
@@ -162,7 +151,6 @@
     <string name="share_in_no_linux">chưa cài đặt linux</string>
 
     <!-- Settings › packages. -->
-    <string name="packages_title">gói</string>
     <string name="packages_search">tìm gói</string>
     <string name="packages_intro">Gói Arch Linux ARM qua pacman, và AUR qua yay. Khi cài đặt, hệ thống cũng được cập nhật nên có thể mất một lúc. Gói AUR do người dùng gửi lên và được biên dịch trên thiết bị: hãy kiểm tra PKGBUILD của gói trên aur.archlinux.org trước.</string>
     <string name="packages_loading">đang tải…</string>
@@ -196,49 +184,8 @@
     <string name="licenses_use_kotlin">runtime của ngôn ngữ</string>
     <string name="licenses_use_commons_compress">giải nén tệp tải xuống</string>
     <string name="licenses_use_androidsvg">vẽ biểu tượng SVG</string>
-    <string name="licenses_use_zxing">vẽ mã QR dùng để chia sẻ tiện ích</string>
     <string name="licenses_use_json">đọc và ghi JSON</string>
     <string name="licenses_use_ghostty">lõi của omaterminal</string>
     <string name="licenses_use_ghostty_part">một phần lõi của omaterminal</string>
 
-    <string name="link_title">kết nối thiết bị</string>
-    <string name="link_ask">%1$s muốn kết nối với thiết bị này</string>
-    <string name="link_what">khi đã kết nối, thiết bị đó có thể liệt kê, thêm, sửa, xóa tiện ích và đồng bộ tiện ích, giá trị của chúng, chủ đề và hình nền, qua mạng khi linux đang chạy. không gì khác trên thiết bị này.</string>
-    <string name="link_compare">chỉ kết nối nếu %1$s hiện mã này:</string>
-    <string name="link_confirm">kết nối</string>
-    <string name="link_done">đã kết nối. %1$s tìm thấy thiết bị này trong vài giây khi cả hai cùng mạng.</string>
-    <string name="link_close">đóng</string>
-    <string name="link_unreadable">không đọc được mã này. hiện mã mới: trong omarchy, omalauncher trên thanh, devices, connect a device.</string>
-    <string name="link_needs_linux">kết nối thiết bị cần linux: cài trong cài đặt, rồi quét lại mã.</string>
-    <string name="link_computers_title">thiết bị đã kết nối</string>
-    <string name="link_computers_none">chưa có · kết nối từ omarchy</string>
-    <string name="link_computers_listening">truy cập được qua mạng · cổng %1$d</string>
-    <string name="link_computers_waiting">chưa truy cập được · linux sẽ khởi động</string>
-    <string name="link_unlink">ngắt kết nối</string>
-    <string name="link_computers_about">giữ tiện ích, giá trị của chúng, chủ đề và hình nền giống nhau trên các thiết bị của bạn. thiết bị đã kết nối có thể đổi tiện ích, chủ đề và hình nền của thiết bị này khi linux đang chạy. không gì khác.</string>
-    <string name="link_computers_how">kết nối thiết bị</string>
-    <string name="link_computers_how_body">điện thoại khác: hiện mã ở đây và quét bằng camera của điện thoại đó. omarchy: bấm omalauncher trên thanh, rồi devices, rồi connect a device, và quét mã đó bằng camera của thiết bị này. cả hai cùng một mạng.</string>
-    <plurals name="link_computers_count">
-        <item quantity="other">%1$d đã kết nối</item>
-    </plurals>
-    <string name="link_sync_theme">chủ đề</string>
-    <string name="link_sync_background">hình nền</string>
-    <string name="link_sync_on">đồng bộ</string>
-    <string name="link_sync_off">tắt</string>
-    <string name="link_sync_widgets">tiện ích</string>
-    <plurals name="link_sync_widgets_count">
-        <item quantity="other">%1$d đang đồng bộ</item>
-    </plurals>
-    <string name="link_show_code">hiện mã</string>
-    <string name="link_code_making">đang tạo mã…</string>
-    <string name="link_code_scan">quét bằng camera của thiết bị kia; bên đó sẽ hỏi. chỉ kết nối nếu nó hiện:</string>
-    <string name="link_code_waiting">đang chờ thiết bị…</string>
-    <string name="link_code_done">đã kết nối %1$s.</string>
-    <string name="link_code_failed">chưa có thiết bị nào kết nối. thử lại: cả hai cần linux và cùng một mạng.</string>
-    <string name="link_device_asking">đang hỏi những gì được đồng bộ…</string>
-    <string name="link_pause">tạm dừng</string>
-    <string name="link_resume">tiếp tục</string>
-    <string name="link_paused">đang tạm dừng. không thiết bị nào truy cập được thiết bị này và nó không theo thiết bị nào cho đến khi bạn tiếp tục.</string>
-    <string name="link_activity">hoạt động</string>
-    <string name="link_activity_none">chưa có gì</string>
 </resources>

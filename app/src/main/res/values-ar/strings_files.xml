@@ -109,11 +109,9 @@
     <string name="editor_new_file_hint">مسار في Linux</string>
 
     <string name="prompt_listening">جارٍ الاستماع…</string>
-    <string name="prompt_hint_apps">افتح تطبيقا…</string>
     <!-- %1$s is a coding agent's command, like claude. -->
     <string name="prompt_hint_ask">افتح تطبيقا أو اسأل ⁨%1$s⁩…</string>
     <!-- Shown after typing: Enter sends the text to the coding agent. -->
-    <string name="prompt_enter_ask">⏎ اسأل</string>
     <!-- In place of the coding agent's name when none is picked. -->
     <string name="prompt_agent">الوكيل</string>
     <!-- The leading spaces line it up with the agents above it. -->

@@ -80,9 +80,7 @@
     <string name="editor_new_file_hint">đường dẫn trong Linux</string>
 
     <string name="prompt_listening">đang nghe…</string>
-    <string name="prompt_hint_apps">mở ứng dụng…</string>
     <string name="prompt_hint_ask">mở ứng dụng hoặc hỏi %1$s…</string>
-    <string name="prompt_enter_ask">⏎ hỏi</string>
     <string name="prompt_agent">tác nhân</string>
     <!-- The leading spaces line it up with the agents above it. -->
     <string name="prompt_manage_agents">"  quản lý tác nhân…"</string>

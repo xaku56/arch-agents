@@ -80,9 +80,7 @@
     <string name="editor_new_file_hint">una ruta en Linux</string>
 
     <string name="prompt_listening">escuchando…</string>
-    <string name="prompt_hint_apps">abre una app…</string>
     <string name="prompt_hint_ask">abre una app o pregúntale a %1$s…</string>
-    <string name="prompt_enter_ask">⏎ preguntar</string>
     <string name="prompt_agent">agente</string>
     <string name="prompt_manage_agents">"  gestionar agentes…"</string>
 

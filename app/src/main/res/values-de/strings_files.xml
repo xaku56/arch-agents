@@ -78,9 +78,7 @@
     <string name="editor_new_file_hint">ein pfad in Linux</string>
 
     <string name="prompt_listening">hört zu…</string>
-    <string name="prompt_hint_apps">app öffnen…</string>
     <string name="prompt_hint_ask">app öffnen oder %1$s fragen…</string>
-    <string name="prompt_enter_ask">⏎ fragen</string>
     <string name="prompt_agent">agent</string>
     <string name="prompt_manage_agents">"  agenten verwalten…"</string>
 

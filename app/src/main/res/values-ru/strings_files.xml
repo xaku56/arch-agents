@@ -82,9 +82,7 @@
     <string name="editor_new_file_hint">путь в Linux</string>
 
     <string name="prompt_listening">Слушаю…</string>
-    <string name="prompt_hint_apps">Открыть приложение…</string>
     <string name="prompt_hint_ask">Спросить %1$s…</string>
-    <string name="prompt_enter_ask">⏎ Спросить</string>
     <string name="prompt_agent">Агент</string>
     <string name="prompt_manage_agents">"  Управление агентами…"</string>
 

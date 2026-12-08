@@ -37,7 +37,6 @@
     <string name="linux_error_cant_run">Linux не может выполнять здесь команды (код %1$d)</string>
     <string name="linux_error_kernel">ядро этого телефона не даёт программам Linux запускать другие программы, поэтому установку продолжить нельзя. кастомным прошивкам с ядром 4.14 нужен коммит ядра 05b289263772 от их мейнтейнера; подробнее в issue #105 на github</string>
     <string name="linux_error_command">`%1$s`: ошибка (код %2$d)</string>
-    <string name="linux_error_cant_replace">не удаётся заменить %1$s</string>
 
     <string name="linux_job_installing">установка</string>
     <string name="linux_job_removing">удаление</string>
@@ -74,14 +73,6 @@
     <string name="setup_title">Arch Linux ARM и ИИ-агенты</string>
     <string name="setup_subtitle">Полноценный Arch Linux ARM без root, встроенный терминал и CLI ИИ-агенты — работает как обычное приложение рядом с вашим One UI.</string>
     <string name="setup_skip">Пропустить пока</string>
-    <string name="linux_welcome_title">Omarchy на главном экране</string>
-    <string name="linux_welcome_body">Темы и обои Omarchy, терминальные приложения и ИИ-агенты — сейчас или позже в настройках.</string>
-    <string name="linux_welcome_linux">Linux</string>
-    <string name="linux_welcome_choice">Также установить Arch Linux</string>
-    <string name="linux_welcome_choice_detail">Терминальные приложения, агенты, pacman · загрузка ~1 ГБ, 3 ГБ места</string>
-    <string name="linux_welcome_start">Начать</string>
-    <string name="linux_welcome_start_linux">Начать и установить Linux</string>
-    <string name="linux_welcome_start_hint">Обои темы скачаются сразу, а остальные темы Omarchy (около 70 МБ) — в фоне.</string>
     <string name="linux_welcome_start_linux_hint">Около 1 ГБ загрузки (лучше по Wi-Fi) и ~3 ГБ на устройстве. Установка идёт в фоне и занимает 10–20 минут.</string>
     <string name="linux_welcome_getting">Загрузка темы %1$s</string>
     <string name="linux_welcome_theme_failed">Тема не скачалась</string>
@@ -92,7 +83,6 @@
     <string name="linux_agents_label">Предустановленные ИИ-агенты</string>
     <string name="linux_agents_hint">Отметьте нужных CLI-агентов — они поставятся сразу с Arch Linux. Добавить или удалить агентов можно в любой момент.</string>
     <string name="linux_theme_label">Тема терминала</string>
-    <string name="linux_more_themes">Ещё темы ›</string>
 
     <string name="linux_progress_title">Установка Arch Linux</string>
     <string name="linux_progress_stopped">Установка остановлена</string>
@@ -103,7 +93,6 @@
     <string name="linux_output_less">Свернуть</string>
     <string name="linux_output_more">Развернуть</string>
 
-    <string name="linux_title">Arch Linux</string>
     <string name="linux_removing">Удаление Linux…</string>
     <string name="linux_offer_title">Установить Arch Linux ARM</string>
     <string name="linux_offer_body">Терминалы, CLI ИИ-агенты, pacman, AUR и Файлы Linux. Около 1 ГБ загрузки и 3 ГБ места; устанавливается в фоне.</string>
@@ -158,7 +147,6 @@
     <string name="share_in_failed">не удалось сохранить в linux</string>
     <string name="share_in_no_linux">linux ещё не настроен</string>
 
-    <string name="packages_title">Пакеты</string>
     <string name="packages_search">Поиск пакетов</string>
     <string name="packages_intro">Пакеты Arch Linux ARM через pacman и AUR через yay. Установка заодно обновляет систему, поэтому может занять время. Пакеты AUR публикуют пользователи, а собираются они прямо на устройстве: сначала проверьте их PKGBUILD на aur.archlinux.org.</string>
     <string name="packages_loading">Загрузка…</string>
@@ -221,57 +209,10 @@
     <string name="licenses_use_kotlin">среда выполнения языка</string>
     <string name="licenses_use_commons_compress">распаковывает загрузки</string>
     <string name="licenses_use_androidsvg">рисует значки SVG</string>
-    <string name="licenses_use_zxing">рисует QR-коды, через которые делятся виджетами</string>
     <string name="licenses_use_json">читает и записывает JSON</string>
     <string name="licenses_use_ghostty">движок omaterminal</string>
     <string name="licenses_use_ghostty_part">часть движка omaterminal</string>
 
-    <string name="link_title">Подключить устройство</string>
-    <string name="link_ask">%1$s хочет подключиться к этому устройству</string>
-    <string name="link_what">После подключения оно сможет просматривать, добавлять, менять и удалять ваши виджеты и синхронизировать их, их значения, тему и фон — по сети, пока работает Linux. Больше ничего на этом устройстве.</string>
-    <string name="link_compare">Подключайте, только если %1$s показывает этот код:</string>
-    <string name="link_confirm">Подключить</string>
-    <string name="link_done">Подключено. %1$s найдёт это устройство за несколько секунд, если оба в одной сети.</string>
-    <string name="link_close">Закрыть</string>
-    <string name="link_unreadable">Этот код не читается. Покажите новый: в Omarchy Omalauncher на панели, Devices, Connect a device.</string>
-    <string name="link_needs_linux">Для подключения устройства нужен Linux: установите его во вкладке «Система» и снова отсканируйте код.</string>
-    <string name="link_computers_title">Подключённые устройства</string>
-    <string name="link_computers_none">Нет · подключите из Omarchy</string>
-    <string name="link_computers_listening">Доступен в сети · порт %1$d</string>
-    <string name="link_computers_waiting">Пока недоступен · запускается с Linux</string>
-    <string name="link_unlink">Отключить</string>
-    <string name="link_computers_about">Одинаковые виджеты, их значения, тема и фон на всех ваших устройствах. Подключённое устройство может менять виджеты, тему и фон этого, пока работает Linux. Больше ничего.</string>
-    <string name="link_computers_how">Подключить устройство</string>
-    <string name="link_computers_how_body">Другой телефон: покажите здесь код и отсканируйте его камерой того телефона. Omarchy: нажмите Omalauncher на панели, затем Devices → Connect a device и отсканируйте код камерой этого устройства. Оба должны быть в одной сети.</string>
-    <plurals name="link_computers_count">
-        <item quantity="one">%1$d подключено</item>
-        <item quantity="few">%1$d подключено</item>
-        <item quantity="many">%1$d подключено</item>
-        <item quantity="other">%1$d подключено</item>
-    </plurals>
-    <string name="link_sync_theme">Тема</string>
-    <string name="link_sync_background">Фон</string>
-    <string name="link_sync_on">Синхр.</string>
-    <string name="link_sync_off">Выкл</string>
-    <string name="link_sync_widgets">Виджеты</string>
-    <plurals name="link_sync_widgets_count">
-        <item quantity="one">%1$d синхронизируется</item>
-        <item quantity="few">%1$d синхронизируются</item>
-        <item quantity="many">%1$d синхронизируются</item>
-        <item quantity="other">%1$d синхронизируются</item>
-    </plurals>
-    <string name="link_show_code">Показать код</string>
-    <string name="link_code_making">Создаю код…</string>
-    <string name="link_code_scan">Отсканируйте его камерой другого устройства; там появится запрос. Подключайте, только если оно показывает:</string>
-    <string name="link_code_waiting">Жду устройство…</string>
-    <string name="link_code_done">%1$s подключено.</string>
-    <string name="link_code_failed">Ни одно устройство не подключилось. Попробуйте снова: обоим нужен Linux и одна сеть.</string>
-    <string name="link_device_asking">Спрашиваю, что синхронизируется…</string>
-    <string name="link_pause">Пауза</string>
-    <string name="link_resume">Возобновить</string>
-    <string name="link_paused">На паузе. Ни одно устройство не подключится к этому, пока вы не возобновите синхронизацию.</string>
-    <string name="link_activity">Активность</string>
-    <string name="link_activity_none">Пока ничего</string>
 
     <string name="tab_sys_apps">Программы</string>
     <string name="linux_apps_search_hint">Поиск программ Linux…</string>
@@ -294,32 +235,13 @@
     <string name="widget_status_desc">Статус работы агента в фоне, терминал, голос и быстрый запуск агентов</string>
     <string name="widget_shortcut_label">Arch Agents · Ярлык агента</string>
     <string name="widget_shortcut_desc">Плитка быстрого запуска выбранного ИИ-агента на рабочем столе</string>
-    <string name="widget_headline_approval">%1$s: ждёт ответа</string>
-    <string name="widget_headline_approval_generic">Агент ждёт ответа</string>
-    <string name="widget_headline_working">%1$s: работает…</string>
-    <string name="widget_headline_working_generic">Агент работает…</string>
-    <string name="widget_headline_thinking">%1$s: думает…</string>
-    <string name="widget_headline_thinking_generic">Агент думает…</string>
-    <string name="widget_headline_session_one">Открыт: %1$s</string>
-    <string name="widget_headline_session_many">Активно окон: %1$d</string>
     <string name="widget_headline_installing">Установка Arch…</string>
-    <string name="widget_headline_ready">Arch · Готов</string>
-    <string name="widget_headline_stopped">Arch · На паузе</string>
-    <string name="widget_headline_not_installed">Arch · Установка</string>
-    <string name="widget_setup_cta">Установить Arch Linux и агентов</string>
     <string name="widget_voice_button">Голос</string>
     <string name="widget_terminal_button">Терминал</string>
     <string name="widget_config_title">Выбор ярлыка для виджета</string>
     <string name="widget_config_agents">ИИ-агенты</string>
     <string name="widget_config_tools">Быстрые действия</string>
     <string name="widget_pin_button">На рабочий стол</string>
-    <string name="widget_agent_status_approval">Ждёт ответа</string>
-    <string name="widget_agent_status_working">Работает…</string>
-    <string name="widget_agent_status_thinking">Думает…</string>
-    <string name="widget_agent_status_open">Открыт</string>
-    <string name="widget_agent_status_ready">Готов</string>
-    <string name="widget_agent_status_stopped">Arch на паузе</string>
-    <string name="widget_agent_status_setup">Настроить Arch</string>
     <string name="widget_agents_button">Агенты</string>
     <string name="widget_status_working">Агент работает</string>
     <string name="widget_status_approval">Ждёт подтверждения</string>

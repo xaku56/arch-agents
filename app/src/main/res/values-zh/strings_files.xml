@@ -76,9 +76,7 @@
     <string name="editor_new_file_hint">Linux 中的路径</string>
 
     <string name="prompt_listening">正在聆听…</string>
-    <string name="prompt_hint_apps">打开应用…</string>
     <string name="prompt_hint_ask">打开应用或问 %1$s…</string>
-    <string name="prompt_enter_ask">⏎ 提问</string>
     <string name="prompt_agent">智能体</string>
     <string name="prompt_manage_agents">"  管理智能体…"</string>
 
