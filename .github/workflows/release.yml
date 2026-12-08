@@ -33,7 +33,39 @@ jobs:
           fi
           echo "name=$name" >> "$GITHUB_OUTPUT"
 
+      - name: Install Android toolchain
+        run: |
+          ndk=$(sed -n 's/^NDK_VERSION=//p' scripts/fetch-proot.sh)
+          cmake=$(sed -n 's/^CMAKE_VERSION=//p' scripts/fetch-sherpa.sh)
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platforms;android-37.0" "ndk;$ndk" "cmake;$cmake" < <(yes 2>/dev/null)
+
+      - name: Restore proot cache
+        id: cache-proot
+        uses: actions/cache/restore@v6
+        with:
+          path: app/src/main/jniLibs/arm64-v8a
+          key: proot-${{ runner.os }}-${{ hashFiles('scripts/fetch-proot.sh', 'patches/proot/**') }}
+
+      - name: Restore ghostty-vt cache
+        id: cache-ghostty
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            app/src/main/cpp/ghostty-vt
+            build/zig
+            ~/.cache/zig
+          key: ghostty-vt-apk-${{ runner.os }}-${{ hashFiles('scripts/fetch-ghostty-vt.sh') }}
+
+      - name: Restore sherpa-onnx cache
+        id: cache-sherpa
+        uses: actions/cache/restore@v6
+        with:
+          path: app/libs
+          key: sherpa-onnx-${{ runner.os }}-${{ hashFiles('scripts/fetch-sherpa.sh') }}
+
       - name: Fetch proot
+        if: steps.cache-proot.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -q && sudo apt-get install -yq libarchive-tools
           ndk=$(sed -n 's/^NDK_VERSION=//p' scripts/fetch-proot.sh)
@@ -41,9 +73,11 @@ jobs:
           scripts/fetch-proot.sh
 
       - name: Build libghostty-vt
+        if: steps.cache-ghostty.outputs.cache-hit != 'true'
         run: scripts/fetch-ghostty-vt.sh
 
       - name: Build sherpa-onnx
+        if: steps.cache-sherpa.outputs.cache-hit != 'true'
         run: |
           cmake=$(sed -n 's/^CMAKE_VERSION=//p' scripts/fetch-sherpa.sh)
           [ -d "$ANDROID_HOME/cmake/$cmake" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;$cmake" >/dev/null
@@ -61,10 +95,14 @@ jobs:
             exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          resolved_alias=$(keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KEYSTORE_PASSWORD" 2>/dev/null | sed -n 's/,.*PrivateKeyEntry.*//p' | head -n1 | xargs || true)
+          if [ -z "$resolved_alias" ]; then
+            resolved_alias="$KEY_ALIAS"
+          fi
           cat > keystore.properties <<EOF
           storeFile=$RUNNER_TEMP/upload.jks
           storePassword=$KEYSTORE_PASSWORD
-          keyAlias=$KEY_ALIAS
+          keyAlias=$resolved_alias
           keyPassword=$KEY_PASSWORD
           EOF
 
