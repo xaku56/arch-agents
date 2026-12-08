@@ -101,7 +101,10 @@ class Event(
 
     fun string(s: String?) =
         apply {
-            if (s == null) return int(0)
+            if (s == null) {
+                int(0)
+                return@apply
+            }
             val encoded = s.toByteArray()
             bytes(encoded, encoded.size + 1)
         }
