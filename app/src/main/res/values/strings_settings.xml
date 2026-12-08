@@ -48,6 +48,8 @@
     <string name="permissions_bluetooth_uses">AirPods batteries and settings · with archagents airpods</string>
     <string name="permissions_notifications">Notifications</string>
     <string name="permissions_notifications_uses">Keeps Linux running in the background and shows agent alerts</string>
+    <string name="permissions_battery">Unrestricted battery</string>
+    <string name="permissions_battery_uses">Stops Android from suspending Arch Linux and coding agents in the background</string>
 
     <string name="settings_android">Android settings</string>
     <string name="settings_android_subtitle">The phone\'s system settings</string>

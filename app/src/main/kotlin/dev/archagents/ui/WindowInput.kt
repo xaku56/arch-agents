@@ -39,7 +39,8 @@ private suspend fun PointerInputScope.handlePointer(
     touchSlop: Float,
     longPressMs: Long,
     onCursorTap: () -> Unit,
-) = awaitPointerEventScope {
+) {
+    awaitPointerEventScope {
     var mouseButtons = 0
     while (true) {
         val event = awaitPointerEvent()
@@ -120,6 +121,7 @@ private suspend fun PointerInputScope.handlePointer(
             }
             last = c.position
         }
+    }
     }
 }
 

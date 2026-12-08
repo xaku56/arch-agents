@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.content.Intent
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
@@ -94,6 +95,7 @@ fun PermissionsScreen(
         tick
         val sdk = Build.VERSION.SDK_INT
         val notifications = context.getSystemService(NotificationManager::class.java)
+        val batteryUnrestricted = context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true
         val rows =
             listOfNotNull(
                 Permission(
@@ -192,6 +194,13 @@ fun PermissionsScreen(
                         if (ask) askNotifications() else runCatching { context.startActivity(notificationSettings) }
                     },
                     turnOff = { runCatching { context.startActivity(notificationSettings) } },
+                ),
+                Permission(
+                    R.string.permissions_battery,
+                    stringResource(R.string.permissions_battery_uses),
+                    batteryUnrestricted,
+                    turnOn = appDetails,
+                    turnOff = appDetails,
                 ),
                 if (sdk >= Build.VERSION_CODES.CINNAMON_BUN) {
                     Permission(

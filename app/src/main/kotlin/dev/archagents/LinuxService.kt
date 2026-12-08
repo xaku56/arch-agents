@@ -3,12 +3,15 @@ package dev.archagents
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.content.res.Resources
+import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import dev.archagents.linux.LinuxState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,7 +38,11 @@ class LinuxService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.linux_notification_channel), NotificationManager.IMPORTANCE_LOW))
         val state = (application as App).runtime.bootstrap.state
-        startForeground(1, notification(state.value), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(1, notification(state.value), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(1, notification(state.value))
+        }
         pending = (pending - 1).coerceAtLeast(0)
         if (!wanted) {
             if (pending == 0) stopSelf()
@@ -68,16 +75,26 @@ class LinuxService : Service() {
             else -> getString(R.string.linux_notification_running)
         }
 
-    private fun build(text: String): Notification =
-        Notification
+    private fun build(text: String): Notification {
+        val open =
+            PendingIntent.getActivity(
+                this,
+                0,
+                Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        return Notification
             .Builder(this, CHANNEL)
             .setContentTitle(text)
+            .setContentIntent(open)
             .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .build()
+    }
 
     companion object {
+        private const val TAG = "LinuxService"
         private const val CHANNEL = "session"
 
         // Main thread only, like onStartCommand.
@@ -93,8 +110,12 @@ class LinuxService : Service() {
             wanted = on
             val intent = Intent(context, LinuxService::class.java)
             if (on) {
-                context.startForegroundService(intent)
-                pending++
+                try {
+                    context.startForegroundService(intent)
+                    pending++
+                } catch (e: IllegalStateException) {
+                    Log.w(TAG, "foreground service start rejected", e)
+                }
             } else if (pending == 0) {
                 context.stopService(intent)
             }

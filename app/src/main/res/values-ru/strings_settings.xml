@@ -38,6 +38,8 @@
     <string name="permissions_bluetooth_uses">Заряд и настройки AirPods · через archagents airpods</string>
     <string name="permissions_notifications">Уведомления</string>
     <string name="permissions_notifications_uses">Поддержка фонового сеанса Linux и уведомления от агентов</string>
+    <string name="permissions_battery">Батарея без ограничений</string>
+    <string name="permissions_battery_uses">Не даёт Android усыплять Arch Linux и ИИ-агентов в фоне</string>
 
     <string name="settings_android">Настройки Android</string>
     <string name="settings_android_subtitle">Системные настройки телефона</string>

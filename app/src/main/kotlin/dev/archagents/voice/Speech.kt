@@ -423,7 +423,7 @@ class Speech(
             when (code) {
                 // The other Speech's recognizer, just destroyed as this one started, can take the connection to the
                 // service down with it: once it's gone, this one starts over on a new one.
-                ERROR_SERVER_DISCONNECTED ->
+                SpeechRecognizer.ERROR_SERVER_DISCONNECTED ->
                     if (!retried) {
                         retried = true
                         main.postDelayed({ if (r === recognizer) listen() }, RETRY_MS)
@@ -566,9 +566,6 @@ class Speech(
             val app = regularService(context)?.packageName ?: return false
             return !app.startsWith("com.google.")
         }
-
-        /** SpeechRecognizer.ERROR_SERVER_DISCONNECTED, from API 31. */
-        private const val ERROR_SERVER_DISCONNECTED = 11
 
         private const val RETRY_MS = 300L
 
