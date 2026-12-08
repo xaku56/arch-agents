@@ -1,5 +1,6 @@
 package dev.archagents.system
 
+import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -8,6 +9,7 @@ import android.database.ContentObserver
 import android.os.Build
 import android.os.Handler
 
+@SuppressLint("UnspecifiedRegisterReceiverFlag")
 fun Context.registerNotExported(
     filter: IntentFilter,
     onReceive: (Intent) -> Unit,

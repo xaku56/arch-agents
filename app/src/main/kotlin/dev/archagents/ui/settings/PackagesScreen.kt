@@ -20,6 +20,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -135,7 +136,7 @@ private fun PackageRow(
                 }
             }
             val confirm = remember { FocusRequester() }
-            var lastAction by remember { mutableStateOf(0) }
+            var lastAction by remember { mutableIntStateOf(0) }
             if (state is JobState.Working) lastAction = state.action
             val actionPhase =
                 when {

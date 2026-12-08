@@ -51,8 +51,8 @@ internal fun agentIconRes(bin: String): Int? =
 @Composable
 internal fun AgentAvatar(
     agent: Agent,
-    size: Dp = 40.dp,
     modifier: Modifier = Modifier,
+    size: Dp = 40.dp,
 ) {
     val res = agentIconRes(agent.bin)
     val shape = RoundedCornerShape(size * 0.3f)

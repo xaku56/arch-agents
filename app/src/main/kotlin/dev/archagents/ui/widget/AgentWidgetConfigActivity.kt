@@ -145,7 +145,7 @@ private fun WidgetConfigScreen(
             list.forEachIndexed { index, agent ->
                 GroupedCard(index, list.size, onClick = { onPick(agent.bin) }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        AgentAvatar(agent, 36.dp)
+                        AgentAvatar(agent, size = 36.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(agent.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)

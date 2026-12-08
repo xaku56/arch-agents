@@ -478,7 +478,7 @@ private fun HomeTab(
                                     onClick = { runtime.agents.choose(agent) },
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        AgentAvatar(agent, 42.dp)
+                                        AgentAvatar(agent, size = 42.dp)
                                         Spacer(Modifier.width(12.dp))
                                         Column(Modifier.weight(1f).padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                             FlowRow(

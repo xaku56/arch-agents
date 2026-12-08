@@ -366,7 +366,7 @@ fun ExpressiveSegmentedRow(
             )
             Box(
                 Modifier
-                    .offset(x = indicatorOffset)
+                    .offset { IntOffset(indicatorOffset.roundToPx(), 0) }
                     .width(slotWidth)
                     .fillMaxHeight()
                     .clip(CircleShape)

@@ -124,7 +124,7 @@ private fun AgentRow(
         onClick = if (installed && !isDefault) onMakeDefault else null,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AgentAvatar(agent, 38.dp)
+            AgentAvatar(agent, size = 38.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 FlowRow(

@@ -244,7 +244,7 @@ internal fun AgentPicker(
                     description = stringResource(agent.description),
                     on = agent.bin in picked,
                     shape = groupedItemShape(index, AGENTS.size),
-                    leading = { AgentAvatar(agent, 36.dp) },
+                    leading = { AgentAvatar(agent, size = 36.dp) },
                     onToggle = { onToggle(agent.bin) },
                 )
             }

@@ -126,8 +126,7 @@ private const val ACTION_PIN_CALLBACK = "dev.archagents.widget.PIN_CALLBACK"
 private const val EXTRA_PIN_TARGET = "pin_target"
 
 fun canPinAgentWidget(context: Context): Boolean =
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-        AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
+    AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
 
 internal fun buildPinPreview(
     context: Context,
