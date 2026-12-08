@@ -1,5 +1,6 @@
 package dev.archagents.linux
 
+import dev.archagents.HostNative
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,6 +10,7 @@ import kotlin.io.path.createTempDirectory
 class SystemUpdatesTest {
     /** A check killed mid-sync leaves its lock; the next one clears it rather than failing on it until Linux restarts (#322). */
     @Test fun checkClearsALockNoPacmanHolds() {
+        HostNative.requireUnixHost()
         val dir = createTempDirectory("updates").toFile()
         val t = File(dir, "omalauncher-updates")
         val bin = File(dir, "bin").apply { mkdirs() }

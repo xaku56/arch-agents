@@ -1,5 +1,6 @@
 package dev.archagents.linux
 
+import dev.archagents.HostNative
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,6 +20,7 @@ class AgentsTest {
     }
 
     @Test fun copilotReceivesAnInteractivePromptAsOneLiteralArgument() {
+        HostNative.requireUnixHost()
         val prompt = "Explain \"it's quoted\"; \$(exit 17)\nand keep \$HOME literal."
         val script = """
             set -- ${agentInvocation("copilot", prompt)}
@@ -37,6 +39,7 @@ class AgentsTest {
 
     /** claude --settings=... would run its hooks. */
     @Test fun aPromptStartingWithADashIsNoOption() {
+        HostNative.requireUnixHost()
         val script = """
             set -- ${agentInvocation("claude", "--settings={}")}
             test "${'$'}#" -eq 2 &&
@@ -48,11 +51,12 @@ class AgentsTest {
     }
 
     @Test fun pruneDeletesPrunableVersionsItself() {
+        HostNative.requireUnixHost()
         val dir = createTempDirectory("prune").toFile()
         val old = File(dir, "mise/installs/opencode/2.1.0").apply { mkdirs() }
         val kept = File(dir, "mise/installs/opencode/2.1.2").apply { mkdirs() }
         val outside = File(dir, "elsewhere").apply { mkdirs() }
-        val stub = File(dir, "bin/mise").apply { parentFile.mkdirs() }
+        val stub = File(dir, "bin/mise").apply { parentFile!!.mkdirs() }
         stub.writeText(
             """
             #!/bin/sh
@@ -88,8 +92,9 @@ class AgentsTest {
     }
 
     @Test fun updatesRunHermesOnlyWhereItIsInstalled() {
+        HostNative.requireUnixHost()
         val home = createTempDirectory("own").toFile()
-        val stub = File(home, "bin/hermes").apply { parentFile.mkdirs() }
+        val stub = File(home, "bin/hermes").apply { parentFile!!.mkdirs() }
         stub.writeText("#!/bin/sh\necho \"${'$'}*\" >>\"${'$'}HOME/ran\"\n")
         stub.setExecutable(true)
         fun update(): Int {
@@ -100,22 +105,23 @@ class AgentsTest {
         }
         assertEquals(0, update())
         assertTrue("updated without an install", !File(home, "ran").exists())
-        File(home, ".hermes/hermes-agent/.hermes-bootstrap-complete").apply { parentFile.mkdirs() }.writeText("")
-        val downloads = listOf("pnpm", "uv").map { File(home, ".hermes/cache/$it/x").apply { parentFile.mkdirs() } }
+        File(home, ".hermes/hermes-agent/.hermes-bootstrap-complete").apply { parentFile!!.mkdirs() }.writeText("")
+        val downloads = listOf("pnpm", "uv").map { File(home, ".hermes/cache/$it/x").apply { parentFile!!.mkdirs() } }
         downloads.forEach { it.writeText("") }
-        val kept = File(home, ".hermes/cache/web/x").apply { parentFile.mkdirs() }.also { it.writeText("") }
+        val kept = File(home, ".hermes/cache/web/x").apply { parentFile!!.mkdirs() }.also { it.writeText("") }
         assertEquals(0, update())
         assertEquals("update --yes\n", File(home, "ran").readText())
-        assertTrue("the updater's downloads stay", downloads.none { it.parentFile.exists() })
+        assertTrue("the updater's downloads stay", downloads.none { it.parentFile!!.exists() })
         assertTrue("another cache went too", kept.exists())
         stub.writeText("#!/bin/sh\nexit 3\n")
-        downloads.forEach { it.parentFile.mkdirs() }
+        downloads.forEach { it.parentFile!!.mkdirs() }
         assertTrue("a failed update passed", update() != 0)
-        assertTrue(downloads.none { it.parentFile.exists() })
+        assertTrue(downloads.none { it.parentFile!!.exists() })
         home.deleteRecursively()
     }
 
     @Test fun newAgentsReceiveThePromptLiterally() {
+        HostNative.requireUnixHost()
         val prompt = "Explain \"it's quoted\"; \$(exit 17)\nand keep \$HOME literal."
         val expected =
             mapOf(

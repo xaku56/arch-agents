@@ -54,7 +54,7 @@ class OmarchyReleaseTest {
     }
 
     @Test fun anInterruptedDownloadKeepsTheOldReleaseAndResumes() {
-        File(dir, "themes/old/colors.toml").apply { parentFile.mkdirs() }.writeText("old")
+        File(dir, "themes/old/colors.toml").apply { parentFile!!.mkdirs() }.writeText("old")
         try {
             download(release(failOn = "config/btop/btop.conf"))
             fail()
@@ -70,7 +70,7 @@ class OmarchyReleaseTest {
 
     @Test fun startsOverForAnotherCommitOrAWrongSize() {
         val staging = File(tmp.root, ".omarchy.download")
-        File(staging, "themes/nord/colors.toml").apply { parentFile.mkdirs() }.writeText("x".repeat(repo.getValue("themes/nord/colors.toml").length))
+        File(staging, "themes/nord/colors.toml").apply { parentFile!!.mkdirs() }.writeText("x".repeat(repo.getValue("themes/nord/colors.toml").length))
         File(staging, "stale.txt").writeText("from a tarball")
         download()
         assertEquals(repo.getValue("themes/nord/colors.toml"), File(dir, "themes/nord/colors.toml").readText())

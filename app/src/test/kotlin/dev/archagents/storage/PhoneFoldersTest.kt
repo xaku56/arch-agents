@@ -1,5 +1,6 @@
 package dev.archagents.storage
 
+import dev.archagents.HostNative
 import dev.archagents.ui.files.FilesFs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,7 +19,10 @@ class PhoneFoldersTest {
         to: String,
     ) = Files.createSymbolicLink(at.toPath(), File(to).toPath()).toFile()
 
-    private fun fifo(at: File) = at.also { assertEquals(0, ProcessBuilder("mkfifo", it.path).start().waitFor()) }
+    private fun fifo(at: File): File {
+        HostNative.requireUnixHost()
+        return at.also { assertEquals(0, ProcessBuilder("mkfifo", it.path).start().waitFor()) }
+    }
 
     @Test fun onlyRealFilesAndFoldersCopyOut() {
         val dir = tmp.newFolder("d")

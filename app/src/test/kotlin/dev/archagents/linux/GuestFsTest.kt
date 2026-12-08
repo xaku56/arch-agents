@@ -1,5 +1,6 @@
 package dev.archagents.linux
 
+import dev.archagents.HostNative
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -47,6 +48,7 @@ class GuestFsTest {
     private fun read(path: String) = runCatching { fs.host(path).readText() }.getOrNull()
 
     @Test fun readsWhatTheGuestSees() {
+        HostNative.requireUnixHost()
         file("/usr/share/backgrounds/a.png", "png")
         file("/root/notes.txt", "notes")
         file("/usr/share/zoneinfo/Europe/Berlin", "tz")

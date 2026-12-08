@@ -124,8 +124,8 @@ jobs:
           EOF
           fi
 
-      - name: Run unit tests
-        run: ./gradlew :app:testFossDebugUnitTest
+      - name: Run unit tests and lint
+        run: ./gradlew :app:testFossDebugUnitTest :app:lintFossDebug
 
       - name: Upload test reports
         if: failure()

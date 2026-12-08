@@ -1,12 +1,17 @@
 package dev.archagents
 
 import org.junit.Assert.fail
+import org.junit.Assume.assumeFalse
 import org.junit.Assume.assumeTrue
 import java.io.File
 import java.io.IOException
 
 object HostNative {
     private val loaded = HashSet<String>()
+
+    fun requireUnixHost() {
+        assumeFalse("requires a Unix host", System.getProperty("os.name").orEmpty().startsWith("Windows", ignoreCase = true))
+    }
 
     @Synchronized
     fun load(
@@ -20,7 +25,7 @@ object HostNative {
         val include = File(System.getProperty("java.home"), "include")
         val platform = include.listFiles { f -> f.isDirectory && File(f, "jni_md.h").isFile }?.firstOrNull()
         assumeTrue("no JDK headers in $include", File(include, "jni.h").isFile && platform != null)
-        val suffix = if (System.getProperty("os.name").startsWith("Mac")) ".dylib" else ".so"
+        val suffix = if (System.getProperty("os.name").orEmpty().startsWith("Mac")) ".dylib" else ".so"
         val out = File.createTempFile("host-" + sources[0].substringBefore('.'), suffix).apply { deleteOnExit() }
         val command = listOf("cc", "-O2", "-Wall", "-ffp-contract=off", "-shared", "-fPIC", "-I$include", "-I$platform", "-o", out.path) + files.map { it.path } + extra + "-lm"
         val built =
