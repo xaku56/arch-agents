@@ -290,9 +290,16 @@
     <string name="widget_config_tools">Quick tools</string>
     <string name="widget_pin_button">Pin widget</string>
     <string name="widget_agents_button">Agents</string>
-    <string name="widget_status_working">Agent working</string>
+    <string name="widget_status_working">Working</string>
+    <string name="widget_status_working_plural">Working</string>
     <string name="widget_status_approval">Needs approval</string>
-    <string name="widget_status_inactive">Inactive</string>
+    <string name="widget_status_ready">Ready</string>
+    <string name="widget_status_inactive">Paused</string>
+    <string name="widget_terminal_short">Term.</string>
+    <plurals name="widget_header_active_agents">
+        <item quantity="one">%d agent</item>
+        <item quantity="other">%d agents</item>
+    </plurals>
     <string name="widget_footer_running">Arch Linux running</string>
     <plurals name="widget_footer_running_sessions">
         <item quantity="one">Arch Linux running · %1$d session</item>

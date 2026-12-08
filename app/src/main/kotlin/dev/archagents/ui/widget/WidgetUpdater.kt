@@ -5,6 +5,8 @@ import android.util.Log
 import androidx.compose.runtime.snapshotFlow
 import androidx.glance.appwidget.updateAll
 import dev.archagents.Runtime
+import dev.archagents.ui.LauncherStyle
+import dev.archagents.ui.Palette
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -33,6 +35,8 @@ class WidgetUpdater(
                         runtime.linuxRunning
                         runtime.linuxStopped
                         runtime.voiceStateOrNull()
+                        Palette.current
+                        LauncherStyle.usesSystemWallpaper
                         buildLiveWidgetSnapshot(runtime)
                     }
                 combine(uiState, runtime.bootstrap.state) { _, _ ->

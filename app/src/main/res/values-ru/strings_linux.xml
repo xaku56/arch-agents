@@ -243,9 +243,18 @@
     <string name="widget_config_tools">Быстрые действия</string>
     <string name="widget_pin_button">На рабочий стол</string>
     <string name="widget_agents_button">Агенты</string>
-    <string name="widget_status_working">Агент работает</string>
-    <string name="widget_status_approval">Ждёт подтверждения</string>
-    <string name="widget_status_inactive">Неактивен</string>
+    <string name="widget_status_working">Работает</string>
+    <string name="widget_status_working_plural">Работают</string>
+    <string name="widget_status_approval">Ждёт ответ</string>
+    <string name="widget_status_ready">Готов</string>
+    <string name="widget_status_inactive">На паузе</string>
+    <string name="widget_terminal_short">Терм.</string>
+    <plurals name="widget_header_active_agents">
+        <item quantity="one">%d агент</item>
+        <item quantity="few">%d агента</item>
+        <item quantity="many">%d агентов</item>
+        <item quantity="other">%d агентов</item>
+    </plurals>
     <string name="widget_footer_running">Arch Linux запущен</string>
     <plurals name="widget_footer_running_sessions">
         <item quantity="one">Arch Linux запущен · %1$d сессия</item>

@@ -1,31 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_preview_shortcut_bg">
 
-    <FrameLayout
-        android:layout_width="54dp"
-        android:layout_height="54dp"
+    <ImageView
+        android:id="@+id/widget_preview_shortcut_icon"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_gravity="center"
-        android:background="@drawable/widget_preview_badge_bg">
-
-        <TextView
-            android:id="@+id/widget_preview_shortcut_monogram"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="C"
-            tools:ignore="HardcodedText"
-            android:textColor="#16243C"
-            android:textSize="23sp"
-            android:textStyle="bold" />
-    </FrameLayout>
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:src="@drawable/agent_claude" />
 
     <ImageView
-        android:layout_width="13dp"
-        android:layout_height="13dp"
+        android:layout_width="12dp"
+        android:layout_height="12dp"
         android:layout_gravity="top|end"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="8dp"

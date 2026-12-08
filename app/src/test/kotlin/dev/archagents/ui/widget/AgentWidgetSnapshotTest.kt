@@ -145,4 +145,76 @@ class AgentWidgetSnapshotTest {
             decideWidgetTapAction(WidgetActions.TERMINAL, null, plainTerminalOpen),
         )
     }
+
+    @Test
+    fun panelHeaderPrioritizesApprovalThenMultiAgentsThenSingleAgentThenTerminal() {
+        val approvalOverMulti =
+            resolvePanelHeader(
+                AgentWidgetSnapshot(
+                    linuxState = WidgetLinuxState.Ready,
+                    voicePhase = VoiceSession.Phase.Approval,
+                    voiceAgentBin = "codex",
+                    voiceAgentName = "Codex",
+                    openSessionCount = 2,
+                    openAgentBins = setOf("claude", "codex"),
+                ),
+            )
+        assertEquals(WidgetHeaderKind.Approval, approvalOverMulti.kind)
+        assertEquals("Codex", approvalOverMulti.agentName)
+
+        val multi =
+            resolvePanelHeader(
+                AgentWidgetSnapshot(
+                    linuxState = WidgetLinuxState.Ready,
+                    openSessionCount = 2,
+                    openAgentBins = setOf("claude", "codex"),
+                ),
+            )
+        assertEquals(WidgetHeaderKind.MultiAgentsWorking, multi.kind)
+        assertEquals(2, multi.activeAgentCount)
+
+        val single =
+            resolvePanelHeader(
+                AgentWidgetSnapshot(
+                    linuxState = WidgetLinuxState.Ready,
+                    openSessionCount = 1,
+                    singleOpenAgentName = "Claude Code",
+                    openAgentBins = setOf("claude"),
+                ),
+            )
+        assertEquals(WidgetHeaderKind.SingleAgentWorking, single.kind)
+        assertEquals("Claude Code", single.agentName)
+
+        val terminalOnly =
+            resolvePanelHeader(
+                AgentWidgetSnapshot(
+                    linuxState = WidgetLinuxState.Ready,
+                    openSessionCount = 1,
+                    hasOpenTerminal = true,
+                ),
+            )
+        assertEquals(WidgetHeaderKind.TerminalActive, terminalOnly.kind)
+        assertEquals(WidgetHeaderKind.Ready, resolvePanelHeader(AgentWidgetSnapshot(WidgetLinuxState.Ready)).kind)
+        assertEquals(WidgetHeaderKind.Stopped, resolvePanelHeader(AgentWidgetSnapshot(WidgetLinuxState.Stopped)).kind)
+    }
+
+    @Test
+    fun coldCodecPreservesThemeSpecAndDefaultsForLegacySnapshots() {
+        val customTheme =
+            WidgetThemeSpec(
+                useDynamic = true,
+                isLight = true,
+                backgroundArgb = 0xFFF1F6F3.toInt(),
+                surfaceArgb = 0xFFE2ECE6.toInt(),
+                foregroundArgb = 0xFF13221C.toInt(),
+                mutedArgb = 0xFF4C6459.toInt(),
+                accentArgb = 0xFF1B8A56.toInt(),
+            )
+        val encoded = WidgetSnapshotCodec.encode(AgentWidgetSnapshot(WidgetLinuxState.Ready, theme = customTheme))
+        val decoded = WidgetSnapshotCodec.decodeCold(encoded)
+        assertEquals(customTheme, decoded.theme)
+
+        val legacy = WidgetSnapshotCodec.decodeCold("""{"linuxState":"Stopped","agents":[]}""")
+        assertEquals(WidgetThemeSpec(), legacy.theme)
+    }
 }
