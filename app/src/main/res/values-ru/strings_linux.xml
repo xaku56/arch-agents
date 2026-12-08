@@ -3,7 +3,7 @@
     <string name="linux_stage_download">Загрузка Arch Linux</string>
     <string name="linux_stage_extract">Распаковка системы</string>
     <string name="linux_stage_configure">Настройка pacman</string>
-    <string name="linux_stage_packages">Установка пакетов Omarchy</string>
+    <string name="linux_stage_packages">Установка пакетов Linux</string>
     <string name="linux_stage_agents">Установка ИИ-агентов</string>
     <string name="linux_stage_agents_named">Установка: %1$s</string>
 
@@ -71,7 +71,7 @@
     <string name="linux_agent_commandcode">ИИ-агент от commandcode.ai</string>
 
     <string name="setup_title">Arch Linux ARM и ИИ-агенты</string>
-    <string name="setup_subtitle">Полноценный Arch Linux ARM без root, встроенный терминал и CLI ИИ-агенты — работает как обычное приложение рядом с вашим One UI.</string>
+    <string name="setup_subtitle">Полноценный Arch Linux ARM без root, встроенный терминал и CLI ИИ-агенты — работает как обычное приложение рядом с вашим лаунчером.</string>
     <string name="setup_skip">Пропустить пока</string>
     <string name="linux_welcome_start_linux_hint">Около 1 ГБ загрузки (лучше по Wi-Fi) и ~3 ГБ на устройстве. Установка идёт в фоне и занимает 10–20 минут.</string>
     <string name="linux_welcome_getting">Загрузка темы %1$s</string>

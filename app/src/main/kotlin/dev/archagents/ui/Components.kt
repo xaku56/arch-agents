@@ -354,7 +354,7 @@ fun ExpressiveSegmentedRow(
             .fillMaxWidth()
             .height(48.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(4.dp),
     ) {
         val slotWidth = maxWidth / options.size
@@ -370,14 +370,14 @@ fun ExpressiveSegmentedRow(
                     .width(slotWidth)
                     .fillMaxHeight()
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                    .background(MaterialTheme.colorScheme.primaryContainer),
             )
         }
         Row(Modifier.fillMaxSize()) {
             options.forEachIndexed { index, option ->
                 val active = index == selected
                 val fg by animateColorAsState(
-                    if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                     animationSpec = tween(180),
                     label = "segFg",
                 )

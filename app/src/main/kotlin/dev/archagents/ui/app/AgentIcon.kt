@@ -3,9 +3,8 @@ package dev.archagents.ui.app
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -55,22 +54,26 @@ internal fun AgentAvatar(
     size: Dp = 40.dp,
 ) {
     val res = agentIconRes(agent.bin)
-    val shape = RoundedCornerShape(size * 0.3f)
-    Box(
-        modifier
-            .size(size)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (res != null) {
-            Image(
-                painter = painterResource(res),
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize().padding(size * 0.14f).clip(RoundedCornerShape(size * 0.2f)),
-                contentScale = ContentScale.Fit,
-            )
-        } else {
+    val shape = RoundedCornerShape(size * 0.28f)
+    if (res != null) {
+        Image(
+            painter = painterResource(res),
+            contentDescription = null,
+            modifier =
+                modifier
+                    .size(size)
+                    .clip(shape)
+                    .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f), shape),
+            contentScale = ContentScale.Crop,
+        )
+    } else {
+        Box(
+            modifier
+                .size(size)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            contentAlignment = Alignment.Center,
+        ) {
             Text(
                 agent.name.take(1).uppercase(),
                 color = MaterialTheme.colorScheme.primary,

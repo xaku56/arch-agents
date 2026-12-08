@@ -6,7 +6,7 @@
     <string name="linux_stage_download">Download Arch Linux</string>
     <string name="linux_stage_extract">Unpack the system</string>
     <string name="linux_stage_configure">Configure pacman</string>
-    <string name="linux_stage_packages">Install Omarchy apps</string>
+    <string name="linux_stage_packages">Install Linux packages</string>
     <string name="linux_stage_agents">Install coding agents</string>
     <!-- The last phase when coding agents were picked. %1$s: their names, comma-separated (Claude Code, Codex). -->
     <string name="linux_stage_agents_named">Install %1$s</string>
