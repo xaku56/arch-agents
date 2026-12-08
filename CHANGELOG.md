@@ -4,6 +4,16 @@ All notable changes to **Arch Agents** are documented here.
 
 Arch Agents is based on [Omalauncher](https://github.com/SimonSchubert/omalauncher) (MIT).
 
+## [1.16.3] - 2026-12-08
+
+- Redesigned Jetpack Glance home-screen widgets (`AgentsStatusWidget` and `AgentShortcutWidget`):
+  - Adaptive theming synced with the active app palette (`jade-horse` by default, custom palettes, or Material You dynamic colors) and persisted across cold starts.
+  - Real agent icons instead of letter monograms in `1×1` / `2×1` shortcuts, `4×1` quick-launch bar, and the `4×2` 4-agent dock with per-agent live status dots.
+  - Live contextual widget header prioritizing approval prompts, multi-agent counts (`2 agents`), single active agent, or terminal sessions, plus updated One UI picker & pin previews.
+- Polished Material 3 UI (`AgentAvatar` full-bleed squircles, `ExpressiveSegmentedRow` active contrast, cleaned legacy Omarchy/One UI copy) and added debug-only Compose `@Preview` screens.
+- Hardened phone reliability: Android 10–13 safe `LinuxService` foreground start, background-start crash guard, tap-to-open foreground notification, **Unrestricted battery** status shortcut in Permissions, `WindowInput` pointer fix, and `Speech` error constant cleanup.
+- Enabled release resource shrinking (`isShrinkResources = true`), removed 273 unused resources, enforced Android Lint in CI, and added `SIGNING_CERT.txt` certificate fingerprint export to GitHub Releases.
+
 ## [1.16.2] - 2026-12-07
 
 - Switched app icon to the green mint-and-teal Figma Adaptive Icon (`#142828` background, `#B1F2D8` prompt, `#54C6C9` star).
